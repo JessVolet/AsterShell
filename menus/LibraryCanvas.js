@@ -152,7 +152,7 @@ function drawContent(c,w,h,s,p,load) {
         drawBrowser(c,w,h,s,p,load,hit)
     }
     const footer=s.selected ? "← → Pestañas    ↑ ↓ Desplazar    F / X Favorito    Enter Jugar    Esc Volver" :
-        "↑ Plataforma    ← → ↑ ↓ Juegos    Enter / A Abrir    P Jugar    E Arte    Esc Volver"
+        "← → Plataformas    ↑ ↓ Juegos    Enter / A Abrir    P Jugar    E Arte    Esc Volver"
     c.font="12px sans-serif"
     box(c,8,h-29,Math.min(w-16,c.measureText(footer).width+20),26,10,p.surface)
     text(c,footer,18,h-15,12,p.muted,"normal",w-36)
@@ -196,32 +196,52 @@ function folderIcon(c,x,y,size,index,p,active) {
     }
     c.restore()
 }
-// Geometry is shared by painting, directional navigation and hit testing.
+// Shared geometry for the platform carousel, vertical list and preview.
 function layout(w,h) {
     const gap=Math.min(18,Math.max(8,w*0.018)), narrow=w<660
-    const railTop=narrow ? 145 : 116, railHeight=52
-    const top=railTop+railHeight+16, bottom=Math.max(top+1,h-28)
-    const target=Math.min(156,Math.max(88,w/6))
-    const columns=Math.max(1,Math.floor((w+gap)/(target+gap)))
-    const size=Math.max(1,Math.min(176,(w-(columns-1)*gap)/columns))
-    const labelHeight=30
+    const railTop=narrow ? 145 : 105, railHeight=84
+    const top=railTop+railHeight+16, bottom=Math.max(top+1,h-32)
+    const listWidth=narrow ? w : Math.min(420,Math.max(235,(w-gap)*0.36))
+    const rowHeight=70
     return {gap:gap,railTop:railTop,railHeight:railHeight,top:top,bottom:bottom,
-        columns:columns,size:size,labelHeight:labelHeight,stride:size+labelHeight+gap,narrow:narrow}
+        columns:1,size:52,labelHeight:0,stride:rowHeight,rowHeight:rowHeight,
+        listWidth:listWidth,previewX:listWidth+gap,narrow:narrow}
 }
-function gridScroll(l, count, offset) {
-    const rows=Math.ceil(count/l.columns), height=l.bottom-l.top
-    const total=Math.max(0,rows*l.stride-l.gap)
-    const row=clampGrid(offset,0,Math.max(0,rows-1))
-    return clampGrid(row*l.stride+(l.size+l.labelHeight)/2-height/2,0,Math.max(0,total-height))
+function gridScroll(l,count,offset) {
+    const height=l.bottom-l.top, total=Math.max(0,count*l.rowHeight-6)
+    const row=clampGrid(offset,0,Math.max(0,count-1))
+    return clampGrid(row*l.rowHeight+l.rowHeight/2-height/2,0,Math.max(0,total-height))
 }
 function clampGrid(n,a,b) { return Math.max(a,Math.min(b,n)) }
 function bounds(w,h) {
     const x=Math.min(48,Math.max(16,w*0.04)), y=Math.min(104,Math.max(76,h*0.11))
     return {x:x,y:y,w:Math.max(1,w-2*x),h:Math.max(1,h-y-24)}
 }
+function platformMark(c,f,x,y,size,p,active,index) {
+    const ink=active ? p.onPrimaryContainer : p.muted
+    if (index<2) {
+        folderIcon(c,x,y,size,index,p,active)
+        return
+    }
+    c.save(); c.translate(x,y); c.scale(size/40,size/40)
+    c.strokeStyle=ink; c.fillStyle=ink; c.lineWidth=2
+    c.lineJoin="round"; c.lineCap="round"
+    const label=String(f.label || "").toUpperCase()
+    if (/^(NDS|3DS|DS|PSP|GBA|GB|GBC|VITA)$/.test(label)) {
+        rect(c,5,8,30,24,5); c.stroke()
+        rect(c,12,12,16,15,2); c.stroke()
+        c.beginPath(); c.moveTo(7,20); c.lineTo(11,20); c.moveTo(9,18); c.lineTo(9,22); c.stroke()
+        c.beginPath(); c.arc(31,20,1.5,0,Math.PI*2); c.fill()
+    } else {
+        rect(c,5,8,30,21,4); c.stroke()
+        c.beginPath(); c.moveTo(15,33); c.lineTo(25,33); c.moveTo(20,29); c.lineTo(20,33); c.stroke()
+        c.font="bold 9px sans-serif"; c.textAlign="center"; c.textBaseline="middle"
+        c.fillText(label.slice(0,4),20,19)
+    }
+    c.restore()
+}
 function drawBrowser(c,w,h,s,p,load,hit) {
     const l=layout(w,h)
-    // The heading is rendered by Qt Quick above the canvas for crisp text.
     function button(label,action,x,y,bw,primary,index) {
         if (bw<22) return
         box(c,x,y,bw,34,17,primary ? p.primaryContainer : p.container)
@@ -229,61 +249,83 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         if (s.focusZone===2 && s.actionIndex===index) outline(c,x,y,bw,34,17,p.accent)
         hit(x,y,bw,34,action)
     }
-    const aw=l.narrow ? (w-12)/3 : Math.min(105,(w*0.48-30)/3)
-    if (s.game) {
-        button("Ficha","detail",0,55,aw,true,0)
-        button("Jugar","play",aw+6,55,aw,false,1)
-        button("+ Inicio","pin",2*(aw+6),55,aw,false,2)
-    }
-    const mw=l.narrow ? (w-12)/3 : Math.min(105,(w*0.48-30)/3)
-    const mx=l.narrow ? 0 : w-3*mw-12, my=l.narrow ? 95 : 55
+    const mw=Math.min(105,(w-24)/3), mx=l.narrow ? 0 : w-3*mw-12, my=l.narrow ? 95 : 55
     button("Añadir","add",mx,my,mw,false,3)
     button("Scrapear","scrape",mx+mw+6,my,mw,false,4)
     button("Ajustes","settings",mx+2*(mw+6),my,mw,false,5)
-    box(c,0,l.railTop-23,108,22,8,p.surface)
-    text(c,"PLATAFORMAS",8,l.railTop-12,12,p.muted,"bold",96)
-    const tile=Math.min(165,Math.max(100,w/5)), railY=l.railTop
+    const tile=Math.min(132,Math.max(94,w/7)), railY=l.railTop
     const maxScroll=Math.max(0,s.folders.length*tile-w)
     const railScroll=clampGrid((s.folderOffset+0.5)*tile-w/2,0,maxScroll)
     c.save(); c.beginPath(); c.rect(0,railY,w,l.railHeight); c.clip()
     s.folders.forEach((f,i) => {
         const x=i*tile-railScroll, chosen=i===s.folderIndex
         if (x+tile<0 || x>w) return
-        {
-            box(c,x+2,railY+2,tile-6,48,16,chosen ? p.primaryContainer : p.surface)
-            if (s.railFocused) outline(c,x+2,railY+2,tile-6,48,16,p.accent)
-        }
-        text(c,f.label,x+12,railY+26,15,chosen ? p.onPrimaryContainer : p.text,chosen ? "bold" : "normal",tile-24)
+        box(c,x+2,railY+2,tile-6,80,16,chosen ? p.primaryContainer : p.surface)
+        platformMark(c,f,x+(tile-48)/2,railY+5,48,p,chosen,i)
+        c.font="bold 14px sans-serif"; c.textAlign="center"; c.textBaseline="middle"
+        c.fillStyle=chosen ? p.onPrimaryContainer : p.text
+        let label=f.label
+        while (label.length && c.measureText(label).width>tile-18) label=label.slice(0,-1)
+        c.fillText(label,x+tile/2,railY+63)
+        c.textAlign="left"
+        if (chosen && s.railFocused) outline(c,x+2,railY+2,tile-6,80,16,p.accent)
         const hx=Math.max(0,x+2), right=Math.min(w,x+tile-4)
         if (right>hx) hit(hx,railY,right-hx,l.railHeight,"folder",i)
     })
     c.restore()
     const scroll=gridScroll(l,s.games.length,s.offset)
-    c.save(); c.beginPath(); c.rect(0,l.top,w,l.bottom-l.top); c.clip()
+    c.save(); c.beginPath(); c.rect(0,l.top,l.listWidth,l.bottom-l.top); c.clip()
     s.games.forEach((g,i) => {
-        const x=(i%l.columns)*l.stride, y=l.top+Math.floor(i/l.columns)*l.stride-scroll
-        if (y+l.size+l.labelHeight<l.top || y>l.bottom) return
-        const chosen=i===s.gameIndex && !s.railFocused, inset=chosen ? 4 : 0
-        const size=l.size-2*inset, ix=x+inset, iy=y+inset
-        box(c,ix,iy,size,size,14,p.container)
+        const y=l.top+i*l.rowHeight-scroll, chosen=i===s.gameIndex && s.focusZone===0
+        if (y+l.rowHeight<l.top || y>l.bottom) return
+        box(c,0,y,l.listWidth,64,14,chosen ? p.primaryContainer : p.surface)
         const path=s.coverFor ? s.coverFor(g) : s.iconFor(g)
-        if (!art(c,path,ix,iy,size,size,14,load,false))
-            fallbackArt(c,ix,iy,size,size,14,Object.assign({},p,{accent:s.color || p.accent}))
-        if (chosen) outline(c,x,y,l.size,l.size,17,p.accent)
-        box(c,x,y+l.size+3,l.size,l.labelHeight-3,8,chosen ? p.primaryContainer : p.surface)
-        text(c,g.title,x+8,y+l.size+16,13,chosen ? p.onPrimaryContainer : p.text,
-            chosen ? "bold" : "normal",l.size-16)
-        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+l.size+l.labelHeight)
-        if (hb>hy) hit(x,hy,l.size,hb-hy,"game",i)
+        if (!art(c,path,6,y+6,52,52,10,load,false))
+            fallbackIcon(c,6,y+6,52,p)
+        text(c,g.title,68,y+23,16,chosen ? p.onPrimaryContainer : p.text,"bold",l.listWidth-76)
+        text(c,ModelTime(g.playtime_sec),68,y+44,13,chosen ? p.onPrimaryContainer : p.muted,"normal",l.listWidth-76)
+        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+64)
+        if (hb>hy) hit(0,hy,l.listWidth,hb-hy,"game",i)
     })
     c.restore()
     if (!s.games.length) {
-        text(c,s.empty,8,l.top+26,15,p.muted,"normal",w-16)
-        if (s.canSync) {
-            box(c,8,l.top+48,124,38,19,p.primaryContainer)
-            text(c,"Sincronizar",20,l.top+67,14,p.onPrimaryContainer,"bold",105)
-            hit(8,l.top+48,124,38,"sync")
+        box(c,0,l.top,l.listWidth,56,14,p.surface)
+        text(c,s.empty,10,l.top+27,14,p.muted,"normal",l.listWidth-20)
+        if (s.canSync) { box(c,0,l.top+64,124,38,19,p.primaryContainer); text(c,"Sincronizar",12,l.top+83,14,p.onPrimaryContainer,"bold",105); hit(0,l.top+64,124,38,"sync") }
+    }
+    if (s.game && !l.narrow) {
+        const x=l.previewX, pw=w-x, y=l.top, available=l.bottom-y
+        if (pw>40 && available>80) {
+            box(c,x,y,pw,Math.min(available,420),20,p.surface)
+            const pad=Math.min(16,pw*0.04), inner=pw-2*pad
+            const bannerH=Math.max(40,Math.min(180,available*0.38,inner*0.32))
+            if (!art(c,s.hero,x+pad,y+pad,inner,bannerH,12,load,s.bannerFit==="contain"))
+                fallbackArt(c,x+pad,y+pad,inner,bannerH,12,Object.assign({},p,{accent:s.color}))
+            const infoY=y+pad+bannerH+12, size=Math.min(64,Math.max(28,available*0.16))
+            if (!art(c,s.icon,x+pad,infoY,size,size,10,load,s.iconFit!=="cover"))
+                fallbackIcon(c,x+pad,infoY,size,p)
+            const tx=x+pad+size+12
+            text(c,s.game.title,tx,infoY+18,20,p.text,"bold",x+pw-pad-tx)
+            text(c,(s.game.platform || "Sin plataforma")+"  ·  "+s.time,tx,infoY+42,14,p.muted,"normal",x+pw-pad-tx)
+            let by=infoY+size+12
+            if (by+70<y+available) {
+                text(c,"Última sesión  ·  "+s.date,x+pad,by+10,14,p.muted,"normal",inner)
+                by+=28
+                if (s.summary && by+70<y+available) {
+                    lines(c,s.summary,x+pad,by+10,inner,15,p.text,2)
+                    by+=48
+                }
+                const bw=Math.min(105,(inner-12)/3)
+                button("Ficha","detail",x+pad,by,bw,true,0)
+                button("Jugar","play",x+pad+bw+6,by,bw,false,1)
+                button("+ Inicio","pin",x+pad+2*(bw+6),by,bw,false,2)
+            }
         }
+    } else if (s.game && l.narrow) {
+        const bw=(w-12)/3
+        button("Ficha","detail",0,55,bw,true,0)
+        button("Jugar","play",bw+6,55,bw,false,1)
+        button("+ Inicio","pin",2*(bw+6),55,bw,false,2)
     }
 }
 function ModelTime(sec) {

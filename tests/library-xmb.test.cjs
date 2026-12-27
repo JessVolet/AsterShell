@@ -95,21 +95,22 @@ test("canvas draws folders and detail with actionable hit regions at multiple si
         for (const action of ["back","favorite","play","tab"]) assert.ok(detail.some(x=>x.action===action))
     }
 })
-test("cover grid fits the viewport and scrolls to the final row", () => {
+test("vertical game list and platform carousel fit the viewport", () => {
     for (const [w,h] of [[280,520],[640,700],[930,1004],[1920,1080]]) {
         const l=renderer.layout(w,h), count=43
         assert.ok(l.columns>=1 && l.size>0)
-        assert.ok(l.columns*l.size+(l.columns-1)*l.gap<=w+1e-8)
-        assert.ok(l.size<=176 && l.stride===l.size+l.labelHeight+l.gap)
+        assert.equal(l.columns,1)
+        assert.ok(l.listWidth<=w && l.rowHeight===l.stride)
+        assert.ok(l.railHeight>=72)
         assert.ok(l.top>l.railTop+l.railHeight)
         assert.equal(renderer.gridScroll(l,count,0),0)
-        const end=renderer.gridScroll(l,count,Math.ceil(count/l.columns)-1)
-        const bottom=(Math.ceil(count/l.columns)-1)*l.stride+l.size
+        const end=renderer.gridScroll(l,count,count-1)
+        const bottom=(count-1)*l.stride+64
         assert.ok(bottom-end<=l.bottom-l.top+1e-8)
         assert.ok(end>=0)
     }
 })
-test("grid retains management and game actions at narrow and wide sizes", () => {
+test("list and preview retain management and game actions at narrow and wide sizes", () => {
     const g={id:1,title:"Test",platform:"PC"}
     const p={surface:"#222222",container:"#333333",text:"#ffffff",muted:"#aaaaaa",accent:"#99bbff",onAccent:"#000000",
         primaryContainer:"#334466",onPrimaryContainer:"#ffffff"}

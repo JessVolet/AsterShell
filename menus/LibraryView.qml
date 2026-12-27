@@ -172,12 +172,9 @@ Item {
             if (dy>0) focusZone=0
             if (dy<0) { focusZone=2; actionIndex=games.length ? 0 : 3 }
         } else {
-            const columns=gridLayout.columns
-            const col=gameIndex%columns
-            if ((dy<0 && gameIndex<columns) || !games.length) focusZone=1
-            else if (dy) selectGame(gameIndex+dy*columns)
-            if (dx && col+dx>=0 && col+dx<columns && gameIndex+dx<games.length)
-                selectGame(gameIndex+dx)
+            if (dx) { focusZone=1; selectFolder(folderIndex+dx) }
+            else if ((dy<0 && gameIndex===0) || !games.length) focusZone=1
+            else if (dy) selectGame(gameIndex+dy)
         }
     }
     function overPlatformRail(y) {
@@ -197,7 +194,7 @@ Item {
         switch(h.action) {
         case "folder": focusZone=1; selectFolder(h.value); break
         case "game": {
-            const already=gameIndex===h.value && !railFocused
+            const already=gameIndex===h.value && focusZone===0
             focusZone=0
             if (already) openDetail()
             else selectGame(h.value)
