@@ -11,8 +11,19 @@ Item {
     required property real renderScale
     property bool hasArt: false
     readonly property real raster: Math.max(1, Screen.devicePixelRatio*renderScale)
-    onCoversChanged: artwork.requestPaint()
+    property bool allowPartial: false
+    onCoversChanged: {
+        allowPartial=false
+        settleTimeout.restart()
+        artwork.requestPaint()
+    }
     onCornerRadiusChanged: artwork.requestPaint()
+    // A slow or unavailable cover must not block the entire collage.
+    Timer {
+        id: settleTimeout
+        interval: 2000
+        onTriggered: { mosaic.allowPartial=true; artwork.requestPaint() }
+    }
 
     Repeater {
         id: probes
@@ -37,18 +48,27 @@ Item {
         onHeightChanged: requestPaint()
         onPaint: {
             const c=getContext("2d")
-            c.reset()
-            c.clearRect(0,0,width,height)
             const w=mosaic.width, h=mosaic.height
             if (!w || !h) return
             const ready=[]
+            let pending=false
             for (let i=0;i<probes.count;i++) {
                 const probe=probes.itemAt(i) as Image
-                if (!probe || probe.status!==Image.Ready) continue
+                if (!probe || probe.status===Image.Null || probe.status===Image.Loading) {
+                    pending=true
+                    continue
+                }
+                if (probe.status!==Image.Ready) continue
                 const url=String(probe.source)
                 if (!isImageLoaded(url) && !isImageLoading(url) && !isImageError(url)) loadImage(url)
                 if (isImageLoaded(url)) ready.push({url:url,w:probe.implicitWidth,h:probe.implicitHeight})
+                else if (!isImageError(url)) pending=true
             }
+            // Keep the last complete texture while the next set loads.
+            // Repainting for every image reorders the mosaic as it loads.
+            if (pending && !mosaic.allowPartial) return
+            c.reset()
+            c.clearRect(0,0,width,height)
             mosaic.hasArt=ready.length>0
             if (!mosaic.hasArt) return
 

@@ -177,7 +177,6 @@ FloatingWindow {
         property real swipeY: 0
         property real pageShiftX: 0
         property real pageShiftY: 0
-        property real pageReveal: 1
         property real wheelStamp: 0
         property real dragPointerX: 0
         property real dragPointerY: 0
@@ -414,7 +413,6 @@ FloatingWindow {
                 homePanX=0; homePanY=0
                 pageShiftX=Motion.pageShift(dx,board.width,store.reduceMotion)
                 pageShiftY=Motion.pageShift(dy,board.height,store.reduceMotion)
-                pageReveal=store.reduceMotion ? 1 : 0.65
                 pageTransition.restart()
             }
         }
@@ -422,7 +420,6 @@ FloatingWindow {
             id: pageTransition
             NumberAnimation { target: root; property: "pageShiftX"; to: 0; duration: Motion.duration("page",framePrefs.values.motionMs,store.reduceMotion); easing.type: Easing.OutCubic }
             NumberAnimation { target: root; property: "pageShiftY"; to: 0; duration: Motion.duration("page",framePrefs.values.motionMs,store.reduceMotion); easing.type: Easing.OutCubic }
-            NumberAnimation { target: root; property: "pageReveal"; to: 1; duration: Motion.duration("page",framePrefs.values.motionMs,store.reduceMotion); easing.type: Easing.OutCubic }
         }
         function panHome(dx,dy,extend) {
             if (!infiniteHome) return
@@ -886,7 +883,6 @@ FloatingWindow {
                     id: pageContent
                     x: root.pageShiftX; y: root.pageShiftY
                     width: board.width; height: board.height
-                    opacity: root.pageReveal
                 Repeater {
                     model: root.widgets
                     delegate: ElementHost {

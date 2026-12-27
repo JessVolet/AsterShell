@@ -37,7 +37,7 @@ ElementContent {
         id: libraryArtwork
         anchors.fill: parent
         visible: card.hero && card.libraryCovers.length > 0
-        covers: visible ? card.libraryCovers : []
+        covers: card.hero ? card.libraryCovers : []
         cornerRadius: card.cornerRadius
         renderScale: card.renderScale
     }
