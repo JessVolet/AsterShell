@@ -773,10 +773,6 @@ FloatingWindow {
                 x: 36; y: 24; width: 42; height: 42; radius: 13; color: themeObject.colors.primary
                 Glyph { name: "brand"; tint: themeObject.colors.on_primary; anchors.centerIn: parent; width: 25; height: 25; opacity: 0.9 }
             }
-            Rectangle {
-                x: 84; y: 19; width: 112; height: 51; radius: 12
-                color: themeObject.colors.surface_container
-            }
             Text {
                 x: 90; y: 23; text: "ASTER"; color: themeObject.colors.on_surface
                 font.pixelSize: 23; font.weight: Font.Bold; font.letterSpacing: 3
@@ -790,7 +786,7 @@ FloatingWindow {
                 visible: true
                 x: parent.width*0.42-width/2; y: 12
                 width: 280; height: 56; radius: 28
-                color: root.displayPanel === "" ? themeObject.colors.surface_container : "transparent"
+                color: "transparent"
                 Row {
                     anchors.centerIn: parent; spacing: 6
                     Repeater {
@@ -1137,7 +1133,7 @@ FloatingWindow {
                 batteryState: servicesData.batteryState
                 notificationCount: root.notificationService ? root.notificationService.entries.length : 0
                 expanded: root.displayPanel === "status"
-                standalone: root.displayPanel === ""
+                standalone: false
                 onRequested: function(page) {
                     if (root.displayPanel === "status") root.statusPage = page
                     else root.openStatus(page)

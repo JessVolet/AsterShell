@@ -41,6 +41,15 @@ function homeFramePath(g) {
         +line(l+q,b)+curve(l+q-q*k,b,l,b-q+q*k,l,b-q)
         +line(l,t+q)+curve(l,t+q-q*k,l+q-q*k,t,l+q,t)+" Z";
 }
+// The filled frame surrounds the transparent content opening.
+function outerFramePath(g) {
+    var r=g.right+g.left, b=g.bottom+g.left, q=Math.max(0,Math.min(16,r/2,b/2)), k=K;
+    return "M "+q+" 0"+line(r-q,0)+curve(r-q+q*k,0,r,q-q*k,r,q)
+        +line(r,b-q)+curve(r,b-q+q*k,r-q+q*k,b,r-q,b)
+        +line(q,b)+curve(q-q*k,b,0,b-q+q*k,0,b-q)
+        +line(0,q)+curve(0,q-q*k,q-q*k,0,q,0)+" Z";
+}
+function solidFramePath(g) { return outerFramePath(g)+" "+homeFramePath(g); }
 function islandPath(g) {
     var p=g.p, n=g.notch*p, r=Math.min(g.radius,32)*p, b=g.panelBottom, k=K;
     return "M "+(g.tab-g.notch)+" "+g.shoulder+tabContour(g)
@@ -68,4 +77,4 @@ function contentFramePath(g) {
         +line(g.left,g.shoulder+r)
         +curve(g.left,g.shoulder+r-r*k,g.left+r-r*k,g.shoulder,g.left+r,g.shoulder)+" Z";
 }
-if (typeof module !== "undefined") module.exports = {geometry,framePath,homeFramePath,islandPath,homeIslandPath,contentFramePath};
+if (typeof module !== "undefined") module.exports = {geometry,framePath,homeFramePath,outerFramePath,solidFramePath,islandPath,homeIslandPath,contentFramePath};

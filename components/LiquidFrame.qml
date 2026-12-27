@@ -22,10 +22,10 @@ Item {
         anchors.fill: parent
         visible: frame.homeMode
         ShapePath {
-            strokeColor: Qt.alpha(frame.theme.colors.outline,0.30)
-            strokeWidth: 1
-            fillColor: "transparent"
-            PathSvg { path: Geometry.homeFramePath(frame.geometry) }
+            strokeColor: "transparent"
+            fillRule: ShapePath.OddEvenFill
+            fillColor: Qt.alpha(frame.theme.colors.surface_container_high,frame.settings.glassOpacity/100)
+            PathSvg { path: Geometry.solidFramePath(frame.geometry) }
         }
     }
 }
