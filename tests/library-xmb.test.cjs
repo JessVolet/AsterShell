@@ -99,7 +99,8 @@ test("cover grid fits the viewport and scrolls to the final row", () => {
     for (const [w,h] of [[280,520],[640,700],[930,1004],[1920,1080]]) {
         const l=renderer.layout(w,h), count=43
         assert.ok(l.columns>=1 && l.size>0)
-        assert.ok(Math.abs(l.columns*l.size+(l.columns-1)*l.gap-w)<1e-8)
+        assert.ok(l.columns*l.size+(l.columns-1)*l.gap<=w+1e-8)
+        assert.ok(l.size<=176 && l.stride===l.size+l.labelHeight+l.gap)
         assert.ok(l.top>l.railTop+l.railHeight)
         assert.equal(renderer.gridScroll(l,count,0),0)
         const end=renderer.gridScroll(l,count,Math.ceil(count/l.columns)-1)

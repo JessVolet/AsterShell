@@ -1,11 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Window
-import QtQuick.Shapes
 import "LibraryModel.js" as Model
 import "LibraryCanvas.js" as Renderer
 import "../system/NavigationMotion.js" as Motion
-import "../motion/FrameGeometry.js" as Frame
 
 // One canvas owns the entire library presentation and its frame-local hit regions.
 Item {
@@ -315,14 +313,6 @@ Item {
                 if (!error) view.backend.refreshCatalog()
             }
             if (action==="library.launch" && error) view.showToast(error)
-        }
-    }
-    Shape {
-        anchors.fill: parent
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: Qt.alpha(view.theme.colors.surface,0.96)
-            PathSvg { path: Frame.contentFramePath(Frame.geometry(view.width,view.height,view.frameSettings,0)) }
         }
     }
     Canvas {

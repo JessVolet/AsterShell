@@ -151,8 +151,11 @@ function drawContent(c,w,h,s,p,load) {
     } else {
         drawBrowser(c,w,h,s,p,load,hit)
     }
-    text(c,s.selected ? "← → Pestañas    ↑ ↓ Desplazar    F / X Favorito    Enter Jugar    Esc Volver" :
-        "↑ Plataforma    ← → ↑ ↓ Juegos    Enter / A Abrir    P Jugar    E Arte    Esc Volver",18,h-15,12,p.muted,"normal",w-36)
+    const footer=s.selected ? "← → Pestañas    ↑ ↓ Desplazar    F / X Favorito    Enter Jugar    Esc Volver" :
+        "↑ Plataforma    ← → ↑ ↓ Juegos    Enter / A Abrir    P Jugar    E Arte    Esc Volver"
+    c.font="12px sans-serif"
+    box(c,8,h-29,Math.min(w-16,c.measureText(footer).width+20),26,10,p.surface)
+    text(c,footer,18,h-15,12,p.muted,"normal",w-36)
     if (s.toast) {
         c.font="bold 15px sans-serif"
         const tw=Math.min(w-24,c.measureText(s.toast).width+32), tx=(w-tw)/2
@@ -196,19 +199,20 @@ function folderIcon(c,x,y,size,index,p,active) {
 // Geometry is shared by painting, directional navigation and hit testing.
 function layout(w,h) {
     const gap=Math.min(18,Math.max(8,w*0.018)), narrow=w<660
-    const railTop=narrow ? 145 : 105, railHeight=52
+    const railTop=narrow ? 145 : 116, railHeight=52
     const top=railTop+railHeight+16, bottom=Math.max(top+1,h-28)
-    const target=Math.min(210,Math.max(100,w/5.5))
+    const target=Math.min(156,Math.max(88,w/6))
     const columns=Math.max(1,Math.floor((w+gap)/(target+gap)))
-    const size=Math.max(1,(w-(columns-1)*gap)/columns)
+    const size=Math.max(1,Math.min(176,(w-(columns-1)*gap)/columns))
+    const labelHeight=30
     return {gap:gap,railTop:railTop,railHeight:railHeight,top:top,bottom:bottom,
-        columns:columns,size:size,stride:size+gap,narrow:narrow}
+        columns:columns,size:size,labelHeight:labelHeight,stride:size+labelHeight+gap,narrow:narrow}
 }
 function gridScroll(l, count, offset) {
     const rows=Math.ceil(count/l.columns), height=l.bottom-l.top
     const total=Math.max(0,rows*l.stride-l.gap)
     const row=clampGrid(offset,0,Math.max(0,rows-1))
-    return clampGrid(row*l.stride+l.size/2-height/2,0,Math.max(0,total-height))
+    return clampGrid(row*l.stride+(l.size+l.labelHeight)/2-height/2,0,Math.max(0,total-height))
 }
 function clampGrid(n,a,b) { return Math.max(a,Math.min(b,n)) }
 function bounds(w,h) {
@@ -217,11 +221,6 @@ function bounds(w,h) {
 }
 function drawBrowser(c,w,h,s,p,load,hit) {
     const l=layout(w,h)
-    if (s.bg) {
-        c.save(); c.globalAlpha=0.20
-        art(c,s.bg,0,0,w,h,20,load,s.bgFit === "contain")
-        c.restore()
-    }
     // The heading is rendered by Qt Quick above the canvas for crisp text.
     function button(label,action,x,y,bw,primary,index) {
         if (bw<22) return
@@ -241,7 +240,8 @@ function drawBrowser(c,w,h,s,p,load,hit) {
     button("Añadir","add",mx,my,mw,false,3)
     button("Scrapear","scrape",mx+mw+6,my,mw,false,4)
     button("Ajustes","settings",mx+2*(mw+6),my,mw,false,5)
-    text(c,"PLATAFORMAS",0,l.railTop-12,12,p.muted,"bold",w)
+    box(c,0,l.railTop-23,108,22,8,p.surface)
+    text(c,"PLATAFORMAS",8,l.railTop-12,12,p.muted,"bold",96)
     const tile=Math.min(165,Math.max(100,w/5)), railY=l.railTop
     const maxScroll=Math.max(0,s.folders.length*tile-w)
     const railScroll=clampGrid((s.folderOffset+0.5)*tile-w/2,0,maxScroll)
@@ -249,8 +249,8 @@ function drawBrowser(c,w,h,s,p,load,hit) {
     s.folders.forEach((f,i) => {
         const x=i*tile-railScroll, chosen=i===s.folderIndex
         if (x+tile<0 || x>w) return
-        if (chosen) {
-            box(c,x+2,railY+2,tile-6,48,16,p.primaryContainer)
+        {
+            box(c,x+2,railY+2,tile-6,48,16,chosen ? p.primaryContainer : p.surface)
             if (s.railFocused) outline(c,x+2,railY+2,tile-6,48,16,p.accent)
         }
         text(c,f.label,x+12,railY+26,15,chosen ? p.onPrimaryContainer : p.text,chosen ? "bold" : "normal",tile-24)
@@ -262,7 +262,7 @@ function drawBrowser(c,w,h,s,p,load,hit) {
     c.save(); c.beginPath(); c.rect(0,l.top,w,l.bottom-l.top); c.clip()
     s.games.forEach((g,i) => {
         const x=(i%l.columns)*l.stride, y=l.top+Math.floor(i/l.columns)*l.stride-scroll
-        if (y+l.size<l.top || y>l.bottom) return
+        if (y+l.size+l.labelHeight<l.top || y>l.bottom) return
         const chosen=i===s.gameIndex && !s.railFocused, inset=chosen ? 4 : 0
         const size=l.size-2*inset, ix=x+inset, iy=y+inset
         box(c,ix,iy,size,size,14,p.container)
@@ -270,7 +270,10 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         if (!art(c,path,ix,iy,size,size,14,load,false))
             fallbackArt(c,ix,iy,size,size,14,Object.assign({},p,{accent:s.color || p.accent}))
         if (chosen) outline(c,x,y,l.size,l.size,17,p.accent)
-        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+l.size)
+        box(c,x,y+l.size+3,l.size,l.labelHeight-3,8,chosen ? p.primaryContainer : p.surface)
+        text(c,g.title,x+8,y+l.size+16,13,chosen ? p.onPrimaryContainer : p.text,
+            chosen ? "bold" : "normal",l.size-16)
+        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+l.size+l.labelHeight)
         if (hb>hy) hit(x,hy,l.size,hb-hy,"game",i)
     })
     c.restore()

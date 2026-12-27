@@ -754,8 +754,9 @@ FloatingWindow {
                     id: wallpaper
                     anchors.fill: parent
                     baseUrl: store.backgroundUrl
-                    focusUrl: root.focusWallpaperUrl
-                    focused: store.focusWallpaper && !root.editing && root.displayPanel === "" && !root.lockPreviewOpen
+                    focusUrl: root.displayPanel === "library" ? (libraryView.scene.bg || libraryView.scene.hero || "") : root.focusWallpaperUrl
+                    focused: store.focusWallpaper && !root.editing &&
+                        (root.displayPanel === "" || root.displayPanel === "library") && !root.lockPreviewOpen
                     reduceMotion: store.reduceMotion
                     duration: framePrefs.values.motionMs
                     z: -1.5
@@ -765,21 +766,23 @@ FloatingWindow {
                     theme: themeObject
                     settings: framePrefs.values
                     backdrop: wallpaper.baseImage
-                    homeMode: root.displayPanel === ""
+                    homeMode: root.displayPanel === "" || root.displayPanel === "library"
                     z: -1
                 }
             Rectangle {
                 x: 36; y: 24; width: 42; height: 42; radius: 13; color: themeObject.colors.primary
                 Glyph { name: "brand"; tint: themeObject.colors.on_primary; anchors.centerIn: parent; width: 25; height: 25; opacity: 0.9 }
             }
+            Rectangle {
+                x: 84; y: 19; width: 112; height: 51; radius: 12
+                color: themeObject.colors.surface_container
+            }
             Text {
                 x: 90; y: 23; text: "ASTER"; color: themeObject.colors.on_surface
-                style: Text.Outline; styleColor: themeObject.colors.surface
                 font.pixelSize: 23; font.weight: Font.Bold; font.letterSpacing: 3
             }
             Text {
                 x: 91; y: 49; text: "SHELL"; color: themeObject.colors.on_surface_variant
-                style: Text.Outline; styleColor: themeObject.colors.surface
                 font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 2
             }
             Rectangle {
@@ -824,21 +827,26 @@ FloatingWindow {
                 enabled: root.panel === ""
             readonly property var focusedTile: root.widget(root.selectedId)
             readonly property bool focusedGame: !root.editing && focusedTile && focusedTile.type === "game"
+            Rectangle {
+                x: 48; y: 91
+                width: Math.min(parent.width-96,homeHeading.implicitWidth+homeSubtitle.implicitWidth+52)
+                height: 49; radius: 13
+                color: themeObject.colors.surface_container
+            }
             Text {
                 id: homeHeading
                 x: 60; y: 98
                 text: root.editing ? "Editar inicio" : parent.focusedGame ? "Biblioteca" : "Inicio"
                 color: themeObject.colors.on_surface; font.pixelSize: themeObject.tokens.type.headline; font.weight: Font.Bold
-                style: Text.Outline; styleColor: themeObject.colors.surface
             }
             Text {
+                id: homeSubtitle
                 x: homeHeading.x+homeHeading.implicitWidth+20; y: 111
                 width: Math.max(0,parent.width-x-36)
                 text: root.editing ? "Mueve los widgets a tu gusto" :
                     parent.focusedGame ? ((parent.focusedTile.options || {}).title || "Juego") : "Tu espacio de juego"
                 elide: Text.ElideRight
                 color: themeObject.colors.on_surface_variant; font.pixelSize: 17
-                style: Text.Outline; styleColor: themeObject.colors.surface
             }
             Row {
                 visible: root.editing
@@ -987,7 +995,13 @@ FloatingWindow {
                 onSettingsRequested: { gridEditor.tab="element"; root.editorOpen=true }
             }
             Rectangle { x: 36; y: parent.height-70; width: parent.width-72; height: 1; color: themeObject.colors.outline_variant }
+            Rectangle {
+                visible: !root.editing
+                x: 28; y: parent.height-62; width: homeHints.implicitWidth+16; height: 38; radius: 12
+                color: themeObject.colors.surface_container
+            }
             Row {
+                id: homeHints
                 x: 36; y: parent.height-56; spacing: 20
                 visible: !root.editing
                 Text { text: "← ↑ ↓ → / Cruceta"; color: themeObject.colors.primary; font.pixelSize: 17; font.weight: Font.DemiBold }
