@@ -4,6 +4,7 @@ import "../components"
 
 Item {
     id: page
+    required property var sleepLock
     required property var theme
     required property var preferences
     required property var framePreferences
@@ -131,6 +132,22 @@ Item {
                     theme: page.theme; label: "Desbloqueo por botones"
                     checked: page.preferences.unlockMode==="buttons"; trailing: checked ? "✓" : ""
                     onTriggered: page.preferences.unlockMode="buttons"
+                }
+                SettingAction {
+                    theme: page.theme; label: "Bloquear sesión"
+                    description: "Abrir el bloqueo real con autenticación del sistema"
+                    enabled: page.sleepLock.connected
+                    onTriggered: page.commandRequested("lockSession",null)
+                }
+                SettingAction {
+                    theme: page.theme; label: "Bloquear al suspender"
+                    description: page.sleepLock.inhibited ? "Protección de suspensión activa"
+                        : page.sleepLock.sleepAvailable ? "Usar logind para bloquear antes de suspender"
+                        : "Requiere logind y python-dbus-next"
+                    checked: page.preferences.lockOnSleep
+                    trailing: checked ? "Sí" : "No"
+                    enabled: page.sleepLock.connected && (page.sleepLock.sleepAvailable || checked)
+                    onTriggered: page.preferences.lockOnSleep=!page.preferences.lockOnSleep
                 }
                 SettingAction {
                     theme: page.theme; label: "Vista de bloqueo"; description: "Previsualizar el diseño"

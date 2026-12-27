@@ -9,6 +9,7 @@ Item {
     required property var theme
     required property var backend
     required property var systemData
+    required property var sleepLock
     required property var updates
     required property var preferences
     required property var framePreferences
@@ -287,6 +288,7 @@ Item {
         id: shellPage
         ShellSettings {
             theme: center.theme; preferences: center.preferences; framePreferences: center.framePreferences
+            sleepLock: center.sleepLock
             section: center.route; fullscreen: center.fullscreen; effectiveScale: center.effectiveScale
             onCommandRequested: function(command,value) { center.commandRequested(command,value) }
             onNavigateRequested: function(section) { center.navigate(section,false) }

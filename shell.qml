@@ -37,6 +37,12 @@ FloatingWindow {
         id: libraryCollage
         covers: servicesData.libraryCovers
     }
+    SleepLockService {
+        id: sleepLock
+        preferences: store
+        theme: themeObject
+        onNotice: function(message) { root.notify(message) }
+    }
     ShellUpdateMonitor {
         id: updateMonitor
         preferences: store
@@ -502,6 +508,7 @@ FloatingWindow {
             case "frame": panel=""; frameEditorOpen=true; break
             case "home": setEditing(true); break
             case "lock": panel=""; lockPreviewOpen=true; break
+            case "lockSession": sleepLock.lockSession(); break
             case "libraryAssets": openLibrarySettings(); break
             case "library": panel="library"; break
             }
@@ -1268,6 +1275,7 @@ FloatingWindow {
                 backend: dconsole
                 systemData: servicesData
                 updates: updateMonitor
+                sleepLock: sleepLock
                 preferences: store
                 framePreferences: framePrefs
                 effectiveScale: Viewport.effectivePercent(root.width,root.height,store.uiScalePercent)

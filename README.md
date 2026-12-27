@@ -51,7 +51,7 @@ El generador lee únicamente portadas locales y conserva su proporción mediante
 
 ## Vista de bloqueo
 
-Abre **Ajustes → Controles → Vista de bloqueo** para probar el wallpaper, la isla, las notificaciones, el reproductor y los gestos. Es una vista previa sin bloqueo de sesión. Consulta [la guía](docs/bloqueo.md) para activar opcionalmente las notificaciones reales.
+Abre **Ajustes → Controles → Vista de bloqueo** para probar el diseño. Para bloquear la sesión real usa **Bloquear sesión** o activa **Bloquear al suspender**. El bloqueo real requiere Wayland y PAM, y la suspensión automática requiere logind y `python-dbus-next`. Consulta [la guía](docs/bloqueo.md) para conocer los requisitos y límites.
 
 ## Componentes y cuadrícula
 

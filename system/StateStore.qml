@@ -7,6 +7,7 @@ import "Palette.js" as Palette
 Item {
     id: store
     visible: false
+    property bool lockOnSleep: false
     property string updateChannel: "releases"
     property bool compactMedia: true
     property string unlockMode: "swipe"
@@ -68,6 +69,7 @@ Item {
     }
     function flush() {
         stateFile.setText(JSON.stringify({
+            lockOnSleep: lockOnSleep,
             updateChannel: updateChannel,
             compactMedia: compactMedia,
             unlockMode: unlockMode,
@@ -86,6 +88,7 @@ Item {
             themeSeed: themeSeed
         }, null, 2))
     }
+    onLockOnSleepChanged: scheduleSave()
     onUpdateChannelChanged: scheduleSave()
     onCompactMediaChanged: scheduleSave()
     onUnlockModeChanged: scheduleSave()
@@ -107,6 +110,7 @@ Item {
         if (text.length) {
             try {
                 const data = JSON.parse(text)
+                if (typeof data.lockOnSleep === "boolean") lockOnSleep = data.lockOnSleep
                 if (["releases","commits"].includes(data.updateChannel)) updateChannel = data.updateChannel
                 if (typeof data.compactMedia === "boolean") compactMedia = data.compactMedia
                 if (["swipe","buttons"].includes(data.unlockMode)) unlockMode = data.unlockMode

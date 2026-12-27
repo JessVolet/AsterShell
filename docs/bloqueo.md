@@ -1,4 +1,18 @@
-# Vista de bloqueo
+# Bloqueo y vista previa
+
+## Bloqueo de sesión
+
+En **Ajustes → Controles**, pulsa **Bloquear sesión** para iniciar el bloqueo real. Activa **Bloquear al suspender** para solicitarlo automáticamente al suspender o hibernar. La opción está desactivada inicialmente.
+
+V-Shell utiliza `WlSessionLock` en un proceso independiente. El desbloqueo requiere autenticación mediante PAM con el servicio `login`. El gesto de la vista previa no desbloquea una sesión real. La entrada de contraseña requiere teclado o un teclado virtual disponible en la sesión.
+
+Para la suspensión se requiere systemd-logind y `python-dbus-next` para el Python que ejecuta la shell. Quickshell debe incluir los módulos Wayland y PAM y el compositor debe implementar `ext-session-lock-v1`. En **Controles** aparece «Protección de suspensión activa» cuando logind ha concedido el inhibidor. Si falta alguno de estos servicios, el bloqueo automático puede no funcionar.
+
+El servicio solicita un inhibidor de tipo `delay` y lo libera al recibir la confirmación de bloqueo de Wayland o al agotarse el plazo de espera. Logind también limita ese plazo. Un fallo de inicio o un compositor incompatible puede impedir que la sesión quede bloqueada antes de suspender. Comprueba el funcionamiento en una sesión aislada antes de depender de esta protección. Evita activar simultáneamente otros bloqueadores automáticos.
+
+Si el proceso de bloqueo falla después de que Wayland haya bloqueado la sesión, el compositor puede mantenerla bloqueada. Usa el mecanismo de recuperación de tu compositor desde otra consola de confianza. No se fuerza un desbloqueo sin PAM.
+
+## Vista previa
 
 Abre **Ajustes → Vista de bloqueo**. La vista previa ocupa toda la ventana y permite probar los controles con el ratón o la pantalla táctil. El método se cambia en **Ajustes → Desbloqueo**.
 
@@ -25,6 +39,4 @@ ASTER_NOTIFICATIONS=1 ./dev/run-shell.sh
 
 El servidor usa `org.freedesktop.Notifications`. Comprueba que otro daemon no esté usando ese nombre antes de activarlo. La vista previa muestra entonces los avisos recibidos, sin ejemplos.
 
-## Seguridad
-
-Esta versión es una **vista previa de diseño**. No bloquea la sesión de Wayland ni autentica usuarios. La secuencia y el gesto cierran la vista previa. Para convertirla en un bloqueo real se necesita integrar `WlSessionLock` y verificar autenticación con PAM antes de liberar la sesión, además de probar la recuperación y las pantallas múltiples.
+La vista previa es una demostración visual. No bloquea Wayland ni autentica usuarios.
