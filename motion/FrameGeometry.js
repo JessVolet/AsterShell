@@ -35,11 +35,24 @@ function framePath(g) {
 function homeFramePath(g) {
     var l=g.left, r=g.right, t=g.shoulder, b=g.bottom-g.left*5;
     var q=Math.max(0,Math.min(g.radius,(r-l)/2,(b-t)/2)), k=K;
-    return "M "+(l+q)+" "+t+line(r-q,t)
+    var headerRight=Math.min(r-q-24,Math.max(l+q+48,g.headerRight || 0));
+    var hasHeader=g.headerRight > 0 && headerRight > l+q && b-t > 100;
+    var h=Math.min(b-t-2*q,64);
+    var n=Math.min(18,h/3), hy=t+h;
+    var start=hasHeader && h>2*n
+        ? "M "+l+" "+(hy+n)
+          +curve(l,hy+n-n*k,l+n-n*k,hy,l+n,hy)
+          +line(headerRight-n,hy)
+          +curve(headerRight-n+n*k,hy,headerRight,hy-n+n*k,headerRight,hy-n)
+          +line(headerRight,t+n)
+          +curve(headerRight,t+n-n*k,headerRight+n-n*k,t,headerRight+n,t)
+        : "M "+(l+q)+" "+t;
+    return start+line(r-q,t)
         +curve(r-q+q*k,t,r,t+q-q*k,r,t+q)
         +line(r,b-q)+curve(r,b-q+q*k,r-q+q*k,b,r-q,b)
         +line(l+q,b)+curve(l+q-q*k,b,l,b-q+q*k,l,b-q)
-        +line(l,t+q)+curve(l,t+q-q*k,l+q-q*k,t,l+q,t)+" Z";
+        +(hasHeader && h>2*n ? line(l,hy+n)
+          : line(l,t+q)+curve(l,t+q-q*k,l+q-q*k,t,l+q,t))+" Z";
 }
 // The filled frame surrounds the transparent content opening.
 function outerFramePath(g) {

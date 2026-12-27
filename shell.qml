@@ -767,6 +767,8 @@ FloatingWindow {
                     anchors.fill: parent
                     theme: themeObject
                     settings: framePrefs.values
+                    headerRight: root.displayPanel === "" ?
+                        Math.min(stage.width-48, homeSubtitle.x+Math.min(homeSubtitle.implicitWidth,360)+24) : 0
                     z: -1
                 }
             Rectangle {
@@ -823,12 +825,6 @@ FloatingWindow {
                 enabled: root.panel === ""
             readonly property var focusedTile: root.widget(root.selectedId)
             readonly property bool focusedGame: !root.editing && focusedTile && focusedTile.type === "game"
-            Rectangle {
-                x: 48; y: 91
-                width: Math.min(parent.width-96,homeHeading.implicitWidth+homeSubtitle.implicitWidth+52)
-                height: 49; radius: 13
-                color: themeObject.colors.surface_container
-            }
             Text {
                 id: homeHeading
                 x: 60; y: 98
@@ -838,7 +834,7 @@ FloatingWindow {
             Text {
                 id: homeSubtitle
                 x: homeHeading.x+homeHeading.implicitWidth+20; y: 111
-                width: Math.max(0,parent.width-x-36)
+                width: Math.max(0,Math.min(360,parent.width-x-36))
                 text: root.editing ? "Mueve los widgets a tu gusto" :
                     parent.focusedGame ? ((parent.focusedTile.options || {}).title || "Juego") : "Tu espacio de juego"
                 elide: Text.ElideRight

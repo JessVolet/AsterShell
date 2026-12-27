@@ -6,7 +6,10 @@ Item {
     id: frame
     required property var theme
     required property var settings
-    readonly property var geometry: Geometry.geometry(width,height,settings,0)
+    // Right edge of the optional title extension, in frame coordinates.
+    property real headerRight: 0
+    readonly property var geometry: Object.assign(Geometry.geometry(width,height,settings,0),
+                                                  {headerRight: frame.headerRight})
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer

@@ -20,6 +20,10 @@ for (const width of [1280,1920]) for (const progress of [0,0.01,0.5,1]) {
     assert.equal(solid,geometry.outerFramePath(g)+" "+perimeter);
     assert.ok(perimeter.includes(" "+(g.bottom-g.left*5)+" L "));
     assert.ok(solid.startsWith("M ") && !/NaN|Infinity/.test(solid));
+    const titled=geometry.homeFramePath({...g,headerRight:340});
+    assert.notEqual(titled,perimeter);
+    assert.ok(titled.endsWith("Z") && !/NaN|Infinity/.test(titled));
+    assert.ok(titled.includes("340 "));
     assert.ok(home.endsWith("Z") && !/NaN|Infinity/.test(home));
     const content=geometry.contentFramePath(g);
     assert.ok(content.endsWith("Z") && !/NaN|Infinity/.test(content));
