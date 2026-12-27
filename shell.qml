@@ -37,6 +37,11 @@ FloatingWindow {
         id: libraryCollage
         covers: servicesData.libraryCovers
     }
+    ShellUpdateMonitor {
+        id: updateMonitor
+        preferences: store
+        onUpdateFound: function(description) { root.notify(description) }
+    }
     DconsoleClient { id: dconsole }
     GamepadInput {
         backend: dconsole
@@ -1262,6 +1267,7 @@ FloatingWindow {
                 theme: themeObject
                 backend: dconsole
                 systemData: servicesData
+                updates: updateMonitor
                 preferences: store
                 framePreferences: framePrefs
                 effectiveScale: Viewport.effectivePercent(root.width,root.height,store.uiScalePercent)

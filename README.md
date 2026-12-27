@@ -22,7 +22,10 @@ F11 alterna pantalla completa. Se necesitan Quickshell y, para la vista anidada,
 
 En **Ajustes → V-Shell** se muestran el creador, la versión y el emblema.
 **Buscar actualizaciones** consulta la última versión estable publicada en GitHub.
-La consulta es manual y abre la página de versiones cuando hay una nueva. No instala archivos.
+El canal **Git commits** compara el commit local con `main` cada 30 minutos y avisa
+cuando hay cambios. Requiere Git y una copia del repositorio. También permite consultar
+manualmente. La opción para ver cambios abre GitHub. Ningún canal instala archivos
+ni modifica la copia local.
 El repositorio, el creador y la versión se definen en `system/ShellInfo.js`.
 Para un repositorio privado se necesita GitHub CLI con una sesión autenticada.
 Las versiones publicadas deben usar etiquetas como `v0.1.0`.

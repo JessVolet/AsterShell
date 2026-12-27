@@ -9,6 +9,7 @@ Item {
     required property var theme
     required property var backend
     required property var systemData
+    required property var updates
     required property var preferences
     required property var framePreferences
     property bool fullscreen: false
@@ -280,7 +281,7 @@ Item {
     }
     Component {
         id: vShellPage
-        VShellPage { theme: center.theme }
+        VShellPage { theme: center.theme; preferences: center.preferences; updates: center.updates }
     }
     Component {
         id: shellPage

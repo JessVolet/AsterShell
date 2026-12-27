@@ -1,55 +1,14 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Io
 import "../components"
 import "../system/ShellInfo.js" as Info
 
 Item {
     id: page
     required property var theme
-    property string stateName: "idle"
-    property string message: ""
-    property string releaseTag: ""
-    readonly property bool gamepadFocusable: false
+    required property var preferences
+    required property var updates
 
-    function checkUpdates() {
-        if (check.running) return
-        stateName="checking"
-        message="Consultando GitHub…"
-        releaseTag=""
-        const script=decodeURIComponent(Qt.resolvedUrl("../system/check_shell_release.py").toString().replace(/^file:\/\//,""))
-        check.command=["python3",script,Info.repository]
-        check.running=true
-    }
-    Process {
-        id: check
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const result=JSON.parse(text)
-                    if (result.error) {
-                        page.stateName="error"; page.message=result.error
-                    } else {
-                        const comparison=Info.compareVersions(result.tag,Info.version)
-                        page.releaseTag=String(result.tag || "")
-                        if (comparison === null) {
-                            page.stateName="error"; page.message="La versión publicada no tiene formato x.y.z."
-                        } else if (comparison > 0) {
-                            page.stateName="new"; page.message="Nueva versión disponible · "+page.releaseTag
-                        } else {
-                            page.stateName="current"; page.message="Tu versión está al día."
-                        }
-                    }
-                } catch (error) {
-                    page.stateName="error"; page.message="No se pudo completar la consulta."
-                }
-            }
-        }
-        stderr: StdioCollector {
-            onStreamFinished: if (text.trim()) console.warn("V-Shell: actualización:",text.trim())
-        }
-
-    }
     Flickable {
         anchors.fill: parent
         contentWidth: width; contentHeight: body.implicitHeight+24
@@ -101,26 +60,53 @@ Item {
                 color: page.theme.colors.on_surface_variant
                 font.pixelSize: 16; wrapMode: Text.WordWrap
             }
+            Text {
+                text: "Canal de actualizaciones"
+                color: page.theme.colors.on_surface
+                font.pixelSize: 18; font.weight: Font.DemiBold
+            }
+            Flow {
+                width: parent.width; spacing: 8
+                Repeater {
+                    model: [{id:"releases",label:"Versiones estables"},{id:"commits",label:"Git commits"}]
+                    delegate: ActionChip {
+                        required property var modelData
+                        theme: page.theme; label: modelData.label
+                        checked: page.preferences.updateChannel === modelData.id
+                        onTriggered: page.preferences.updateChannel=modelData.id
+                    }
+                }
+            }
+            Text {
+                width: parent.width
+                text: page.preferences.updateChannel === "commits"
+                    ? "Sigue main cada 30 minutos. Requiere una copia Git local."
+                    : "Consulta las versiones publicadas cuando lo solicites."
+                color: page.theme.colors.on_surface_variant
+                font.pixelSize: 15; wrapMode: Text.WordWrap
+            }
             SettingAction {
                 theme: page.theme
                 label: "Buscar actualizaciones"
-                description: "Consultar la última versión publicada en GitHub"
-                trailing: check.running ? "…" : "›"
-                enabled: !check.running
-                onTriggered: page.checkUpdates()
+                description: page.preferences.updateChannel === "commits"
+                    ? "Comparar el commit local con main en GitHub"
+                    : "Consultar la última versión publicada en GitHub"
+                trailing: page.updates.busy ? "…" : "›"
+                enabled: !page.updates.busy
+                onTriggered: page.updates.check(page.preferences.updateChannel)
             }
             Text {
                 width: parent.width; visible: !!text
-                text: page.message
+                text: page.updates.message
                 color: page.theme.colors.on_surface_variant
                 font.pixelSize: 16; wrapMode: Text.WordWrap
             }
             SettingAction {
                 theme: page.theme
-                visible: page.stateName === "new"
+                visible: page.updates.stateName === "new"
                 label: "Ver actualización"
-                description: page.releaseTag
-                onTriggered: Qt.openUrlExternally("https://github.com/"+Info.repository+"/releases")
+                description: page.updates.detail
+                onTriggered: page.updates.openUpdate()
             }
         }
     }
