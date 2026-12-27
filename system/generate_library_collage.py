@@ -13,10 +13,10 @@ from urllib.parse import unquote, urlparse
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-VERSION = "1"
+VERSION = "2"
 PERIOD = 6 * 60 * 60
-SIZE = 1280
-TILE = (192, 272)
+SIZE = 2048
+TILE = (307, 435)
 
 
 def local_sources(values):

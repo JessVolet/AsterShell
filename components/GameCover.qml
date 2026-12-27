@@ -27,6 +27,8 @@ Item {
             anchors.fill: parent
             source: cover.source
             fillMode: cover.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+            smooth: true
+            mipmap: true
             asynchronous: true
             clip: true
         }
@@ -36,6 +38,8 @@ Item {
         visible: GraphicsInfo.api === GraphicsInfo.Software
         source: cover.source
         fillMode: cover.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+        smooth: true
+        mipmap: true
         asynchronous: true
         clip: true
     }
