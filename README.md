@@ -18,6 +18,15 @@ Abre niri anidado con su propia configuración. **Mod+Shift+E** cierra esa insta
 
 F11 alterna pantalla completa. Se necesitan Quickshell y, para la vista anidada, niri. Matugen 4 y Python 3 permiten generar las paletas.
 
+## V-Shell y actualizaciones
+
+En **Ajustes → V-Shell** se muestran el creador, la versión y el emblema.
+**Buscar actualizaciones** consulta la última versión estable publicada en GitHub.
+La consulta es manual y abre la página de versiones cuando hay una nueva. No instala archivos.
+El repositorio, el creador y la versión se definen en `system/ShellInfo.js`.
+Para un repositorio privado se necesita GitHub CLI con una sesión autenticada.
+Las versiones publicadas deben usar etiquetas como `v0.1.0`.
+
 ## Interacción
 
 - Toca la batería de la barra superior para abrir Energía y la hora para abrir el calendario. Desliza hacia abajo desde la barra para abrir el centro de control.

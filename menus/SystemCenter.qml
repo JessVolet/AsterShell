@@ -23,7 +23,7 @@ Item {
         {id:"display",label:"Pantalla"}, {id:"controls",label:"Controles"},
         {id:"audio",label:"Audio"}, {id:"network",label:"Red"},
         {id:"power",label:"Energía"}, {id:"library",label:"Biblioteca"},
-        {id:"vault",label:"Capturas"},
+        {id:"vault",label:"Capturas"}, {id:"vshell",label:"V-Shell"},
         {id:"dc:ambient",label:"Dconsole"}
     ]
     readonly property var sections: [
@@ -237,7 +237,7 @@ Item {
                 sourceComponent: center.dc ? dcPage :
                     center.route==="audio" ? audioPage : center.route==="network" ? networkPage :
                     center.route==="power" ? powerPage : center.route==="vault" ? vaultPage :
-                    center.route==="general" ? generalPage : shellPage
+                    center.route==="general" ? generalPage : center.route==="vshell" ? vShellPage : shellPage
             }
         }
     }
@@ -277,6 +277,10 @@ Item {
                 }
             }
         }
+    }
+    Component {
+        id: vShellPage
+        VShellPage { theme: center.theme }
     }
     Component {
         id: shellPage
