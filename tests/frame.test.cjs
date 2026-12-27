@@ -1,0 +1,27 @@
+const assert = require("node:assert/strict");
+const settings = require("../system/FrameSettings.js");
+const geometry = require("../motion/FrameGeometry.js");
+
+assert.deepEqual(settings.normalize(null),settings.defaults);
+assert.equal(settings.set(settings.defaults,"notchRadius",999).notchRadius,40);
+assert.equal(settings.set(settings.defaults,"blurRadius",-5).blurRadius,0);
+assert.deepEqual(settings.set(settings.defaults,"unknown",3),settings.defaults);
+assert.equal(settings.defaults.islandWidget,"none");
+assert.equal(settings.set(settings.defaults,"islandWidget","media").islandWidget,"media");
+assert.equal(settings.set(settings.defaults,"islandWidget","invalid").islandWidget,"none");
+for (const width of [1280,1920]) for (const progress of [0,0.01,0.5,1]) {
+    const g=geometry.geometry(width,720,settings.defaults,progress);
+    const frame=geometry.framePath(g), island=geometry.islandPath(g);
+    const home=geometry.homeIslandPath(g);
+    const perimeter=geometry.homeFramePath(g);
+    assert.ok(perimeter.startsWith("M "+(g.left+Math.min(g.radius,(g.right-g.left)/2,(g.bottom-g.shoulder)/2))+" "+g.shoulder));
+    assert.ok(perimeter.endsWith("Z") && !/NaN|Infinity/.test(perimeter));
+    assert.ok(home.endsWith("Z") && !/NaN|Infinity/.test(home));
+    const content=geometry.contentFramePath(g);
+    assert.ok(content.endsWith("Z") && !/NaN|Infinity/.test(content));
+    assert.ok(!/NaN|Infinity/.test(frame+island));
+    assert.ok(frame.endsWith("Z") && island.endsWith("Z"));
+    assert.ok(g.panel <= g.tab && g.tab < g.right);
+    assert.ok(g.panelBottom >= g.shoulder);
+}
+console.log("OK: geometría y límites del frame");

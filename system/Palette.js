@@ -1,0 +1,27 @@
+// Palette defaults and user-selectable seed colors. Matugen supplies active roles.
+var black = "#000000";
+var defaultSeed = "#1745ff";
+var presets = [
+    {label:"Azul", seed:defaultSeed},
+    {label:"Verde", seed:"#00876b"},
+    {label:"Coral", seed:"#c34c35"}
+];
+function fallback() {
+    return {
+        surface:"#fbf8ff", surface_container:"#efedf7", surface_container_low:"#f5f2fb",
+        surface_container_high:"#e9e6f0", surface_container_highest:"#e2e1ef",
+        on_surface:"#191b24", on_surface_variant:"#444653", primary:"#1042ff", on_primary:"#ffffff",
+        primary_container:"#dce1ff", on_primary_container:"#001358",
+        secondary_container:"#e1e2f5", on_secondary_container:"#171b2c",
+        tertiary_container:"#f2d9f5", on_tertiary_container:"#2e122f",
+        inverse_surface:"#303038", inverse_on_surface:"#f2eff7", inverse_primary:"#b7c4ff", scrim:"#000000",
+        outline:"#747684", outline_variant:"#c5c6d4"
+    };
+}
+function amoled(base) {
+    return Object.assign({},base,{
+        background:"#000000", surface:"#000000", surface_dim:"#000000", surface_bright:"#202027",
+        surface_container_lowest:"#000000", surface_container_low:"#0c0c12",
+        surface_container:"#101016", surface_container_high:"#191921", surface_container_highest:"#24242e"
+    });
+}

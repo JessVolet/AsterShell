@@ -1,0 +1,26 @@
+// Dedicated development config. Does not load the host's niri config.
+input {
+    keyboard {
+        xkb {}
+    }
+}
+
+layout {
+    gaps 0
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+
+window-rule {
+    match title="^Aster Shell$"
+    open-fullscreen true
+}
+
+binds {
+    Mod+Shift+E { quit; }
+    Mod+Shift+Space { spawn-sh "quickshell ipc --path \"$ASTER_PROJECT_DIR\" call vshell toggle"; }
+}

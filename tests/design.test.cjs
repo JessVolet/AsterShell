@@ -1,0 +1,8 @@
+const assert = require("node:assert/strict")
+const design = require("../system/DesignTokens.js")
+assert.equal(design.contrast("#000000","#ffffff"),21)
+assert.equal(design.contrast({r:0,g:0,b:0},"#ffffff"),21)
+assert.equal(design.foreground("#006b55",["#121e1a","#ffffff"]),"#ffffff")
+assert.equal(design.foreground("#effdf5",["#121e1a","#ffffff"]),"#121e1a")
+assert.ok(design.tokens.motion.spatial.length % 6 === 0)
+console.log("OK: contraste y tokens de diseño")
