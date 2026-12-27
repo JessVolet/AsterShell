@@ -6,6 +6,7 @@ Item {
     id: root
     property url baseUrl
     property url focusUrl
+    property bool containFocus: false
     property bool focused: false
     property bool reduceMotion: false
     property int duration: 280
@@ -20,6 +21,7 @@ Item {
     component ArtBuffer: Item {
         id: buffer
         property url requestedUrl
+        property bool contain: false
         property bool reduceMotion: false
         property int duration: 280
         property int activeSlot: -1
@@ -93,7 +95,7 @@ Item {
         Image {
             id: first
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
+            fillMode: buffer.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
             clip: true
@@ -104,7 +106,7 @@ Item {
         Image {
             id: second
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
+            fillMode: buffer.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
             clip: true
@@ -136,6 +138,7 @@ Item {
         id: focusLayer
         anchors.fill: parent
         requestedUrl: root.focusUrl
+        contain: root.containFocus
         reduceMotion: root.reduceMotion
         duration: root.duration
         opacity: root.enabled && root.focused && root.focusUrl.toString() !== "" && hasImage

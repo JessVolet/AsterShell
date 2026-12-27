@@ -9,6 +9,8 @@ Item {
     visible: false
     readonly property var catalog: Registry.builtins().concat(Custom.elements)
     property var libraryCovers: []
+    property var libraryArtOverrides: ({})
+    property var libraryArtDefaults: ({})
     property date now: new Date()
     readonly property string timeText: Qt.formatTime(now,"HH:mm")
     readonly property string dateText: Qt.locale("es_ES").toString(now,"ddd d MMM")

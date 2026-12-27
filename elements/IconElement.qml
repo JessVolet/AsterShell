@@ -28,25 +28,18 @@ ElementContent {
         width: 42; height: 3; radius: 2; color: card.accent
     }
     FoldArtwork {
-        visible: card.hero && !card.options.iconUrl && !card.libraryCovers.length
+        visible: card.hero && !card.options.iconUrl && !libraryArtwork.hasArt
         width: Math.min(260,card.width*0.45); height: width*0.9375
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 12
         theme: card.theme
-    }
-    Rectangle {
-        id: libraryMask
-        anchors.fill: parent
-        visible: false
-        radius: card.cornerRadius
-        layer.enabled: libraryArtwork.visible && libraryArtwork.hardwareMask
     }
     LibraryArtwork {
         id: libraryArtwork
         anchors.fill: parent
         visible: card.hero && card.libraryCovers.length > 0
-        covers: card.hero ? card.libraryCovers : []
-        surfaceColor: card.backgroundColor
-        cardMask: libraryMask
+        covers: visible ? card.libraryCovers : []
+        cornerRadius: card.cornerRadius
+        renderScale: card.renderScale
     }
     Image {
         id: customIcon

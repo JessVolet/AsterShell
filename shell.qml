@@ -28,8 +28,9 @@ FloatingWindow {
     }
     SystemData {
         id: servicesData
-        libraryCovers: LibraryModel.coverArt(dconsole.catalog,LibraryModel.readAssets(store.libraryAssetsJson),
-            LibraryModel.readAssets(store.libraryDefaultsJson),36)
+        libraryArtOverrides: LibraryModel.readAssets(store.libraryAssetsJson)
+        libraryArtDefaults: LibraryModel.readAssets(store.libraryDefaultsJson)
+        libraryCovers: LibraryModel.coverArt(dconsole.catalog,libraryArtOverrides,libraryArtDefaults,36)
     }
     DconsoleClient { id: dconsole }
     GamepadInput {
@@ -184,13 +185,13 @@ FloatingWindow {
         readonly property var focusedHomeTile: widget(selectedId)
         readonly property var focusedHomeGame: focusedHomeTile && focusedHomeTile.type === "game"
             ? dconsole.catalog.find(function(g) { return String(g.id)===String((root.focusedHomeTile.options || {}).gameId) }) : null
+        readonly property var focusedHomeArt: LibraryModel.assetSettings(LibraryModel.readAssets(store.libraryAssetsJson),
+            focusedHomeGame,LibraryModel.readAssets(store.libraryDefaultsJson))
         readonly property string focusWallpaperUrl: {
             if (!focusedHomeGame) return focusedHomeTile && focusedHomeTile.type === "game"
                 ? ((focusedHomeTile.options || {}).bannerUrl || "") : ""
-            const settings=LibraryModel.assetSettings(LibraryModel.readAssets(store.libraryAssetsJson),
-                focusedHomeGame,LibraryModel.readAssets(store.libraryDefaultsJson))
-            return LibraryModel.asset(settings.bg || focusedHomeGame.bgUrl || focusedHomeGame.bg_url ||
-                focusedHomeGame.hero_path || focusedHomeGame.bannerUrl)
+            return LibraryModel.asset(focusedHomeArt.bg || focusedHomeGame.bgUrl || focusedHomeGame.bg_url ||
+                focusedHomeArt.banner || focusedHomeGame.hero_path || focusedHomeGame.bannerUrl)
         }
         readonly property var notificationService: notificationFeed.item
         property bool lockPreviewOpen: false
@@ -754,6 +755,8 @@ FloatingWindow {
                     anchors.fill: parent
                     baseUrl: store.backgroundUrl
                     focusUrl: root.displayPanel === "library" ? (libraryView.scene.bg || libraryView.scene.hero || "") : root.focusWallpaperUrl
+                    containFocus: root.displayPanel === "library" ? libraryView.scene.bgFit === "contain"
+                        : root.focusedHomeArt.bgFit === "contain"
                     focused: store.focusWallpaper && !root.editing &&
                         (root.displayPanel === "" || root.displayPanel === "library") && !root.lockPreviewOpen
                     reduceMotion: store.reduceMotion

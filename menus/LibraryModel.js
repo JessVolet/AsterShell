@@ -82,7 +82,7 @@ function withoutDisplayOverrides(overrides) {
 function rows(games, offset, width, height, settingsFor) {
     let total=0
     const items=games.map(g => {
-        const size=Math.max(20,Math.min(settingsFor(g).iconSize,Math.max(20,width*0.34)))
+        const size=Math.max(20,Math.min(settingsFor(g).iconSize,Math.max(20,width*0.40)))
         const h=Math.max(62,size+20)
         const item={y:total,h:h,size:size}
         total+=h

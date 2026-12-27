@@ -7,6 +7,7 @@ Item {
     id: cover
     property url source
     property real radius: 20
+    property bool contain: false
     readonly property bool ready: art.status === Image.Ready
     Rectangle {
         id: mask
@@ -25,7 +26,7 @@ Item {
             id: art
             anchors.fill: parent
             source: cover.source
-            fillMode: Image.PreserveAspectCrop
+            fillMode: cover.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
             asynchronous: true
             clip: true
         }
@@ -34,7 +35,7 @@ Item {
         anchors.fill: parent
         visible: GraphicsInfo.api === GraphicsInfo.Software
         source: cover.source
-        fillMode: Image.PreserveAspectCrop
+        fillMode: cover.contain ? Image.PreserveAspectFit : Image.PreserveAspectCrop
         asynchronous: true
         clip: true
     }

@@ -164,13 +164,13 @@ Item {
             if (dx) changeTab(tab+dx)
             if (dy) scrollBy(dy*54)
         } else if (focusZone===2) {
-            const first=games.length ? 0 : 3
-            if (dx) actionIndex=Model.clamp(actionIndex+dx,first,5)
+            const first=games.length ? 0 : 4
+            if (dx) actionIndex=Model.clamp(actionIndex+dx,first,6)
             if (dy>0) focusZone=1
         } else if (railFocused) {
             if (dx) selectFolder(folderIndex+dx)
             if (dy>0) focusZone=0
-            if (dy<0) { focusZone=2; actionIndex=games.length ? 0 : 3 }
+            if (dy<0) { focusZone=2; actionIndex=games.length ? 0 : 4 }
         } else {
             if (dx) { focusZone=1; selectFolder(folderIndex+dx) }
             else if ((dy<0 && gameIndex===0) || !games.length) focusZone=1
@@ -184,7 +184,7 @@ Item {
     }
     function gamepadAccept() {
         if (selected) launch()
-        else if (focusZone===2) action({action:["detail","play","pin","add","scrape","settings"][actionIndex]})
+        else if (focusZone===2) action({action:["detail","play","pin","editAssets","add","scrape","settings"][actionIndex]})
         else if (railFocused) focusZone=0
         else openDetail()
     }

@@ -116,9 +116,21 @@ test("list and preview retain management and game actions at narrow and wide siz
         primaryContainer:"#334466",onPrimaryContainer:"#ffffff"}
     const s={folders:model.folders([g]),folderIndex:2,folderOffset:2,games:[g],game:g,gameIndex:0,offset:0,
         iconFor:()=>"",coverFor:()=>"",color:p.accent,focusZone:2,actionIndex:2}
-    for (const [w,h] of [[360,640],[930,1004],[1920,1080]]) {
+    for (const [w,h] of [[360,640],[1024,600],[930,1004],[1920,1080]]) {
         const hits=renderer.draw(context(),w,h,s,p,()=>false)
-        for (const a of ["detail","play","pin","add","scrape","settings","folder","game"])
+        for (const a of ["detail","play","pin","editAssets","add","scrape","settings","folder","game"])
             assert.ok(hits.some(t=>t.action===a),a)
     }
+})
+test("larger artwork expands its row and keeps click targets aligned", () => {
+    const games=[{id:1,title:"A"},{id:2,title:"B"}]
+    const ink={surface:"#222222",container:"#333333",text:"#ffffff",muted:"#aaaaaa",
+        accent:"#99bbff",onAccent:"#000000",primaryContainer:"#334466",onPrimaryContainer:"#ffffff"}
+    const scene={folders:model.folders(games),folderIndex:2,folderOffset:2,games,game:games[0],
+        gameIndex:0,offset:0,focusZone:0,iconFor:()=>"",hero:"",color:ink.accent,
+        rowsFor:(items,offset,width,height) => model.rows(items,offset,width,height,
+            game => model.assetSettings({"1":{iconSize:112}},game))}
+    const rows=renderer.draw(context(),1024,600,scene,ink,()=>false).filter(hit=>hit.action==="game")
+    assert.equal(rows[0].h,126)
+    assert.ok(rows[0].y+rows[0].h < rows[1].y)
 })

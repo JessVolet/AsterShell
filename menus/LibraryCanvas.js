@@ -230,6 +230,14 @@ function platformMark(c,f,x,y,size,p,active,index) {
         rect(c,12,12,16,15,2); c.stroke()
         c.beginPath(); c.moveTo(7,20); c.lineTo(11,20); c.moveTo(9,18); c.lineTo(9,22); c.stroke()
         c.beginPath(); c.arc(31,20,1.5,0,Math.PI*2); c.fill()
+    } else if (/^(NES|SNES|N64|GC|WII|PS[1-5]?|GEN|MD|DC|SATURN|XBOX)$/.test(label)) {
+        rect(c,4,12,32,17,7); c.stroke()
+        c.beginPath()
+        c.moveTo(9,20); c.lineTo(17,20)
+        c.moveTo(13,16); c.lineTo(13,24)
+        c.stroke()
+        c.beginPath(); c.arc(26,18,1.6,0,Math.PI*2); c.fill()
+        c.beginPath(); c.arc(30,22,1.6,0,Math.PI*2); c.fill()
     } else {
         rect(c,5,8,30,21,4); c.stroke()
         c.beginPath(); c.moveTo(15,33); c.lineTo(25,33); c.moveTo(20,29); c.lineTo(20,33); c.stroke()
@@ -248,9 +256,9 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         hit(x,y,bw,34,action)
     }
     const mw=Math.min(105,(w-24)/3), mx=l.narrow ? 0 : w-3*mw-12, my=l.narrow ? 95 : 55
-    button("Añadir","add",mx,my,mw,false,3)
-    button("Scrapear","scrape",mx+mw+6,my,mw,false,4)
-    button("Ajustes","settings",mx+2*(mw+6),my,mw,false,5)
+    button("Añadir","add",mx,my,mw,false,4)
+    button("Scrapear","scrape",mx+mw+6,my,mw,false,5)
+    button("Ajustes","settings",mx+2*(mw+6),my,mw,false,6)
     const tile=Math.min(132,Math.max(94,w/7)), railY=l.railTop
     const maxScroll=Math.max(0,s.folders.length*tile-w)
     const railScroll=clampGrid((s.folderOffset+0.5)*tile-w/2,0,maxScroll)
@@ -271,18 +279,24 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         if (right>hx) hit(hx,railY,right-hx,l.railHeight,"folder",i)
     })
     c.restore()
-    const scroll=gridScroll(l,s.games.length,s.offset)
+    const rows=s.rowsFor ? s.rowsFor(s.games,s.offset,l.listWidth,l.bottom-l.top) : {
+        items:s.games.map((g,i) => ({y:i*l.rowHeight,h:l.rowHeight,size:52})),
+        scroll:gridScroll(l,s.games.length,s.offset)
+    }
     c.save(); c.beginPath(); c.rect(0,l.top,l.listWidth,l.bottom-l.top); c.clip()
     s.games.forEach((g,i) => {
-        const y=l.top+i*l.rowHeight-scroll, chosen=i===s.gameIndex && s.focusZone===0
-        if (y+l.rowHeight<l.top || y>l.bottom) return
-        box(c,0,y,l.listWidth,64,14,chosen ? p.primaryContainer : p.surface)
+        const row=rows.items[i], y=l.top+row.y-rows.scroll, height=row.h-6
+        const chosen=i===s.gameIndex && (s.focusZone===0 || s.focusZone===undefined)
+        if (y+height<l.top || y>l.bottom) return
+        box(c,0,y,l.listWidth,height,14,chosen ? p.primaryContainer : p.surface)
+        if (chosen) outline(c,0,y,l.listWidth,height,14,p.accent)
         const path=s.coverFor ? s.coverFor(g) : s.iconFor(g)
-        if (!art(c,path,6,y+6,52,52,10,load,false))
-            fallbackIcon(c,6,y+6,52,p)
-        text(c,g.title,68,y+23,16,chosen ? p.onPrimaryContainer : p.text,"bold",l.listWidth-76)
-        text(c,ModelTime(g.playtime_sec),68,y+44,13,chosen ? p.onPrimaryContainer : p.muted,"normal",l.listWidth-76)
-        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+64)
+        const iy=y+(height-row.size)/2, tx=row.size+18
+        if (!art(c,path,7,iy,row.size,row.size,10,load,!s.iconFitFor || s.iconFitFor(g)!=="cover"))
+            fallbackIcon(c,7,iy,row.size,p)
+        text(c,g.title,tx,y+height/2-9,16,chosen ? p.onPrimaryContainer : p.text,"bold",l.listWidth-tx-8)
+        text(c,ModelTime(g.playtime_sec),tx,y+height/2+11,13,chosen ? p.onPrimaryContainer : p.muted,"normal",l.listWidth-tx-8)
+        const hy=Math.max(l.top,y), hb=Math.min(l.bottom,y+height)
         if (hb>hy) hit(0,hy,l.listWidth,hb-hy,"game",i)
     })
     c.restore()
@@ -291,39 +305,46 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         text(c,s.empty,10,l.top+27,14,p.muted,"normal",l.listWidth-20)
         if (s.canSync) { box(c,0,l.top+64,124,38,19,p.primaryContainer); text(c,"Sincronizar",12,l.top+83,14,p.onPrimaryContainer,"bold",105); hit(0,l.top+64,124,38,"sync") }
     }
-    if (s.game && !l.narrow) {
+    const previewAvailable=l.bottom-l.top
+    if (s.game && !l.narrow && previewAvailable>=172) {
         const x=l.previewX, pw=w-x, y=l.top, available=l.bottom-y
         if (pw>40 && available>80) {
-            box(c,x,y,pw,Math.min(available,420),20,p.surface)
             const pad=Math.min(16,pw*0.04), inner=pw-2*pad
-            const bannerH=Math.max(40,Math.min(180,available*0.38,inner*0.32))
+            const size=Math.min(s.iconSize || 48,inner*0.24,available*0.30)
+            const bannerH=Math.max(28,Math.min(176,available-size-2*pad-62,available*0.42,inner*0.34))
+            const infoY=y+pad+bannerH+12
+            const infoHeight=Math.max(size,45)
+            let by=infoY+infoHeight+10
+            const showDate=by+28+34+pad<=y+available
+            const showSummary=showDate && s.summary && by+28+46+34+pad<=y+available
+            const cardHeight=by-y+(showDate ? 28 : 0)+(showSummary ? 46 : 0)+34+pad
+            box(c,x,y,pw,cardHeight,20,p.surface)
             if (!art(c,s.hero,x+pad,y+pad,inner,bannerH,12,load,s.bannerFit==="contain"))
                 fallbackArt(c,x+pad,y+pad,inner,bannerH,12,Object.assign({},p,{accent:s.color}))
-            const infoY=y+pad+bannerH+12, size=Math.min(64,Math.max(28,available*0.16))
             if (!art(c,s.icon,x+pad,infoY,size,size,10,load,s.iconFit!=="cover"))
                 fallbackIcon(c,x+pad,infoY,size,p)
             const tx=x+pad+size+12
-            text(c,s.game.title,tx,infoY+18,20,p.text,"bold",x+pw-pad-tx)
-            text(c,(s.game.platform || "Sin plataforma")+"  ·  "+s.time,tx,infoY+42,14,p.muted,"normal",x+pw-pad-tx)
-            let by=infoY+size+12
-            if (by+70<y+available) {
+            text(c,s.game.title,tx,infoY+infoHeight/2-9,20,p.text,"bold",x+pw-pad-tx)
+            text(c,(s.game.platform || "Sin plataforma")+"  ·  "+s.time,tx,infoY+infoHeight/2+14,14,p.muted,"normal",x+pw-pad-tx)
+            if (showDate) {
                 text(c,"Última sesión  ·  "+s.date,x+pad,by+10,14,p.muted,"normal",inner)
                 by+=28
-                if (s.summary && by+70<y+available) {
+                if (showSummary) {
                     lines(c,s.summary,x+pad,by+10,inner,15,p.text,2)
                     by+=48
                 }
-                const bw=Math.min(105,(inner-12)/3)
-                button("Ficha","detail",x+pad,by,bw,true,0)
-                button("Jugar","play",x+pad+bw+6,by,bw,false,1)
-                button("+ Inicio","pin",x+pad+2*(bw+6),by,bw,false,2)
             }
+            gameActions(x+pad,by,inner)
         }
-    } else if (s.game && l.narrow) {
-        const bw=(w-12)/3
-        button("Ficha","detail",0,55,bw,true,0)
-        button("Jugar","play",bw+6,55,bw,false,1)
-        button("+ Inicio","pin",2*(bw+6),55,bw,false,2)
+    } else if (s.game) {
+        gameActions(0,55,l.narrow ? w : mx-12)
+    }
+    function gameActions(x,y,width) {
+        const bw=Math.min(105,(width-18)/4)
+        button("Ficha","detail",x,y,bw,true,0)
+        button("Jugar","play",x+bw+6,y,bw,false,1)
+        button("+ Inicio","pin",x+2*(bw+6),y,bw,false,2)
+        button("Editar arte","editAssets",x+3*(bw+6),y,bw,false,3)
     }
 }
 function ModelTime(sec) {

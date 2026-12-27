@@ -140,6 +140,7 @@ Item {
                         fillMode: editor.draft[editor.assetKind+"Fit"]==="contain"
                             ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                         asynchronous: true
+                        clip: true
                     }
                     Text {
                         anchors.centerIn: parent
@@ -166,7 +167,7 @@ Item {
                 }
                 NumberControl {
                     visible: editor.assetKind==="icon"
-                    theme: editor.theme; label: "Tamaño de icono"
+                    theme: editor.theme; label: "Icono (px)"
                     value: editor.draft.iconSize; minimum: 32; maximum: 112; step: 8
                     onValueRequested: function(value) { editor.update("iconSize",value) }
                 }

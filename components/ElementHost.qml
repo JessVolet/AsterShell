@@ -41,7 +41,7 @@ Item {
         height: host.squareGame ? host.squareSize : host.height
         radius: host.corner
         color: host.glassMode && host.element.type !== "library" && host.element.type !== "game"
-            ? Qt.alpha(host.baseColor,0.96) : host.baseColor
+            ? Qt.alpha(host.baseColor,0.89) : host.baseColor
         Behavior on color { ColorAnimation { duration: 160 } }
     }
     Item {
