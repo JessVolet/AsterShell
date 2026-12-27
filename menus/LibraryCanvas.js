@@ -197,12 +197,13 @@ function folderIcon(c,x,y,size,index,p,active) {
 // Shared geometry for the platform carousel, vertical list and preview.
 function layout(w,h) {
     const gap=Math.min(18,Math.max(8,w*0.018)), narrow=w<660
-    const railTop=narrow ? 145 : 105, railHeight=84
+    const tile=Math.min(132,Math.max(104,w/7))
+    const railTop=narrow ? 145 : 105, railHeight=tile+4
     const top=railTop+railHeight+16, bottom=Math.max(top+1,h-48)
     const listWidth=narrow ? w : Math.min(420,Math.max(235,(w-gap)*0.36))
-    const rowHeight=70
+    const rowHeight=92
     return {gap:gap,railTop:railTop,railHeight:railHeight,top:top,bottom:bottom,
-        columns:1,size:52,labelHeight:0,stride:rowHeight,rowHeight:rowHeight,
+        tile:tile,columns:1,size:72,labelHeight:0,stride:rowHeight,rowHeight:rowHeight,
         listWidth:listWidth,previewX:listWidth+gap,narrow:narrow}
 }
 function gridScroll(l,count,offset) {
@@ -259,22 +260,25 @@ function drawBrowser(c,w,h,s,p,load,hit) {
     button("Añadir","add",mx,my,mw,false,4)
     button("Scrapear","scrape",mx+mw+6,my,mw,false,5)
     button("Ajustes","settings",mx+2*(mw+6),my,mw,false,6)
-    const tile=Math.min(132,Math.max(94,w/7)), railY=l.railTop
+    const tile=l.tile, railY=l.railTop
     const maxScroll=Math.max(0,s.folders.length*tile-w)
     const railScroll=clampGrid((s.folderOffset+0.5)*tile-w/2,0,maxScroll)
     c.save(); c.beginPath(); c.rect(0,railY,w,l.railHeight); c.clip()
     s.folders.forEach((f,i) => {
         const x=i*tile-railScroll, chosen=i===s.folderIndex
         if (x+tile<0 || x>w) return
-        box(c,x+2,railY+2,tile-6,80,16,chosen ? p.primaryContainer : p.surface)
-        platformMark(c,f,x+(tile-48)/2,railY+5,48,p,chosen,i)
+        const card=tile-6, imageSize=card-34, ix=x+(tile-imageSize)/2
+        box(c,x+2,railY+2,card,card,18,chosen ? p.primaryContainer : p.surface)
+        const platformArt=s.platformArtFor ? s.platformArtFor(f) : ""
+        if (!art(c,platformArt,ix,railY+6,imageSize,imageSize,0,load,true))
+            platformMark(c,f,ix+(imageSize-48)/2,railY+6+(imageSize-48)/2,48,p,chosen,i)
         c.font="bold 14px sans-serif"; c.textAlign="center"; c.textBaseline="middle"
         c.fillStyle=chosen ? p.onPrimaryContainer : p.text
         let label=f.label
         while (label.length && c.measureText(label).width>tile-18) label=label.slice(0,-1)
-        c.fillText(label,x+tile/2,railY+63)
+        c.fillText(label,x+tile/2,railY+card-13)
         c.textAlign="left"
-        if (chosen && s.railFocused) outline(c,x+2,railY+2,tile-6,80,16,p.accent)
+        if (chosen && s.railFocused) outline(c,x+2,railY+2,card,card,18,p.accent)
         const hx=Math.max(0,x+2), right=Math.min(w,x+tile-4)
         if (right>hx) hit(hx,railY,right-hx,l.railHeight,"folder",i)
     })

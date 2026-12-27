@@ -49,7 +49,7 @@ test("per-game artwork settings and variable rows remain bounded", () => {
     const games=[{id:1},{id:2},{id:3}]
     const overrides=model.readAssets('{"2":{"icon":"/tmp/cover.png","iconSize":112,"bannerFit":"contain"}}')
     const settings=g => model.assetSettings(overrides,g)
-    assert.equal(settings(games[0]).iconSize,42)
+    assert.equal(settings(games[0]).iconSize,72)
     assert.equal(settings(games[1]).bannerFit,"contain")
     assert.equal(model.assetSettings({"1":{iconSize:999}},games[0]).iconSize,112)
     assert.equal(Object.keys(model.readAssets("invalid")).length,0)
@@ -58,6 +58,15 @@ test("per-game artwork settings and variable rows remain bounded", () => {
     assert.ok(a.scroll>=0)
     const b=model.rows(games,1.5,350,100,settings)
     assert.ok(b.scroll>=a.scroll)
+})
+test("platform illustrations resolve common names and bundled assets exist", () => {
+    for (const [name,key] of [["Game Boy Advance","gba"],["N64","n64"],["PlayStation 4","ps4"],["Nintendo DS","nds"]]) {
+        assert.equal(model.platformArtKey(name),key)
+        assert.ok(fs.existsSync(path.join(__dirname,"../assets/platforms",key+".png")))
+    }
+    assert.equal(model.platformArtKey("Linux"),"")
+    assert.equal(model.assetSettings({},null).iconFit,"cover")
+    assert.equal(model.assetSettings({},{id:1},{iconFit:"contain"}).iconFit,"contain")
 })
 test("global artwork is inherited per game and bulk display changes preserve artwork", () => {
     const defaults={icon:"/art/{id}.png",bg:"/wall.jpg",iconSize:88,iconFit:"cover"}

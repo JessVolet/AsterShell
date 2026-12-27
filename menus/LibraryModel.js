@@ -10,6 +10,22 @@ function folders(games) {
             games:games.filter(g => (g.platform || "Sin plataforma") === p)})))
 }
 function clamp(n, min, max) { return Math.max(min, Math.min(max, n)) }
+// Keys correspond to the bundled RetroArch Dot-art illustrations.
+function platformArtKey(platform) {
+    const key=String(platform || "").toLowerCase().replace(/[^a-z0-9]/g,"")
+    const aliases={
+        gba:"gba",gameboyadvance:"gba",gb:"gb",gameboy:"gb",gbc:"gbc",gameboycolor:"gbc",
+        nds:"nds",ds:"nds",nintendods:"nds","3ds":"3ds",nintendo3ds:"3ds",
+        nes:"nes",famicom:"nes",nintendoentertainmentsystem:"nes",
+        snes:"snes",supernintendo:"snes",supernintendoentertainmentsystem:"snes",
+        n64:"n64",nintendo64:"n64",gc:"gc",gamecube:"gc",ngc:"gc",wii:"wii",
+        ps1:"ps1",psx:"ps1",playstation:"ps1",ps2:"ps2",ps3:"ps3",ps4:"ps4",
+        playstation2:"ps2",playstation3:"ps3",playstation4:"ps4",
+        psp:"psp",playstationportable:"psp",vita:"vita",psvita:"vita",
+        genesis:"genesis",megadrive:"genesis",dreamcast:"dreamcast",saturn:"saturn",xbox:"xbox"
+    }
+    return Object.prototype.hasOwnProperty.call(aliases,key) ? aliases[key] : ""
+}
 function time(sec) {
     const minutes = Math.floor(Math.max(0, Number(sec) || 0) / 60)
     return Math.floor(minutes / 60) + " h " + (minutes % 60) + " min"
@@ -54,8 +70,8 @@ function assetSettings(overrides, game, defaults) {
     }
     return {
         icon:path("icon"), banner:path("banner"), bg:path("bg"),
-        iconSize:clamp(Number(value("iconSize")) || 42,32,112),
-        iconFit:value("iconFit") === "cover" ? "cover" : "contain",
+        iconSize:clamp(Number(value("iconSize")) || 72,32,112),
+        iconFit:value("iconFit") === "contain" ? "contain" : "cover",
         bannerFit:value("bannerFit") === "contain" ? "contain" : "cover",
         bgFit:value("bgFit") === "contain" ? "contain" : "cover"
     }

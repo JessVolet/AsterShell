@@ -65,6 +65,10 @@ Item {
     function settingsFor(g) { return Model.assetSettings(assetOverrides,g,assetDefaults) }
     function inheritedFor(g) { return Model.assetSettings({},g,assetDefaults) }
     function iconFor(g) { return g ? Model.asset(settingsFor(g).icon || g.iconUrl || g.icon_url || g.cover_path) : "" }
+    function platformArtFor(folder) {
+        const key=Model.platformArtKey(String(folder.id || "").replace(/^platform:/,""))
+        return key ? Qt.resolvedUrl("../assets/platforms/"+key+".png").toString() : ""
+    }
     function coverFor(g) {
         return g ? Model.asset(settingsFor(g).icon || g.coverUrl || g.cover_url || g.cover_path || g.iconUrl || g.icon_url) : ""
     }
@@ -86,6 +90,7 @@ Item {
     readonly property var scene: ({
         toast:toast, hover:hover, selected:selected ? current : null, folders:folders, folderIndex:folderIndex, games:games,
         game:game, gameIndex:gameIndex, offset:carouselOffset, folderOffset:folderOffset, railFocused:railFocused, focusZone:focusZone, actionIndex:actionIndex, tab:tab, scroll:scroll,
+        platformArtFor:platformArtFor,
         hero:heroFor(current), icon:iconFor(current), iconFor:iconFor, coverFor:coverFor,
         bg:current ? Model.asset(settingsFor(current).bg || current.bgUrl || current.bg_url) : "",
         bannerFit:settingsFor(current).bannerFit, bgFit:settingsFor(current).bgFit,
