@@ -54,13 +54,11 @@ function homeFramePath(g) {
         +(hasHeader && h>2*n ? line(l,hy+n)
           : line(l,t+q)+curve(l,t+q-q*k,l+q-q*k,t,l+q,t))+" Z";
 }
-// The filled frame surrounds the transparent content opening.
+// Bleed to the window edges. The compositor may round the window itself.
+// Rounding this outer contour exposes a small wallpaper crescent at each corner.
 function outerFramePath(g) {
-    var r=g.right+g.left, b=g.bottom+g.left, q=Math.max(0,Math.min(16,r/2,b/2)), k=K;
-    return "M "+q+" 0"+line(r-q,0)+curve(r-q+q*k,0,r,q-q*k,r,q)
-        +line(r,b-q)+curve(r,b-q+q*k,r-q+q*k,b,r-q,b)
-        +line(q,b)+curve(q-q*k,b,0,b-q+q*k,0,b-q)
-        +line(0,q)+curve(0,q-q*k,q-q*k,0,q,0)+" Z";
+    var r=g.right+g.left, b=g.bottom+g.left;
+    return "M 0 0"+line(r,0)+line(r,b)+line(0,b)+" Z";
 }
 function solidFramePath(g) { return outerFramePath(g)+" "+homeFramePath(g); }
 function islandPath(g) {

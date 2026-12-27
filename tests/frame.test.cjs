@@ -17,6 +17,7 @@ for (const width of [1280,1920]) for (const progress of [0,0.01,0.5,1]) {
     assert.ok(perimeter.startsWith("M "+(g.left+Math.min(g.radius,(g.right-g.left)/2,(g.bottom-g.shoulder)/2))+" "+g.shoulder));
     assert.ok(perimeter.endsWith("Z") && !/NaN|Infinity/.test(perimeter));
     const solid=geometry.solidFramePath(g);
+    assert.equal(geometry.outerFramePath(g),`M 0 0 L ${width} 0 L ${width} 720 L 0 720 Z`);
     assert.equal(solid,geometry.outerFramePath(g)+" "+perimeter);
     assert.ok(perimeter.includes(" "+(g.bottom-g.left*5)+" L "));
     assert.ok(solid.startsWith("M ") && !/NaN|Infinity/.test(solid));
