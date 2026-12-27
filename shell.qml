@@ -30,7 +30,12 @@ FloatingWindow {
         id: servicesData
         libraryArtOverrides: LibraryModel.readAssets(store.libraryAssetsJson)
         libraryArtDefaults: LibraryModel.readAssets(store.libraryDefaultsJson)
-        libraryCovers: LibraryModel.coverArt(dconsole.catalog,libraryArtOverrides,libraryArtDefaults,36)
+        libraryCovers: LibraryModel.coverArt(dconsole.catalog,libraryArtOverrides,libraryArtDefaults,0)
+        libraryCollageUrl: libraryCollage.imageUrl
+    }
+    LibraryCollage {
+        id: libraryCollage
+        covers: servicesData.libraryCovers
     }
     DconsoleClient { id: dconsole }
     GamepadInput {

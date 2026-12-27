@@ -9,6 +9,7 @@ Item {
     visible: false
     readonly property var catalog: Registry.builtins().concat(Custom.elements)
     property var libraryCovers: []
+    property url libraryCollageUrl
     property var libraryArtOverrides: ({})
     property var libraryArtDefaults: ({})
     property date now: new Date()

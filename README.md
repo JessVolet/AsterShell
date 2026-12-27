@@ -31,6 +31,12 @@ F11 alterna pantalla completa. Se necesitan Quickshell y, para la vista anidada,
 
 Biblioteca, actividad y capturas se conectan a Dconsole cuando el daemon está disponible. Red usa NetworkManager. F9 abre la vista de overlay. Consulta [la integración de Dconsole](docs/dconsole.md) para habilitar layer shell y el botón Guide.
 
+## Collage de Biblioteca
+
+La tarjeta de Biblioteca en Inicio usa un PNG generado con Pillow (`python3-pillow` en Arch). Se guarda en `$XDG_CACHE_HOME/astershell/collages` o `~/.cache/astershell/collages`. Se reutiliza mientras las portadas locales y el período de seis horas sigan iguales. Al actualizar el catálogo se revisa la caché y se eligen portadas al azar para la siguiente versión. La comprobación periódica ocurre cada 15 minutos.
+
+El generador lee únicamente portadas locales y conserva su proporción mediante recorte. No descarga imágenes. Si no hay portadas locales o Pillow no está disponible, la tarjeta muestra la ilustración de reserva.
+
 ## Vista de bloqueo
 
 Abre **Ajustes → Controles → Vista de bloqueo** para probar el wallpaper, la isla, las notificaciones, el reproductor y los gestos. Es una vista previa sin bloqueo de sesión. Consulta [la guía](docs/bloqueo.md) para activar opcionalmente las notificaciones reales.

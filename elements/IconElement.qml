@@ -21,7 +21,7 @@ ElementContent {
     readonly property var geometry: Layout.layout(width,height,hero,false)
     readonly property real pad: geometry.pad
     readonly property bool tiny: geometry.tiny
-    readonly property var libraryCovers: services && services.libraryCovers ? services.libraryCovers : []
+    readonly property url libraryCollageUrl: services ? services.libraryCollageUrl : ""
     Rectangle {
         visible: card.hero
         x: card.pad; y: titleLabel.y+titleLabel.height+6
@@ -36,8 +36,8 @@ ElementContent {
     LibraryArtwork {
         id: libraryArtwork
         anchors.fill: parent
-        visible: card.hero && card.libraryCovers.length > 0
-        covers: card.hero ? card.libraryCovers : []
+        visible: card.hero && card.libraryCollageUrl.toString() !== ""
+        source: card.libraryCollageUrl
         cornerRadius: card.cornerRadius
         renderScale: card.renderScale
     }

@@ -49,7 +49,7 @@ function coverArt(games, overrides, defaults, limit) {
         if (url && !seen[url]) {
             seen[url]=true
             result.push(url)
-            if (result.length>=limit) break
+            if (limit > 0 && result.length>=limit) break
         }
     }
     return result
