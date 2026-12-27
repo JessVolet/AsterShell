@@ -1,12 +1,17 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 
 // Cover art is rotated as a group. Each cover keeps its original aspect ratio.
 Item {
     id: mosaic
     required property var covers
     required property color surfaceColor
+    required property Item cardMask
+    readonly property bool hardwareMask: GraphicsInfo.api !== GraphicsInfo.Software
+    layer.enabled: hardwareMask
+    layer.effect: MultiEffect { maskEnabled: true; maskSource: mosaic.cardMask }
     readonly property int count: Math.min(36,covers.length)
     readonly property real inset: 0
     readonly property real leftEdge: width*0.48

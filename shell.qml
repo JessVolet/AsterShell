@@ -743,7 +743,6 @@ FloatingWindow {
             scale: root.uiScale
 
             Item {
-                id: baseContent
                 anchors.fill: parent
                 Rectangle {
                     anchors.fill: parent
@@ -765,8 +764,6 @@ FloatingWindow {
                     anchors.fill: parent
                     theme: themeObject
                     settings: framePrefs.values
-                    backdrop: wallpaper.baseImage
-                    homeMode: root.displayPanel === "" || root.displayPanel === "library"
                     z: -1
                 }
             Rectangle {
@@ -990,12 +987,6 @@ FloatingWindow {
                 }
                 onSettingsRequested: { gridEditor.tab="element"; root.editorOpen=true }
             }
-            Rectangle { x: 36; y: parent.height-70; width: parent.width-72; height: 1; color: themeObject.colors.outline_variant }
-            Rectangle {
-                visible: !root.editing
-                x: 28; y: parent.height-62; width: homeHints.implicitWidth+16; height: 38; radius: 12
-                color: themeObject.colors.surface_container
-            }
             Row {
                 id: homeHints
                 x: 36; y: parent.height-56; spacing: 20
@@ -1079,7 +1070,7 @@ FloatingWindow {
                 theme: themeObject
                 settings: framePrefs.values
                 progress: root.displayPanel === "status" ? root.panelProgress : 0
-                backdrop: baseContent
+                backdrop: wallpaper.baseImage
             }
             Item {
                 anchors.fill: parent

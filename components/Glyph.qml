@@ -21,6 +21,7 @@ Item {
                 id: iconPath
                 required property string modelData
                 anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: "transparent"
                     fillColor: icon.tint

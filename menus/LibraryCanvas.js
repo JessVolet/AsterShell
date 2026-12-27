@@ -127,7 +127,7 @@ function drawContent(c,w,h,s,p,load) {
             text(c,t,pad+i*tw+12,ty+20,16,s.tab===i?p.accent:p.muted,"bold",tw-22)
             hit(pad+i*tw,ty,tw,40,"tab",i)
         })
-        const cy=ty+60, bottom=h-32
+        const cy=ty+60, bottom=h-48
         if (bottom>cy) box(c,0,cy-8,w,bottom-cy+8,20,alpha(p.container,0.70))
         c.save(); c.beginPath(); c.rect(pad,cy,w-2*pad,Math.max(0,bottom-cy)); c.clip()
         if (s.tab===0) lines(c,s.summary || "No hay una sinopsis disponible en el catálogo.",pad,cy+12,w-2*pad,17,p.text,Math.max(1,Math.floor((bottom-cy)/24)))
@@ -153,8 +153,6 @@ function drawContent(c,w,h,s,p,load) {
     }
     const footer=s.selected ? "← → Pestañas    ↑ ↓ Desplazar    F / X Favorito    Enter Jugar    Esc Volver" :
         "← → Plataformas    ↑ ↓ Juegos    Enter / A Abrir    P Jugar    E Arte    Esc Volver"
-    c.font="12px sans-serif"
-    box(c,8,h-29,Math.min(w-16,c.measureText(footer).width+20),26,10,p.surface)
     text(c,footer,18,h-15,12,p.muted,"normal",w-36)
     if (s.toast) {
         c.font="bold 15px sans-serif"
@@ -200,7 +198,7 @@ function folderIcon(c,x,y,size,index,p,active) {
 function layout(w,h) {
     const gap=Math.min(18,Math.max(8,w*0.018)), narrow=w<660
     const railTop=narrow ? 145 : 105, railHeight=84
-    const top=railTop+railHeight+16, bottom=Math.max(top+1,h-32)
+    const top=railTop+railHeight+16, bottom=Math.max(top+1,h-48)
     const listWidth=narrow ? w : Math.min(420,Math.max(235,(w-gap)*0.36))
     const rowHeight=70
     return {gap:gap,railTop:railTop,railHeight:railHeight,top:top,bottom:bottom,

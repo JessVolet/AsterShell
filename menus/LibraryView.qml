@@ -334,10 +334,15 @@ Item {
         readonly property var bounds: Renderer.bounds(view.width,view.height)
         visible: !view.selected
         x: bounds.x; y: bounds.y
-        width: Math.min(bounds.w,headingTitle.implicitWidth + (view.game ? Math.min(420,gameHeading.implicitWidth)+14 : 0) + 24)
+        width: Math.min(bounds.w,headingTitle.implicitWidth + (view.game ? Math.min(420,gameTitleMetrics.advanceWidth)+14 : 0) + 24)
         height: 44
         radius: 12
         color: view.theme.colors.surface
+        TextMetrics {
+            id: gameTitleMetrics
+            font: gameHeading.font
+            text: gameHeading.text
+        }
         Row {
             anchors.fill: parent
             anchors.leftMargin: 12
@@ -353,7 +358,7 @@ Item {
             Text {
                 id: gameHeading
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(0,heading.width-headingTitle.width-40)
+                width: Math.max(0,heading.width-headingTitle.width-38)
                 text: view.game ? view.game.title : ""
                 elide: Text.ElideRight
                 color: view.theme.colors.on_surface_variant

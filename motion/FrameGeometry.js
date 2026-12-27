@@ -33,7 +33,7 @@ function framePath(g) {
 }
 // Inicio uses a single perimeter with no raised status tab.
 function homeFramePath(g) {
-    var l=g.left, r=g.right, t=g.shoulder, b=g.bottom;
+    var l=g.left, r=g.right, t=g.shoulder, b=g.bottom-g.left*5;
     var q=Math.max(0,Math.min(g.radius,(r-l)/2,(b-t)/2)), k=K;
     return "M "+(l+q)+" "+t+line(r-q,t)
         +curve(r-q+q*k,t,r,t+q-q*k,r,t+q)

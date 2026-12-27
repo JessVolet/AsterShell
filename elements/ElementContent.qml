@@ -12,13 +12,14 @@ Item {
     signal actionRequested(string action, var payload)
     readonly property var options: element.options || ({})
     readonly property var style: element.style || ({})
+    readonly property real cornerRadius: Math.max(8,Math.min(40,Number(style.radius) || 26))
     readonly property color accent: /^#[0-9a-fA-F]{6}$/.test(style.accent || "")
         ? style.accent : theme.colors.primary
     readonly property color backgroundColor: /^#[0-9a-fA-F]{6}$/.test(style.background || "")
         ? style.background : element.type === "library" ? theme.featureSurface : theme.colors.surface_container_low
-    readonly property color foreground: Design.foreground(backgroundColor, [
-        theme.featureText, theme.colors.on_surface, theme.colors.on_primary_container, theme.colors.surface
-    ])
+    readonly property color foreground: /^#[0-9a-fA-F]{6}$/.test(style.background || "")
+        ? Design.foreground(backgroundColor, ["#000000", "#ffffff"])
+        : element.type === "library" ? theme.featureText : theme.colors.on_surface
     readonly property color secondaryForeground: Design.contrast(backgroundColor,theme.colors.on_surface_variant) >= 4.5
         ? theme.colors.on_surface_variant : foreground
     property int pageIndex: 0

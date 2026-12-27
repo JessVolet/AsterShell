@@ -33,11 +33,20 @@ ElementContent {
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 12
         theme: card.theme
     }
+    Rectangle {
+        id: libraryMask
+        anchors.fill: parent
+        visible: false
+        radius: card.cornerRadius
+        layer.enabled: libraryArtwork.visible && libraryArtwork.hardwareMask
+    }
     LibraryArtwork {
+        id: libraryArtwork
         anchors.fill: parent
         visible: card.hero && card.libraryCovers.length > 0
         covers: card.hero ? card.libraryCovers : []
         surfaceColor: card.backgroundColor
+        cardMask: libraryMask
     }
     Image {
         id: customIcon
