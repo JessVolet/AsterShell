@@ -10,11 +10,11 @@
 
 ## Implementación
 
-- `system/Theme.qml` expone los roles de Matugen y las superficies semánticas. Los pares de fondo y texto se mantienen juntos.
-- `system/DesignTokens.js` concentra escalas de forma, espacio, tipografía y movimiento. Los componentes pueden usar `theme.tokens` o importar el archivo.
-- `motion/` calcula las siluetas del frame y las transformaciones. `GlassSurface` dibuja la silueta y recorta el blur.
-- `components/` contiene controles reutilizables. `Glyph` recibe su color del control que lo contiene. `IconAction`, `ActionChip` y `QuickTile` ofrecen foco y activación por teclado.
-- `SystemData` reúne los adaptadores `PowerService`, `AudioService` y `PlayerService` para los widgets. `system/` también guarda preferencias. `menus/` organiza las pantallas y `elements/` contiene los widgets de inicio.
+- `quickshell/Services/Theme/Theme.qml` expone los roles de Matugen y las superficies semánticas. Los pares de fondo y texto se mantienen juntos.
+- `quickshell/Services/DesignTokens.js` concentra escalas de forma, espacio, tipografía y movimiento. Los componentes pueden usar `theme.tokens` o importar el archivo.
+- `quickshell/Motion/` calcula las siluetas del frame y las transformaciones. `GlassSurface` dibuja la silueta y recorta el blur.
+- `quickshell/Widgets/` contiene controles reutilizables. `Glyph` recibe su color del control que lo contiene. `IconAction`, `ActionChip` y `QuickTile` ofrecen foco y activación por teclado.
+- `SystemData` reúne los adaptadores `PowerService`, `AudioService` y `PlayerService` para los widgets. `quickshell/Services/` también guarda preferencias. `quickshell/Modules/` organiza las pantallas y contiene los widgets de Inicio.
 
 Para añadir un control, reutiliza los roles del tema y los tokens. Mantén los datos y las acciones del sistema en los adaptadores. El frame conserva sus parámetros de movimiento y blur configurables. Las imágenes de portada y los colores elegidos explícitamente por el usuario pueden conservar sus colores propios.
 

@@ -1,6 +1,6 @@
 const test=require("node:test")
 const assert=require("node:assert/strict")
-const {layout}=require("../system/CardLayout.js")
+const {layout}=require("../quickshell/Services/CardLayout.js")
 
 test("card content stays inside its bounds across grid sizes",()=>{
     for (const w of [40,70,100,160,280,600]) {

@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aster State Panel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1016;
+      --surface: #111a23;
+      --surface-2: #172430;
+      --surface-3: #1d2e3c;
+      --border: #263a4b;
+      --text: #e7f0f7;
+      --muted: #8ea4b7;
+      --accent: #4bd6a3;
+      --accent-ink: #05261b;
+      --blue: #6db8ff;
+      --warn: #ffc66d;
+      --danger: #ff8585;
+      --radius: 11px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #edf2f6;
+        --surface: #ffffff;
+        --surface-2: #f3f7fa;
+        --surface-3: #e8eff5;
+        --border: #cddae5;
+        --text: #172632;
+        --muted: #5c7183;
+        --accent: #087f5b;
+        --accent-ink: #ffffff;
+        --blue: #1667b2;
+        --warn: #8a5a00;
+        --danger: #b42323;
+        --shadow: 0 8px 24px rgba(23, 38, 50, .09);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 12px;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 10px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 13px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+      background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 16px; flex: 0 0 auto;
+    }
+    h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+    .subtitle { margin: 1px 0 0; color: var(--muted); font-size: 11px; }
+    .top-status { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .75; }
+    .pill.plain::before { display: none; }
+    .pill.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .pill.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-direction: column; gap: 9px; min-width: 0;
+      box-shadow: var(--shadow);
+    }
+    .card.wide { grid-column: 1 / -1; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-head-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    h2 {
+      margin: 0; font-size: 11.5px; letter-spacing: .085em; text-transform: uppercase;
+      color: var(--muted); font-weight: 800; white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+    .dot.blue { background: var(--blue); }
+    .dot.warn { background: var(--warn); }
+    .dot.danger { background: var(--danger); }
+
+    .summary { display: flex; flex-direction: column; gap: 4px; }
+    .summary-main { font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+    .summary-sub { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 11px; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface-3); color: var(--muted); font-size: 10.5px; font-weight: 700;
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .tag.accent { color: var(--accent); }
+    .tag.warn { color: var(--warn); }
+    .tag.blue { color: var(--blue); }
+    .tag.danger { color: var(--danger); }
+
+    .meter { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+    .meter > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .18s ease; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 8px; }
+    .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .span-2 { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field > span { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .field.check { flex-direction: row; align-items: center; gap: 6px; align-self: end; padding-bottom: 5px; }
+    .field.check > span { color: var(--text); font-size: 12px; font-weight: 500; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; min-width: 0; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px 7px; outline: none;
+    }
+    textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.35; }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; height: 22px; }
+    input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-out { min-width: 38px; text-align: right; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 650;
+      cursor: pointer; white-space: nowrap; line-height: 1.25;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
+    .btn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.07); background: var(--accent); }
+    .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); background: transparent; }
+    .btn.danger:hover:not(:disabled) { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+    .btn.small { padding: 3px 7px; font-size: 11px; }
+    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .transport { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .transport .icon-btn { min-width: 34px; padding-left: 8px; padding-right: 8px; }
+
+    details.edit { border-top: 1px solid var(--border); padding-top: 7px; }
+    details.edit > summary { cursor: pointer; color: var(--muted); font-size: 11.5px; font-weight: 700; user-select: none; }
+    details.edit[open] > summary { margin-bottom: 7px; color: var(--text); }
+
+    .list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .list.scroll { max-height: 230px; overflow: auto; padding-right: 2px; }
+    .empty {
+      color: var(--muted); font-size: 12px; text-align: center; padding: 9px;
+      border: 1px dashed var(--border); border-radius: 8px;
+    }
+    .item {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px;
+      padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 12.5px; overflow-wrap: anywhere; }
+    .item-body { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .item-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; color: var(--muted); font-size: 10.5px; }
+
+    .net-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; padding: 5px 7px;
+    }
+    .net-row.active { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .net-name { font-weight: 650; font-size: 12px; overflow-wrap: anywhere; }
+    .net-meta { color: var(--muted); font-size: 10.5px; }
+
+    .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; font-size: 12px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; overflow-wrap: anywhere; }
+
+    #events-list { max-height: 390px; overflow: auto; padding-right: 2px; }
+    .event {
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+      overflow: hidden;
+    }
+    .event + .event { margin-top: 5px; }
+    .event > summary {
+      display: flex; align-items: center; gap: 7px; padding: 5px 7px; cursor: pointer;
+      list-style: none; font-size: 12px; min-width: 0;
+    }
+    .event > summary::-webkit-details-marker { display: none; }
+    .event > summary::before { content: "▸"; color: var(--muted); font-size: 10px; flex: 0 0 auto; }
+    .event[open] > summary::before { content: "▾"; }
+    .ev-seq { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 30px; flex: 0 0 auto; }
+    .ev-time { color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+    .ev-topic { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+    .tag.kind-notification { color: var(--warn); }
+    .tag.kind-system { color: var(--blue); }
+    .tag.kind-dconsole { color: var(--accent); }
+    .ev-data {
+      margin: 0; padding: 7px 8px 8px 36px; border-top: 1px solid var(--border);
+      font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 190px; overflow: auto;
+    }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+    .hidden { display: none !important; }
+
+    #toast {
+      position: fixed; right: 14px; bottom: 14px; z-index: 20; max-width: min(360px, calc(100vw - 28px));
+      background: var(--surface-3); color: var(--text); border: 1px solid var(--accent);
+      border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 600; box-shadow: var(--shadow);
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { border-color: var(--danger); color: var(--danger); }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 480px) {
+      body { padding: 8px; }
+      .form-grid, .form-grid.three { grid-template-columns: minmax(0, 1fr); }
+      .span-2 { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">A</div>
+        <div>
+          <h1>Panel de estados</h1>
+          <p class="subtitle">Simulador local de AsterShell · sin servicios del sistema</p>
+        </div>
+      </div>
+      <div class="top-status">
+        <span id="conn-pill" class="pill">Conectando…</span>
+        <span id="safety-pill" class="pill plain">Solo 127.0.0.1</span>
+        <button id="btn-reset" class="btn danger" type="button">Restablecer estado</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Notificaciones -->
+      <section class="card" aria-labelledby="h-notif">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot warn"></span><h2 id="h-notif">Notificaciones</h2></div>
+          <div class="card-head-right">
+            <span id="notif-count" class="tag">0</span>
+            <button id="notif-clear" class="btn small danger" type="button">Vaciar</button>
+          </div>
+        </div>
+        <div id="notif-summary" class="summary-sub">Sin notificaciones simuladas.</div>
+        <div id="notif-list" class="list scroll"></div>
+        <form id="notif-form" class="form-grid" autocomplete="off">
+          <label class="field span-2">
+            <span>Resumen</span>
+            <input id="notif-summary-input" type="text" placeholder="Título de la notificación">
+          </label>
+          <label class="field span-2">
+            <span>Cuerpo</span>
+            <input id="notif-body" type="text" placeholder="Texto opcional">
+          </label>
+          <label class="field">
+            <span>Aplicación</span>
+            <input id="notif-app" type="text" value="Aster State Panel">
+          </label>
+          <label class="field">
+            <span>Urgencia</span>
+            <select id="notif-urgency">
+              <option value="0">Baja (0)</option>
+              <option value="1" selected>Normal (1)</option>
+              <option value="2">Alta (2)</option>
+            </select>
+          </label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Enviar notificación</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Batería -->
+      <section class="card" aria-labelledby="h-bat">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot"></span><h2 id="h-bat">Batería</h2></div>
+          <span id="bat-state-tag" class="tag">—</span>
+        </div>
+        <div class="summary">
+          <div id="bat-label" class="summary-main">—</div>
+          <div id="bat-sub" class="summary-sub">—</div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="bat-meter"></i></div>
+        <form id="bat-form" class="form-grid" autocomplete="off">
+          <label class="field span-2">
+            <span>Nivel</span>
+            <div class="range-row">
+              <input id="bat-level" type="range" min="0" max="100" step="1" value="72">
+              <output id="bat-level-out" class="range-out">72%</output>
+            </div>
+          </label>
+          <label class="field">
+            <span>Estado</span>
+            <select id="bat-state">
+              <option value="discharging">En uso (discharging)</option>
+              <option value="charging">Cargando (charging)</option>
+              <option value="fully_charged">Carga completa (fully_charged)</option>
+              <option value="pending_charge">Carga pendiente (pending_charge)</option>
+              <option value="pending_discharge">Descarga pendiente (pending_discharge)</option>
+              <option value="unknown">Desconocido (unknown)</option>
+            </select>
+          </label>
+          <label class="field check">
+            <input id="bat-available" type="checkbox">
+            <span>Disponible</span>
+          </label>
+          <label class="field">
+            <span>Perfil</span>
+            <select id="bat-profile">
+              <option value="power-saver">Ahorro</option>
+              <option value="balanced">Equilibrado</option>
+              <option value="performance">Rendimiento</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Autonomía (min)</span>
+            <input id="bat-minutes" type="number" min="0" max="100000">
+          </label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Aplicar batería</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Medios -->
+      <section class="card" aria-labelledby="h-media">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot blue"></span><h2 id="h-media">Medios</h2></div>
+          <span id="media-state-tag" class="tag">—</span>
+        </div>
+        <div class="summary">
+          <div id="media-title" class="summary-main">—</div>
+          <div id="media-artist" class="summary-sub">—</div>
+          <div id="media-album" class="summary-sub">—</div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="media-meter"></i></div>
+        <div class="controls-row">
+          <div id="media-time" class="muted mono">00:00 / 00:00</div>
+          <div class="transport">
+            <button id="media-prev" class="btn icon-btn" type="button" title="Anterior" aria-label="Pista anterior">⏮</button>
+            <button id="media-toggle" class="btn primary" type="button">▶ Reproducir</button>
+            <button id="media-next" class="btn icon-btn" type="button" title="Siguiente" aria-label="Pista siguiente">⏭</button>
+          </div>
+        </div>
+        <div id="media-source" class="meta-row"></div>
+        <details class="edit">
+          <summary>Editar medio</summary>
+          <form id="media-form" class="form-grid" autocomplete="off">
+            <label class="field span-2">
+              <span>Título</span>
+              <input id="media-title-input" type="text">
+            </label>
+            <label class="field">
+              <span>Artista</span>
+              <input id="media-artist-input" type="text">
+            </label>
+            <label class="field">
+              <span>Álbum</span>
+              <input id="media-album-input" type="text">
+            </label>
+            <label class="field">
+              <span>Posición (s)</span>
+              <input id="media-position" type="number" min="0" step="1">
+            </label>
+            <label class="field">
+              <span>Duración (s)</span>
+              <input id="media-duration" type="number" min="0" step="1">
+            </label>
+            <label class="field check"><input id="media-available" type="checkbox"><span>Disponible</span></label>
+            <label class="field check"><input id="media-playing" type="checkbox"><span>Reproduciendo</span></label>
+            <label class="field check"><input id="media-shuffle" type="checkbox"><span>Aleatorio</span></label>
+            <label class="field check"><input id="media-repeat" type="checkbox"><span>Repetir</span></label>
+            <div class="span-2 btn-row">
+              <button class="btn primary" type="submit">Aplicar medio</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <!-- Audio -->
+      <section class="card" aria-labelledby="h-audio">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot"></span><h2 id="h-audio">Audio</h2></div>
+          <span id="audio-tag" class="tag">—</span>
+        </div>
+        <div class="summary">
+          <div id="audio-label" class="summary-main">—</div>
+          <div id="audio-sub" class="summary-sub">—</div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="audio-meter"></i></div>
+        <form id="audio-form" class="form-grid" autocomplete="off">
+          <label class="field span-2">
+            <span>Volumen</span>
+            <div class="range-row">
+              <input id="audio-volume" type="range" min="0" max="100" step="1" value="60">
+              <output id="audio-volume-out" class="range-out">60%</output>
+            </div>
+          </label>
+          <label class="field check"><input id="audio-muted" type="checkbox"><span>Silenciado</span></label>
+          <label class="field check"><input id="audio-available" type="checkbox"><span>Disponible</span></label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Aplicar audio</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Red -->
+      <section class="card" aria-labelledby="h-net">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot blue"></span><h2 id="h-net">Red Wi-Fi</h2></div>
+          <span id="net-tag" class="tag">—</span>
+        </div>
+        <div class="summary">
+          <div id="net-summary" class="summary-main">—</div>
+          <div id="net-sub" class="summary-sub">—</div>
+        </div>
+        <form id="net-form" class="form-grid" autocomplete="off">
+          <label class="field">
+            <span>Wi-Fi</span>
+            <select id="net-wifi">
+              <option value="enabled">Activado</option>
+              <option value="disabled">Desactivado</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>SSID</span>
+            <select id="net-ssid"></select>
+          </label>
+          <label class="field">
+            <span>Señal</span>
+            <div class="range-row">
+              <input id="net-signal" type="range" min="0" max="100" step="1" value="78">
+              <output id="net-signal-out" class="range-out">78%</output>
+            </div>
+          </label>
+          <label class="field check"><input id="net-connected" type="checkbox"><span>Conectado</span></label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Aplicar red</button>
+          </div>
+        </form>
+        <div id="net-list" class="list"></div>
+      </section>
+
+      <!-- Juegos -->
+      <section class="card" aria-labelledby="h-game">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot warn"></span><h2 id="h-game">Juegos</h2></div>
+          <span id="game-tag" class="tag">—</span>
+        </div>
+        <div id="game-box" class="item">
+          <div id="game-state" class="item-title">Sin sesión activa</div>
+          <div id="game-detail" class="item-body">Selecciona un juego e inicia una sesión simulada.</div>
+        </div>
+        <div id="game-error" class="item-body" style="color: var(--danger)"></div>
+        <form id="game-form" class="form-grid" autocomplete="off">
+          <label class="field span-2">
+            <span>Juego</span>
+            <select id="game-select"></select>
+          </label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Iniciar sesión</button>
+            <button id="game-stop" class="btn danger" type="button">Detener sesión</button>
+          </div>
+        </form>
+        <div>
+          <div class="meta-row" style="margin-bottom: 5px;"><span class="tag">Recientes</span></div>
+          <div id="game-recent" class="list scroll"></div>
+        </div>
+      </section>
+
+      <!-- Dconsole -->
+      <section class="card" aria-labelledby="h-dc">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot"></span><h2 id="h-dc">Dconsole</h2></div>
+          <span id="dc-tag" class="tag">—</span>
+        </div>
+        <dl class="kv">
+          <dt>Socket</dt><dd id="dc-socket" class="mono">—</dd>
+          <dt>Clientes</dt><dd id="dc-clients">—</dd>
+          <dt>Transporte</dt><dd id="dc-transport">—</dd>
+        </dl>
+        <form id="dc-form" class="form-grid" autocomplete="off">
+          <label class="field span-2">
+            <span>Tema (topic)</span>
+            <input id="dc-topic" type="text" placeholder="demo.ping" value="demo.ping">
+          </label>
+          <label class="field span-2">
+            <span>Datos JSON</span>
+            <textarea id="dc-data" rows="3" spellcheck="false">{"origen": "panel"}</textarea>
+          </label>
+          <div class="span-2 btn-row">
+            <button class="btn primary" type="submit">Emitir evento</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Historial de eventos -->
+      <section class="card wide" aria-labelledby="h-events">
+        <div class="card-head">
+          <div class="card-head-left"><span class="dot blue"></span><h2 id="h-events">Historial de eventos</h2></div>
+          <div class="card-head-right">
+            <span class="tag">En vivo · <span id="events-count">0</span></span>
+            <button id="events-clear" class="btn small danger" type="button">Limpiar historial</button>
+          </div>
+        </div>
+        <div id="events-empty" class="empty">Sin eventos todavía.</div>
+        <div id="events-list" class="list" aria-live="off"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const toast = $('toast');
+      const connPill = $('conn-pill');
+
+      const state = {
+        snapshot: null,
+        events: [],
+        lastSeq: 0,
+        openEvents: new Set(),
+        wasConnected: false,
+        toastTimer: null,
+        netSig: '',
+        gameSig: '',
+      };
+
+      // ------------------------------------------------------------- helpers
+      async function api(path, options = {}) {
+        const opts = { method: options.method || 'GET', headers: {} };
+        if (options.body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(options.body);
+        }
+        let res;
+        try {
+          res = await fetch(path, opts);
+        } catch (err) {
+          throw new Error('No se pudo conectar con el servidor local');
+        }
+        let data = null;
+        try { data = await res.json(); } catch (err) { /* respuesta sin JSON */ }
+        if (!res.ok || (data && data.ok === false)) {
+          const message = (data && (data.error || data.message)) || `Error HTTP ${res.status}`;
+          throw new Error(message);
+        }
+        return data;
+      }
+
+      async function mutate(path, method, body) {
+        try {
+          return await api(path, { method, body });
+        } catch (err) {
+          notify(err.message, true);
+          throw err;
+        }
+      }
+
+      function notify(message, isError = false) {
+        toast.textContent = message;
+        toast.classList.toggle('error', isError);
+        toast.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+
+      function setConnected(ok) {
+        connPill.textContent = ok ? 'En línea' : 'Sin conexión';
+        connPill.classList.toggle('ok', ok);
+        connPill.classList.toggle('err', !ok);
+        if (!ok && state.wasConnected) notify('Conexión perdida con el panel', true);
+        state.wasConnected = ok;
+      }
+
+      function clearDirty(root) {
+        root.querySelectorAll('[data-dirty]').forEach((node) => { delete node.dataset.dirty; });
+      }
+
+      function markDirty(event) {
+        const target = event.target;
+        if (target && target.matches && target.matches('input, select, textarea')) {
+          target.dataset.dirty = '1';
+        }
+      }
+
+      function bindDirty(root) {
+        root.addEventListener('input', markDirty);
+        root.addEventListener('change', markDirty);
+      }
+
+      function syncValue(node, value, force = false) {
+        if (!node) return;
+        if (!force && (document.activeElement === node || node.dataset.dirty === '1')) return;
+        if (node.type === 'checkbox') node.checked = Boolean(value);
+        else node.value = String(value ?? '');
+      }
+
+      function fmtClock(ts) {
+        if (typeof ts !== 'number' || !Number.isFinite(ts)) return '—';
+        const d = new Date(ts * 1000);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function fmtDateTime(ts) {
+        if (typeof ts !== 'number' || !Number.isFinite(ts)) return '—';
+        return new Date(ts * 1000).toLocaleString('es-ES', {
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        });
+      }
+
+      function fmtMediaTime(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function fmtDuration(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${h} h ${m} min`;
+        if (m > 0) return `${m} min ${s} s`;
+        return `${s} s`;
+      }
+
+      function emptyNode(text) {
+        const div = document.createElement('div');
+        div.className = 'empty';
+        div.textContent = text;
+        return div;
+      }
+
+      // ---------------------------------------------------------- render state
+      function renderNotifications(notifications) {
+        const entries = (notifications && notifications.entries) || [];
+        $('notif-count').textContent = `${notifications ? notifications.count : entries.length}`;
+        $('notif-summary').textContent = entries.length
+          ? `${entries.length} notificación(es) activa(s) · transporte ${notifications.transport || 'panel'} · simulado`
+          : 'Sin notificaciones simuladas.';
+        $('notif-clear').disabled = entries.length === 0;
+        const list = $('notif-list');
+        if (!entries.length) {
+          list.replaceChildren(emptyNode('No hay notificaciones activas.'));
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        entries.forEach((entry) => {
+          const item = document.createElement('article');
+          item.className = 'item';
+          const head = document.createElement('div');
+          head.className = 'item-head';
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = entry.summary || entry.title || '(sin resumen)';
+          const urgency = document.createElement('span');
+          const u = Number(entry.urgency);
+          urgency.className = 'tag ' + (u >= 2 ? 'danger' : u === 1 ? 'warn' : '');
+          urgency.textContent = u === 0 ? 'Baja' : u >= 2 ? 'Alta' : 'Normal';
+          head.append(title, urgency);
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+          const app = document.createElement('span');
+          app.textContent = entry.appName || entry.app_name || 'Sistema';
+          const time = document.createElement('time');
+          time.textContent = fmtDateTime(entry.timestamp ? entry.timestamp / 1000 : NaN);
+          const id = document.createElement('span');
+          id.className = 'mono';
+          id.textContent = entry.id || '';
+          meta.append(app, time, id);
+
+          item.append(head, meta);
+          if (entry.body) {
+            const body = document.createElement('div');
+            body.className = 'item-body';
+            body.textContent = entry.body;
+            item.append(body);
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn small danger';
+          btn.dataset.dismiss = entry.id || '';
+          btn.textContent = 'Descartar';
+          btn.disabled = !entry.id;
+          const actions = document.createElement('div');
+          actions.className = 'btn-row';
+          actions.append(btn);
+          item.append(actions);
+          frag.append(item);
+        });
+        list.replaceChildren(frag);
+      }
+
+      function renderBattery(battery, force) {
+        const b = battery || {};
+        const available = Boolean(b.available);
+        const levelPct = Math.round(Math.max(0, Math.min(1, Number(b.level) || 0)) * 100);
+        $('bat-label').textContent = b.label || (available ? `${levelPct}% de carga` : 'Sin batería detectada');
+        $('bat-sub').textContent = available
+          ? `${b.stateText || b.state || '—'} · salud ${Math.round((Number(b.health) || 0) * 100)}% · ${fmtDuration(b.secondsRemaining)} restantes`
+          : (b.stateText || 'No disponible');
+        $('bat-state-tag').textContent = b.state || '—';
+        $('bat-meter').style.width = `${available ? levelPct : 0}%`;
+
+        syncValue($('bat-level'), levelPct, force);
+        syncValue($('bat-state'), b.state || 'unknown', force);
+        syncValue($('bat-available'), available, force);
+        syncValue($('bat-profile'), b.profile || 'balanced', force);
+        syncValue($('bat-minutes'), Math.round((b.secondsRemaining || 0) / 60), force);
+        $('bat-level-out').textContent = `${$('bat-level').value}%`;
+      }
+
+      function renderMedia(media, force) {
+        const m = media || {};
+        const available = Boolean(m.available);
+        const playing = Boolean(m.playing);
+        $('media-title').textContent = available ? (m.title || '(sin título)') : 'Sin reproducción';
+        $('media-artist').textContent = available ? (m.artist || '—') : 'Servicio de medios no disponible';
+        $('media-album').textContent = available ? (m.album ? `Álbum: ${m.album}` : '') : '';
+        $('media-state-tag').textContent = available ? (playing ? 'Reproduciendo' : 'En pausa') : 'No disponible';
+        $('media-state-tag').className = 'tag ' + (available ? (playing ? 'accent' : 'warn') : 'danger');
+        const pos = Number(m.position) || 0;
+        const dur = Number(m.duration) || 0;
+        const pct = dur > 0 ? Math.max(0, Math.min(100, (pos / dur) * 100)) : 0;
+        $('media-meter').style.width = `${pct}%`;
+        $('media-time').textContent = `${fmtMediaTime(pos)} / ${fmtMediaTime(dur)}`;
+        $('media-source').replaceChildren();
+        if (available && m.sourceName) {
+          const src = document.createElement('span');
+          src.textContent = `Fuente: ${m.sourceName}`;
+          $('media-source').append(src);
+        }
+        if (available && m.shuffle) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'Aleatorio';
+          $('media-source').append(tag);
+        }
+        if (available && m.repeat) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'Repetir';
+          $('media-source').append(tag);
+        }
+        $('media-prev').disabled = !available || m.canPrevious === false;
+        $('media-toggle').disabled = !available || m.canToggle === false;
+        $('media-next').disabled = !available || m.canNext === false;
+        $('media-toggle').textContent = playing ? '⏸ Pausar' : '▶ Reproducir';
+
+        syncValue($('media-title-input'), m.title || '', force);
+        syncValue($('media-artist-input'), m.artist || '', force);
+        syncValue($('media-album-input'), m.album || '', force);
+        syncValue($('media-position'), Math.round(pos), force);
+        syncValue($('media-duration'), Math.round(dur), force);
+        syncValue($('media-available'), available, force);
+        syncValue($('media-playing'), playing, force);
+        syncValue($('media-shuffle'), Boolean(m.shuffle), force);
+        syncValue($('media-repeat'), Boolean(m.repeat), force);
+      }
+
+      function renderAudio(audio, force) {
+        const a = audio || {};
+        const available = Boolean(a.available);
+        const vol = Math.round(Math.max(0, Math.min(1, Number(a.volume) || 0)) * 100);
+        $('audio-tag').textContent = available ? (a.muted ? 'Silenciado' : 'Activo') : 'No disponible';
+        $('audio-tag').className = 'tag ' + (!available ? 'danger' : a.muted ? 'warn' : 'accent');
+        $('audio-label').textContent = available
+          ? `${vol}% de volumen${a.muted ? ' · silenciado' : ''}`
+          : 'Audio no disponible';
+        $('audio-sub').textContent = a.sinkName ? `Salida: ${a.sinkName}` : 'Salida simulada';
+        $('audio-meter').style.width = `${available ? vol : 0}%`;
+
+        syncValue($('audio-volume'), vol, force);
+        syncValue($('audio-muted'), Boolean(a.muted), force);
+        syncValue($('audio-available'), available, force);
+        $('audio-volume-out').textContent = `${$('audio-volume').value}%`;
+      }
+
+      function renderNetwork(network, force) {
+        const n = network || {};
+        const nets = Array.isArray(n.networks) ? n.networks : [];
+        const enabled = n.wifiState === 'enabled';
+        const connected = Boolean(n.connected);
+        $('net-tag').textContent = enabled ? (connected ? 'Conectado' : 'Sin conexión') : 'Desactivado';
+        $('net-tag').className = 'tag ' + (!enabled ? 'danger' : connected ? 'accent' : 'warn');
+        $('net-summary').textContent = !enabled
+          ? 'Wi-Fi desactivado'
+          : connected ? `Conectado a ${n.ssid || '—'}` : 'Wi-Fi activado sin conexión';
+        $('net-sub').textContent = `SSID actual: ${n.ssid || '—'} · señal ${Number(n.signal) || 0}% · seguridad ${n.security || '--'}`;
+
+        const sig = (n.ssid || '') + '::' + nets.map((x) => `${x.ssid}|${x.signal}|${x.security}|${x.active}`).join('~');
+        const ssidSelect = $('net-ssid');
+        if (state.netSig !== sig || !ssidSelect.options.length) {
+          state.netSig = sig;
+          const names = nets.map((x) => x.ssid);
+          if (n.ssid && !names.includes(n.ssid)) names.unshift(n.ssid);
+          const frag = document.createDocumentFragment();
+          names.forEach((name) => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            frag.append(opt);
+          });
+          ssidSelect.replaceChildren(frag);
+        }
+        syncValue(ssidSelect, n.ssid || ssidSelect.options[0]?.value || '', force);
+        syncValue($('net-wifi'), enabled ? 'enabled' : 'disabled', force);
+        syncValue($('net-connected'), connected, force);
+        syncValue($('net-signal'), Number(n.signal) || 0, force);
+        $('net-signal-out').textContent = `${$('net-signal').value}%`;
+
+        const list = $('net-list');
+        if (!nets.length) {
+          list.replaceChildren(emptyNode('Sin redes visibles.'));
+        } else {
+          const frag = document.createDocumentFragment();
+          nets.forEach((net) => {
+            const row = document.createElement('div');
+            row.className = 'net-row' + (net.active ? ' active' : '');
+            const left = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'net-name';
+            name.textContent = net.ssid || '(oculta)';
+            const meta = document.createElement('div');
+            meta.className = 'net-meta';
+            meta.textContent = `Señal ${Number(net.signal) || 0}% · ${net.security || '--'}`;
+            left.append(name, meta);
+            row.append(left);
+            if (net.active && connected) {
+              const tag = document.createElement('span');
+              tag.className = 'tag accent';
+              tag.textContent = 'Activa';
+              row.append(tag);
+            } else {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'btn small';
+              btn.dataset.connectSsid = net.ssid || '';
+              btn.textContent = 'Conectar';
+              row.append(btn);
+            }
+            frag.append(row);
+          });
+          list.replaceChildren(frag);
+        }
+      }
+
+      function renderGame(game, force) {
+        const g = game || {};
+        const active = Boolean(g.active);
+        const session = g.session;
+        $('game-tag').textContent = active ? 'Sesión activa' : 'Inactivo';
+        $('game-tag').className = 'tag ' + (active ? 'accent' : g.pending ? 'warn' : '');
+
+        if (session) {
+          $('game-state').textContent = session.title || `Juego ${session.game_id}`;
+          const parts = [
+            `Sesión #${session.session_id ?? '—'}`,
+            `ID ${session.game_id ?? '—'}`,
+            `PID ${session.pid ?? '—'}`,
+            `Inicio ${fmtDateTime(session.started_at)}`,
+            `Duración ${fmtDuration(session.duration_sec)}`,
+          ];
+          if (session.source) parts.push(`Fuente ${session.source}`);
+          $('game-detail').textContent = parts.join(' · ');
+        } else if (g.pending) {
+          $('game-state').textContent = 'Inicio pendiente';
+          $('game-detail').textContent = typeof g.pending === 'string' ? g.pending : JSON.stringify(g.pending);
+        } else {
+          $('game-state').textContent = 'Sin sesión activa';
+          $('game-detail').textContent = 'Selecciona un juego e inicia una sesión simulada.';
+        }
+        $('game-error').textContent = g.error ? `Error: ${g.error}` : '';
+
+        const games = Array.isArray(g.games) ? g.games : [];
+        const gameSelect = $('game-select');
+        const gsig = games.map((x) => `${x.id}|${x.title}|${x.platform}|${x.is_installed}`).join('~');
+        if (state.gameSig !== gsig || !gameSelect.options.length) {
+          state.gameSig = gsig;
+          const frag = document.createDocumentFragment();
+          games.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = String(item.id);
+            opt.textContent = `${item.title} · ${item.platform || '—'}${item.is_installed === false ? ' (no instalado)' : ''}`;
+            frag.append(opt);
+          });
+          if (!games.length) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Sin juegos';
+            frag.append(opt);
+          }
+          gameSelect.replaceChildren(frag);
+          const preferred = session && session.game_id != null
+            ? String(session.game_id)
+            : String((games.find((x) => x.is_installed !== false) || games[0] || {}).id ?? '');
+          if ([...gameSelect.options].some((o) => o.value === preferred)) gameSelect.value = preferred;
+        }
+        $('game-stop').disabled = !active;
+        $('game-stop').dataset.active = active ? '1' : '0';
+
+        const recent = Array.isArray(g.recent) ? g.recent : [];
+        const recentList = $('game-recent');
+        if (!recent.length) {
+          recentList.replaceChildren(emptyNode('Sin sesiones recientes.'));
+        } else {
+          const frag = document.createDocumentFragment();
+          recent.slice(0, 8).forEach((r) => {
+            const item = document.createElement('div');
+            item.className = 'item';
+            const top = document.createElement('div');
+            top.className = 'item-head';
+            const title = document.createElement('div');
+            title.className = 'item-title';
+            title.textContent = r.game_title || `Juego ${r.game_id}`;
+            const code = document.createElement('span');
+            code.className = 'tag' + (Number(r.exit_code) === 0 ? '' : ' warn');
+            code.textContent = `Salida ${r.exit_code ?? '—'}`;
+            top.append(title, code);
+            const meta = document.createElement('div');
+            meta.className = 'item-meta';
+            meta.textContent = `#${r.id} · ${fmtDateTime(r.started_at)} · ${fmtDuration(r.duration_sec)}`;
+            item.append(top, meta);
+            frag.append(item);
+          });
+          recentList.replaceChildren(frag);
+        }
+      }
+
+      function renderDconsole(info, protocolInfo) {
+        const d = info || {};
+        const connected = Boolean(d.connected);
+        $('dc-tag').textContent = connected ? 'Conectado' : 'Sin clientes';
+        $('dc-tag').className = 'tag ' + (connected ? 'accent' : 'warn');
+        $('dc-socket').textContent = d.socket || '—';
+        $('dc-clients').textContent = String(d.clients ?? 0);
+        const p = protocolInfo || {};
+        $('dc-transport').textContent = p.transport
+          ? `${p.transport} · protocolo ${p.protocol ?? '—'}`
+          : 'ndjson-unix';
+      }
+
+      function renderEvents() {
+        const list = $('events-list');
+        const empty = $('events-empty');
+        $('events-count').textContent = String(state.events.length);
+        if (!state.events.length) {
+          list.replaceChildren();
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        const frag = document.createDocumentFragment();
+        for (let i = state.events.length - 1; i >= 0; i -= 1) {
+          const ev = state.events[i];
+          const details = document.createElement('details');
+          details.className = 'event';
+          details.open = state.openEvents.has(ev.seq);
+          details.addEventListener('toggle', () => {
+            if (details.open) state.openEvents.add(ev.seq);
+            else state.openEvents.delete(ev.seq);
+          });
+          const summary = document.createElement('summary');
+          const seq = document.createElement('span');
+          seq.className = 'ev-seq';
+          seq.textContent = `#${ev.seq ?? '—'}`;
+          const time = document.createElement('time');
+          time.className = 'ev-time';
+          time.textContent = fmtClock(ev.ts);
+          time.title = fmtDateTime(ev.ts);
+          const kind = document.createElement('span');
+          const safeKind = String(ev.kind || 'evento').replace(/[^a-z0-9_-]/gi, '');
+          kind.className = `tag kind-${safeKind}`;
+          kind.textContent = ev.kind || 'evento';
+          const topic = document.createElement('span');
+          topic.className = 'ev-topic';
+          topic.textContent = ev.topic || '(sin tema)';
+          summary.append(seq, time, kind, topic);
+
+          const pre = document.createElement('pre');
+          pre.className = 'ev-data';
+          pre.textContent = JSON.stringify(ev.data ?? {}, null, 2);
+          details.append(summary, pre);
+          frag.append(details);
+        }
+        list.replaceChildren(frag);
+      }
+
+      function applyState(snapshot, force = false) {
+        if (!snapshot) return;
+        state.snapshot = snapshot;
+        renderNotifications(snapshot.notifications);
+        renderBattery(snapshot.battery, force);
+        renderMedia(snapshot.media, force);
+        renderAudio(snapshot.audio, force);
+        renderNetwork(snapshot.network, force);
+        renderGame(snapshot.game, force);
+        renderDconsole(snapshot.game && snapshot.game.dconsole, state.protocolInfo);
+        if (snapshot.panel && snapshot.panel.bind) {
+          $('safety-pill').title = `Escucha en ${snapshot.panel.bind}:${snapshot.panel.port}`;
+        }
+      }
+
+      // --------------------------------------------------------------- polling
+      async function refreshState(force = false) {
+        try {
+          const snapshot = await api('/api/state');
+          setConnected(true);
+          applyState(snapshot, force);
+          return snapshot;
+        } catch (err) {
+          setConnected(false);
+          throw err;
+        }
+      }
+
+      async function pollEvents() {
+        try {
+          const data = await api(`/api/events?since=${state.lastSeq}&limit=200`);
+          if (typeof data.latest === 'number' && data.latest < state.lastSeq) {
+            // El servidor reinició su contador de secuencia.
+            state.lastSeq = 0;
+            state.events = [];
+            state.openEvents.clear();
+            renderEvents();
+          }
+          const incoming = Array.isArray(data.events) ? data.events : [];
+          const fresh = incoming.filter((ev) => Number(ev.seq) > state.lastSeq);
+          if (fresh.length) {
+            state.events = state.events.concat(fresh).slice(-300);
+            const newest = fresh.reduce((max, ev) => Math.max(max, Number(ev.seq) || 0), state.lastSeq);
+            state.lastSeq = Math.max(state.lastSeq, newest);
+            renderEvents();
+          }
+          if (typeof data.latest === 'number') state.lastSeq = Math.max(state.lastSeq, data.latest);
+          setConnected(true);
+        } catch (err) {
+          setConnected(false);
+        }
+      }
+
+      async function initialLoad() {
+        try {
+          const [health, snapshot, dconsole, eventsData] = await Promise.all([
+            api('/api/health'),
+            api('/api/state'),
+            api('/api/dconsole'),
+            api('/api/events?since=0&limit=200'),
+          ]);
+          state.protocolInfo = dconsole;
+          if (health.service) {
+            document.title = `${health.service} · Aster State Panel`;
+            $('safety-pill').title = `Servicio ${health.service} en ${health.bind}:${health.port}`;
+          }
+          applyState(snapshot, true);
+          state.events = (eventsData.events || []).slice(-300);
+          state.lastSeq = Math.max(
+            Number(eventsData.latest) || 0,
+            ...state.events.map((ev) => Number(ev.seq) || 0),
+          );
+          renderEvents();
+          setConnected(true);
+        } catch (err) {
+          setConnected(false);
+          notify(err.message, true);
+        }
+      }
+
+      function scheduleLoops() {
+        const runEvents = async () => {
+          await pollEvents();
+          setTimeout(runEvents, 1000);
+        };
+        const runState = async () => {
+          try { await refreshState(false); } catch (err) { /* pill ya actualizado */ }
+          setTimeout(runState, 2000);
+        };
+        setTimeout(runEvents, 1000);
+        setTimeout(runState, 2000);
+      }
+
+      // --------------------------------------------------------------- actions
+      $('btn-reset').addEventListener('click', async () => {
+        if (!window.confirm('¿Restablecer todos los estados simulados a los valores iniciales?')) return;
+        try {
+          await mutate('/api/reset', 'POST', {});
+          document.querySelectorAll('[data-dirty]').forEach((node) => { delete node.dataset.dirty; });
+          await refreshState(true);
+          notify('Estado restablecido');
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Notificaciones
+      $('notif-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+          summary: $('notif-summary-input').value.trim(),
+          body: $('notif-body').value.trim(),
+          urgency: Number($('notif-urgency').value),
+        };
+        const app = $('notif-app').value.trim();
+        if (app) payload.app = app;
+        try {
+          await mutate('/api/notifications', 'POST', payload);
+          $('notif-summary-input').value = '';
+          $('notif-body').value = '';
+          notify('Notificación enviada');
+          await refreshState(true);
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      $('notif-list').addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-dismiss]');
+        if (!btn) return;
+        try {
+          await mutate('/api/notifications/dismiss', 'POST', { id: btn.dataset.dismiss });
+          notify('Notificación descartada');
+          await refreshState(true);
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      $('notif-clear').addEventListener('click', async () => {
+        try {
+          const data = await mutate('/api/notifications', 'DELETE');
+          notify(`Notificaciones vaciadas (${data.cleared ?? 0})`);
+          await refreshState(true);
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Batería
+      $('bat-level').addEventListener('input', () => {
+        $('bat-level-out').textContent = `${$('bat-level').value}%`;
+      });
+      $('bat-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+          level: Number($('bat-level').value) / 100,
+          state: $('bat-state').value,
+          available: $('bat-available').checked,
+          profile: $('bat-profile').value,
+          secondsRemaining: Number($('bat-minutes').value) * 60,
+        };
+        try {
+          await mutate('/api/battery', 'POST', payload);
+          clearDirty($('bat-form'));
+          notify('Batería actualizada');
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Medios
+      $('media-prev').addEventListener('click', () => mediaAction('previous', 'Pista anterior'));
+      $('media-toggle').addEventListener('click', () => mediaAction('toggle', 'Reproducción alternada'));
+      $('media-next').addEventListener('click', () => mediaAction('next', 'Pista siguiente'));
+      async function mediaAction(action, label) {
+        try {
+          await mutate('/api/media/action', 'POST', { action });
+          notify(label);
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      }
+      $('media-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+          available: $('media-available').checked,
+          title: $('media-title-input').value.trim(),
+          artist: $('media-artist-input').value.trim(),
+          album: $('media-album-input').value.trim(),
+          playing: $('media-playing').checked,
+          shuffle: $('media-shuffle').checked,
+          repeat: $('media-repeat').checked,
+          position: Math.max(0, Number($('media-position').value) || 0),
+          duration: Math.max(0, Number($('media-duration').value) || 0),
+        };
+        try {
+          await mutate('/api/media', 'POST', payload);
+          clearDirty($('media-form'));
+          notify('Medio actualizado');
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Audio
+      $('audio-volume').addEventListener('input', () => {
+        $('audio-volume-out').textContent = `${$('audio-volume').value}%`;
+      });
+      $('audio-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+          available: $('audio-available').checked,
+          volume: Number($('audio-volume').value) / 100,
+          muted: $('audio-muted').checked,
+        };
+        try {
+          await mutate('/api/audio', 'POST', payload);
+          clearDirty($('audio-form'));
+          notify('Audio actualizado');
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Red
+      $('net-signal').addEventListener('input', () => {
+        $('net-signal-out').textContent = `${$('net-signal').value}%`;
+      });
+      $('net-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+          wifiState: $('net-wifi').value,
+          connected: $('net-connected').checked,
+          ssid: $('net-ssid').value,
+          signal: Number($('net-signal').value),
+        };
+        try {
+          await mutate('/api/network', 'POST', payload);
+          clearDirty($('net-form'));
+          notify('Red actualizada');
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+      $('net-list').addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-connect-ssid]');
+        if (!btn) return;
+        const ssid = btn.dataset.connectSsid;
+        try {
+          await mutate('/api/network', 'POST', { wifiState: 'enabled', action: 'connect', ssid });
+          clearDirty($('net-form'));
+          notify(`Conectado a ${ssid}`);
+          await refreshState();
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Juegos
+      $('game-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const gameId = Number($('game-select').value);
+        if (!gameId) {
+          notify('No hay juego seleccionado', true);
+          return;
+        }
+        try {
+          await mutate('/api/game/session', 'POST', { action: 'start', game_id: gameId });
+          notify('Sesión de juego iniciada');
+          await refreshState(true);
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+      $('game-stop').addEventListener('click', async () => {
+        try {
+          const data = await mutate('/api/game/action', 'POST', { action: 'stop' });
+          notify(data.stopped ? 'Sesión detenida' : 'No hay sesión activa', !data.stopped);
+          await refreshState(true);
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Dconsole
+      $('dc-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const topic = $('dc-topic').value.trim();
+        if (!topic) {
+          notify('Escribe un tema para el evento', true);
+          return;
+        }
+        const raw = $('dc-data').value.trim();
+        let data = {};
+        if (raw) {
+          try {
+            data = JSON.parse(raw);
+          } catch (err) {
+            notify('Los datos deben ser JSON válido', true);
+            return;
+          }
+        }
+        try {
+          await mutate('/api/dconsole/event', 'POST', { topic, data });
+          notify(`Evento emitido: ${topic}`);
+          await pollEvents();
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Historial
+      $('events-clear').addEventListener('click', async () => {
+        try {
+          const data = await mutate('/api/events/clear', 'POST', {});
+          state.events = [];
+          state.openEvents.clear();
+          if (typeof data.latest === 'number') state.lastSeq = data.latest;
+          renderEvents();
+          notify('Historial de eventos vaciado');
+        } catch (err) { /* toast ya mostrado */ }
+      });
+
+      // Formularios con seguimiento de cambios sin aplicar.
+      ['notif-form', 'bat-form', 'media-form', 'audio-form', 'net-form', 'dc-form'].forEach((id) => {
+        bindDirty($(id));
+      });
+
+      initialLoad().then(scheduleLoops);
+    })();
+  </script>
+</body>
+</html>

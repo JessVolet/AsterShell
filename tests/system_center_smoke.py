@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise system routes with an isolated, in-memory Dconsole backend."""
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 QML = r'''
 import QtQuick
 import Quickshell
-import "file://ROOT/menus" as Men
-import "file://ROOT/system" as Sys
+import qs.DCommon.Widgets as Dux
+import "./Modules/SystemCenter" as Men
+import "./Services/Theme" as Sys
+import "./Services/Dconsole" as Dcon
 FloatingWindow {
     implicitWidth: 1280; implicitHeight: 720
     Sys.Theme { id: palette }
@@ -23,6 +26,8 @@ FloatingWindow {
         property string themeSeed: ""
         property string backgroundUrl: ""
         property bool useWallpaperColors: false
+        property bool lockOnSleep: false
+        property bool notificationServerEnabled: false
     }
     QtObject { id: frames; property var values: ({motionMs:250}) }
     QtObject {
@@ -50,11 +55,67 @@ FloatingWindow {
             return id
         }
     }
+    QtObject { id: mockSleepLock; property bool connected: false; property bool inhibited: false; property bool sleepAvailable: false }
+    QtObject { id: mockUpdates; property bool busy: false; property string stateName: "idle"; property string message: ""; property bool rollbackAvailable: false }
+    QtObject {
+        id: hookBackend
+        property bool connected: true
+        property bool running: false
+        property string runId: ""
+        property int sequence: 0
+        property bool validNames: true
+        signal responseReceived(string id, string action, var data, string error)
+        function request(action, fields) {
+            const id="hook-"+(++sequence)
+            if (action==="hooks.list") {
+                Qt.callLater(function() {
+                    hookBackend.responseReceived(id,action,[{name:"fixture",running:hookBackend.running,
+                        interval_sec:60,heavy:false}],"")
+                })
+            } else {
+                validNames=validNames && fields.name==="fixture"
+                if (action==="hooks.run") {
+                    running=true
+                    runId=id
+                } else if (action==="hooks.cancel") {
+                    running=false
+                    Qt.callLater(function() {
+                        hookBackend.responseReceived(id,action,{},"")
+                        hookBackend.responseReceived(hookBackend.runId,"hooks.run",{},"cancelada")
+                    })
+                }
+            }
+            return id
+        }
+    }
+    Men.DconsoleHooks {
+        id: hooksPage
+        width: 800; height: 600; visible: false
+        theme: palette; backend: hookBackend
+    }
+    Timer {
+        interval: 150; running: true; repeat: true
+        property int step: 0
+        onTriggered: {
+            if (step===0 && hooksPage.hooks.length) {
+                hooksPage.command("fixture",false)
+                if (!hooksPage.pending("fixture")) { console.warn("HOOKS_FAIL"); Qt.quit(); return }
+                step=1
+            } else if (step===1) {
+                hooksPage.command("fixture",true)
+                step=2
+            } else if (step===2 && !hooksPage.pending("fixture") && !hookBackend.running) {
+                if (!hookBackend.validNames) { console.warn("HOOKS_FAIL"); Qt.quit(); return }
+                console.warn("HOOKS_SMOKE_OK")
+                running=false
+            }
+        }
+    }
     Men.SystemCenter {
         id: center
         anchors.fill: parent
         theme: palette; backend: backend; systemData: audio
-        preferences: prefs; framePreferences: frames
+        preferences: prefs; framePreferences: frames; sleepLock: mockSleepLock; updates: mockUpdates
     }
     QtObject {
         id: field
@@ -62,6 +123,9 @@ FloatingWindow {
         function applyVirtualText(value) { result=value }
     }
     Men.ControllerKeyboard { id: keyboard; anchors.fill: parent; theme: palette }
+    Men.LabeledField { id: normalField; width: 300; theme: palette; label: "Texto"; text: "inicial" }
+    Men.LabeledField { id: secretField; width: 300; theme: palette; label: "Clave"; echoMode: TextInput.Password }
+    Men.CalendarPage { id: calendarPage; width: 540; height: 520; theme: palette }
     Timer {
         interval: 180; running: true; repeat: true
         property int index: 0
@@ -74,6 +138,13 @@ FloatingWindow {
             } else if (index===routes.length) {
                 center.open("dc:ambient"); index++
             } else {
+                if (normalField.text !== "inicial") { console.warn("FIELD_FAIL"); Qt.quit(); return }
+                normalField.text="actualizado"
+                secretField.text="secreto"
+                calendarPage.selectDay(new Date(2026, 11, 26))
+                if (calendarPage.selected.getDate() !== 26 || secretField.text !== "secreto") {
+                    console.warn("CALENDAR_FAIL"); Qt.quit(); return
+                }
                 center.activePage.update("idle_timeout_secs","42")
                 center.navigate("audio",true)
                 if (!center.confirming) { console.warn("MISSING_LEAVE_GUARD"); Qt.quit(); return }
@@ -105,6 +176,9 @@ def main():
             path = bin_dir / name
             path.write_text("#!/bin/sh\nexit 1\n")
             path.chmod(0o755)
+        shutil.copytree(ROOT / "quickshell/DCommon", base / "DCommon")
+        for directory in ("Modules", "Services", "Widgets", "Motion", "Common"):
+            (base / directory).symlink_to(ROOT / "quickshell" / directory, target_is_directory=True)
         (base / "shell.qml").write_text(QML.replace("ROOT", str(ROOT)))
         env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), XDG_STATE_HOME=str(base / "state"),
                    XDG_CONFIG_HOME=str(base / "config"), QT_QPA_PLATFORM="offscreen",
@@ -120,7 +194,7 @@ def main():
             output, _ = proc.communicate(timeout=5)
         errors = [line for line in output.splitlines() if any(s in line for s in
                   ("TypeError:", "ReferenceError:", "Unable to assign", "Binding loop", "Failed to load configuration"))]
-        if "SYSTEM_CENTER_SMOKE_OK" not in output or errors:
+        if "SYSTEM_CENTER_SMOKE_OK" not in output or "HOOKS_SMOKE_OK" not in output or "HOOKS_FAIL" in output or errors:
             raise SystemExit(output)
         print("System center routes OK")
 

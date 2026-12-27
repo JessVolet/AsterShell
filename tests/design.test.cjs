@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict")
-const design = require("../system/DesignTokens.js")
+const design = require("../quickshell/Services/DesignTokens.js")
 assert.equal(design.contrast("#000000","#ffffff"),21)
 assert.equal(design.contrast({r:0,g:0,b:0},"#ffffff"),21)
 assert.equal(design.foreground("#006b55",["#121e1a","#ffffff"]),"#ffffff")

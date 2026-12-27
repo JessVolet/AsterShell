@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const info = require('../system/ShellInfo.js')
+const info = require('../quickshell/Services/ShellInfo.js')
 
 test('stable release versions compare numerically', () => {
     assert.equal(info.compareVersions('v0.10.0', '0.9.9'), 1)

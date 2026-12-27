@@ -43,14 +43,17 @@ def main():
                                               "ok": True, "data": data}) + "\n").encode())
 
         threading.Thread(target=serve, daemon=True).start()
+        for directory in ("Modules", "Services", "Widgets", "DCommon", "Motion", "Common"):
+            (root / directory).symlink_to(ROOT / "quickshell" / directory, target_is_directory=True)
         (root / "shell.qml").write_text(f'''import Quickshell
 import QtQuick
-import "file://{ROOT}/menus" as Men
-import "file://{ROOT}/system" as Sys
+import "./Modules/Library" as Men
+import "./Services/Theme" as Sys
+import "./Services/Dconsole" as Dcon
 FloatingWindow {{
     implicitWidth: 900; implicitHeight: 650
     Sys.Theme {{ id: palette }}
-    Sys.DconsoleClient {{ id: client }}
+    Dcon.DconsoleClient {{ id: client }}
     Men.LibraryManager {{ id: manager; anchors.fill: parent; theme: palette; backend: client }}
     Timer {{
         interval: 150; repeat: true; running: true

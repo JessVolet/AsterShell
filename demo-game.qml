@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
-import "system"
+import "quickshell/Services/Theme"
 
 // A small interactive scene for testing the nested compositor and game overlay.
 FloatingWindow {

@@ -4,12 +4,12 @@ El proyecto conserva el nombre de carpeta AsterShell. La infraestructura de Inic
 
 | Carpeta | Responsabilidad |
 | --- | --- |
-| `motion/` | Geometría compartida y movimiento de superficies. |
-| `components/` | Superficies visuales reutilizables, marco, blur, host y controles básicos. |
-| `menus/` | Editor de cuadrícula y propiedades de elementos. |
-| `system/` | Motor de distribución, registro de tipos y datos del sistema. |
-| `elements/` | Contenido de los widgets. Cada tipo es un componente QML. |
-| `examples/` | Ejemplo de elemento personalizado. |
+| `quickshell/Motion/` | Geometría compartida y movimiento de superficies. |
+| `quickshell/Widgets/` | Superficies, marco, host y controles básicos. |
+| `quickshell/Modules/Home/` | Inicio, editor y propiedades de elementos. |
+| `quickshell/Services/` | Estado, distribución, registro y adaptadores del sistema. |
+| `quickshell/Modules/Home/Elements/` | Contenido QML de los widgets. |
+| `quickshell/Examples/` | Ejemplo de elemento personalizado. |
 | `theme/` | Generación y roles de Matugen. |
 
 ## Cuadrícula
@@ -30,27 +30,27 @@ El intervalo se configura en segundos por instancia, entre 1 y 3600. Música lee
 
 ## Crear un elemento
 
-1. Crea un QML que herede de `elements/ElementContent.qml`. El host suministra `element`, `services` y `theme`. Los valores editables están en `options` y `style`.
-2. Registra el tipo en `system/CustomElements.js`. Usa una ruta relativa a la raíz del proyecto y un identificador único.
+1. Crea un QML que herede de `quickshell/Modules/Home/Elements/ElementContent.qml`. El host suministra `element`, `services` y `theme`. Los valores editables están en `options` y `style`.
+2. Registra el tipo en `quickshell/Services/CustomElements.js`. Usa una ruta relativa a la raíz de Quickshell y un identificador único.
 3. Abre **Configurar tabla → Añadir** y selecciona el tipo.
 
-Ejemplo de registro para `examples/CustomClock.qml`
+Ejemplo de registro para `quickshell/Examples/CustomClock.qml`
 
 ```js
 var elements = [
-    {type:"custom-clock", label:"Mi reloj", source:"examples/CustomClock.qml",
+    {type:"custom-clock", label:"Mi reloj", source:"Examples/CustomClock.qml",
      size:[2,1], action:"calendar", interval:5}
 ];
 ```
 
 El host pasa el tamaño disponible y recorta el contenido. El contenido puede usar `accent`, `options`, `style` y los datos de `services`. El editor ofrece fondo, acento y radio de esquina. Para alternar páginas, implementa `function pageCount() { return 2 }` y usa `pageIndex`. El temporizador de la clase base aplica el intervalo.
 
-Para controles interactivos, define `handlesInput: true` y emite `actionRequested(action, payload)` cuando corresponda. Durante la edición el host reserva los gestos para mover el elemento. Las acciones conocidas se enrutan en `openAction` de `shell.qml`. Añade allí cualquier acción nueva. Los componentes registrados son código QML local de confianza.
+Para controles interactivos, define `handlesInput: true` y emite `actionRequested(action, payload)` cuando corresponda. Durante la edición el host reserva los gestos para mover el elemento. Las acciones conocidas se enrutan en `openAction` de `quickshell/SessionWindow.qml`. Añade allí cualquier acción nueva. Los componentes registrados son código QML local de confianza.
 
 ## Verificación
 
 ```bash
 node tests/layout.test.cjs
-qmllint-qt6 shell.qml components/*.qml system/*.qml elements/*.qml menus/*.qml examples/*.qml
+find quickshell -path 'quickshell/DCommon' -prune -o -name '*.qml' -print0 | xargs -0 -r qmllint-qt6 -I quickshell
 niri validate --config "$PWD/dev/niri.kdl"
 ```

@@ -4,7 +4,7 @@ const fs = require("node:fs")
 const vm = require("node:vm")
 const path = require("node:path")
 function moduleAt(name) {
-    const source = fs.readFileSync(path.join(__dirname, "../menus", name), "utf8").replace(/^\.pragma library\s*/, "")
+    const source = fs.readFileSync(path.join(__dirname, "../quickshell/Modules/Library", name), "utf8").replace(/^\.pragma library\s*/, "")
     const context = vm.createContext({})
     vm.runInContext(source, context)
     return context
@@ -95,11 +95,10 @@ test("canvas draws folders and detail with actionable hit regions at multiple si
         icon:"",hero:"",iconFor:()=>"",color:p.accent,time:"0 h 0 min",date:"Sin sesiones",achievements:[],empty:"Vacío"}
     for (const [w,h] of [[360,640],[930,1004],[1920,1080]]) {
         const hits=renderer.draw(context(),w,h,s,p,()=>false)
-        assert.ok(hits.some(x=>x.action==="game"))
-        assert.ok(hits.some(x=>x.action==="folder"))
+        assert.ok(!hits.some(x=>x.action==="game" || x.action==="folder"))
         assert.ok(hits.some(x=>x.action==="detail"))
-        const folder=hits.find(x=>x.action==="folder"), game=hits.find(x=>x.action==="game")
-        assert.ok(folder.y+folder.h < game.y)
+        const b=renderer.bounds(w,h), layout=renderer.layout(b.w,b.h)
+        assert.ok(layout.railTop+layout.railHeight < layout.top)
         const detail=renderer.draw(context(),w,h,{...s,selected:g,tab:1,scroll:0,achievementMessage:"Sin logros"},p,()=>false)
         for (const action of ["back","favorite","play","tab"]) assert.ok(detail.some(x=>x.action===action))
     }
@@ -112,10 +111,10 @@ test("vertical game list and platform carousel fit the viewport", () => {
         assert.ok(l.listWidth<=w && l.rowHeight===l.stride)
         assert.ok(l.railHeight>=72)
         assert.ok(l.top>l.railTop+l.railHeight)
-        assert.equal(renderer.gridScroll(l,count,0),0)
-        const end=renderer.gridScroll(l,count,count-1)
-        const bottom=(count-1)*l.stride+64
-        assert.ok(bottom-end<=l.bottom-l.top+1e-8)
+        const games=Array.from({length:count},(_,id)=>({id}))
+        const rows=model.rows(games,count-1,l.listWidth,l.bottom-l.top,()=>({iconSize:72}))
+        const end=rows.scroll, last=rows.items[count-1]
+        assert.ok(last.y+last.h-end<=l.bottom-l.top+1e-8)
         assert.ok(end>=0)
     }
 })
@@ -127,7 +126,7 @@ test("list and preview retain management and game actions at narrow and wide siz
         iconFor:()=>"",coverFor:()=>"",color:p.accent,focusZone:2,actionIndex:2}
     for (const [w,h] of [[360,640],[1024,600],[930,1004],[1920,1080]]) {
         const hits=renderer.draw(context(),w,h,s,p,()=>false)
-        for (const a of ["detail","play","pin","editAssets","add","scrape","settings","folder","game"])
+        for (const a of ["detail","play","pin","editAssets","add","scrape","settings"])
             assert.ok(hits.some(t=>t.action===a),a)
     }
 })
@@ -139,7 +138,7 @@ test("larger artwork expands its row and keeps click targets aligned", () => {
         gameIndex:0,offset:0,focusZone:0,iconFor:()=>"",hero:"",color:ink.accent,
         rowsFor:(items,offset,width,height) => model.rows(items,offset,width,height,
             game => model.assetSettings({"1":{iconSize:112}},game))}
-    const rows=renderer.draw(context(),1024,600,scene,ink,()=>false).filter(hit=>hit.action==="game")
-    assert.equal(rows[0].h,126)
-    assert.ok(rows[0].y+rows[0].h < rows[1].y)
+    const rows=model.rows(games,0,350,300,game=>model.assetSettings({"1":{iconSize:112}},game)).items
+    assert.equal(rows[0].h,132)
+    assert.equal(rows[0].y+rows[0].h,rows[1].y)
 })

@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const focus = require('../system/GamepadFocus.js')
+const focus = require('../quickshell/Services/GamepadFocus.js')
 
 function button(x, y, state) {
     return {

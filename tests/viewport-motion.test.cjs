@@ -1,7 +1,7 @@
 const test=require("node:test")
 const assert=require("node:assert/strict")
-const viewport=require("../system/Viewport.js")
-const motion=require("../system/NavigationMotion.js")
+const viewport=require("../quickshell/Services/Viewport.js")
+const motion=require("../quickshell/Services/NavigationMotion.js")
 test("scale adapts to screen size and keeps a usable logical viewport",()=>{
     for (const [w,h] of [[800,480],[1280,720],[1920,1080],[2560,1600]]) {
         for (const p of [80,100,120,140]) {

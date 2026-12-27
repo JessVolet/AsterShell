@@ -4,7 +4,9 @@
 
 En **Ajustes → Controles**, pulsa **Bloquear sesión** para iniciar el bloqueo real. Activa **Bloquear al suspender** para solicitarlo automáticamente al suspender o hibernar. La opción está desactivada inicialmente.
 
-V-Shell utiliza `WlSessionLock` en un proceso independiente. El desbloqueo requiere autenticación mediante PAM con el servicio `login`. El gesto de la vista previa no desbloquea una sesión real. La entrada de contraseña requiere teclado o un teclado virtual disponible en la sesión.
+V-Shell utiliza `WlSessionLock` en un proceso independiente. El desbloqueo requiere autenticación mediante PAM con el servicio `login`. El gesto de la vista previa no desbloquea una sesión real. El teclado en pantalla admite tacto y navegación con cruceta y A. B cancela la edición del teclado o borra el campo de contraseña.
+
+Al iniciar desde el supervisor, el proceso de bloqueo utiliza el mismo runtime Dux que la shell. El lanzamiento directo de Quickshell queda disponible para desarrollo de QML.
 
 Para la suspensión se requiere systemd-logind y `python-dbus-next` para el Python que ejecuta la shell. Quickshell debe incluir los módulos Wayland y PAM y el compositor debe implementar `ext-session-lock-v1`. En **Controles** aparece «Protección de suspensión activa» cuando logind ha concedido el inhibidor. Si falta alguno de estos servicios, el bloqueo automático puede no funcionar.
 
@@ -31,7 +33,7 @@ El fondo elegido en **Diseño → Elegir fondo** también se usa aquí. Si no ha
 
 ## Notificaciones reales
 
-La recepción de notificaciones está desactivada por defecto. Si V-Shell va a ser el servidor de notificaciones de tu sesión, puedes iniciar la shell con
+La recepción de notificaciones está desactivada por defecto. En **Sistema → General → Servidor de notificaciones** puedes habilitarla y reiniciar V-Shell. Desactiva primero cualquier otro servidor de avisos en tu sesión. También puedes iniciarla con
 
 ```bash
 ASTER_NOTIFICATIONS=1 ./dev/run-shell.sh

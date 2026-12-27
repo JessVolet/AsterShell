@@ -6,4 +6,14 @@ project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "${ASTER_SHOW_TEXTINPUT_WARNINGS:-0}" != 1 ]]; then
     export QT_LOGGING_RULES="${QT_LOGGING_RULES:+${QT_LOGGING_RULES};}qt.qpa.wayland.textinput.warning=false"
 fi
-exec quickshell --path "$project_dir" "$@"
+if [[ ! -x "$project_dir/core/bin/vshell" ]]; then
+    if [[ "${ASTER_EMBEDDED:-0}" == 1 ]]; then
+        make -C "$project_dir/core" build
+    else
+        make -C "$project_dir/core" dev
+    fi
+fi
+if [[ "${ASTER_EMBEDDED:-0}" == 1 ]]; then
+    exec "$project_dir/core/bin/vshell" run "$@"
+fi
+exec "$project_dir/core/bin/vshell" --root "$project_dir" run "$@"

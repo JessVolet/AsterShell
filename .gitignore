@@ -3,3 +3,6 @@
 
 __pycache__/
 *.py[cod]
+core/bin/
+core/internal/shellembed/dist/
+core/internal/qtruntimeembed/lib/

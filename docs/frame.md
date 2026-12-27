@@ -16,11 +16,11 @@ Las medidas usan coordenadas lógicas del diseño. La ventana escala la escena p
 
 ## Valores y código
 
-- `system/FrameSettings.js` contiene los valores predeterminados y sus límites.
-- `motion/FrameGeometry.js` genera los contornos compartidos.
-- `components/GlassSurface.qml` aplica tinte y blur con la máscara del contorno.
-- `components/LiquidFrame.qml` y `components/StatusIsland.qml` presentan el frame y la isla.
-- `system/FramePreferences.qml` valida los valores del editor.
+- `quickshell/Services/FrameSettings.js` contiene los valores predeterminados y sus límites.
+- `quickshell/Motion/FrameGeometry.js` genera los contornos compartidos.
+- `quickshell/Widgets/GlassSurface.qml` aplica tinte y blur con la máscara del contorno.
+- `quickshell/Widgets/LiquidFrame.qml` y `quickshell/Widgets/StatusIsland.qml` presentan el frame y la isla.
+- `quickshell/Services/Settings/FramePreferences.qml` valida los valores del editor.
 
 Las preferencias guardadas prevalecen sobre los valores predeterminados. Quickshell guarda `preferences.json` bajo su directorio de estado, normalmente `~/.local/state/quickshell/by-shell/<id>/`. El campo `frameJson` contiene los ajustes serializados. Puedes localizar el archivo con
 

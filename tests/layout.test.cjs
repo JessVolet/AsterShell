@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const grid = require("../system/GridLayout.js");
-const catalog = require("../system/ElementRegistry.js").builtins();
+const grid = require("../quickshell/Services/GridLayout.js");
+const catalog = require("../quickshell/Services/ElementRegistry.js").builtins();
 const initial = grid.fresh();
 assert.equal(grid.valid(initial,catalog),true);
 assert.deepEqual(grid.restore("invalid json",catalog),initial);

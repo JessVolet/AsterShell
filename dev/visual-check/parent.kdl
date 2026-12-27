@@ -1,0 +1,7 @@
+layout { gaps 0; }
+hotkey-overlay { skip-at-startup; }
+prefer-no-csd
+window-rule {
+    match title="^niri$"
+    open-fullscreen true
+}

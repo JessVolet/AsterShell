@@ -21,9 +21,9 @@ La ficha consulta `library.detail` y usa los logros en caché cuando están disp
 
 ## Archivos
 
-- `menus/LibraryModel.js` agrupa y normaliza el catálogo.
-- `menus/LibraryCanvas.js` dibuja las vistas y devuelve las zonas de interacción del fotograma.
-- `menus/LibraryView.qml` controla la navegación, animación, carga de imágenes y conexión al servicio.
+- `quickshell/Modules/Library/LibraryModel.js` agrupa y normaliza el catálogo.
+- `quickshell/Modules/Library/LibraryCanvas.js` dibuja las vistas y devuelve las zonas de interacción del fotograma.
+- `quickshell/Modules/Library/LibraryView.qml` controla la navegación, animación, carga de imágenes y conexión al servicio.
 
 Para abrirla por IPC con la shell activa
 

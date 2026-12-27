@@ -1,0 +1,2721 @@
+{
+  "note": "Referencias nominales y claves directas; los consumidores dinámicos y el estado inyectado requieren revisión del contrato. Las pruebas son de flujo.",
+  "files": {
+    "Common/ActionRouter.qml": {
+      "inventory_fields": [
+        "Despacho de acciones de Inicio y ajustes",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "backgroundUrl",
+        "useWallpaperColors"
+      ],
+      "flow_checks": [
+        "tests/navigation_smoke.py"
+      ]
+    },
+    "Common/PanelNavigation.qml": {
+      "inventory_fields": [
+        "Estado y animación de paneles",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/quick/tst_panel_navigation.qml",
+        "tests/navigation_smoke.py"
+      ]
+    },
+    "Common/ShellKeyboardRouter.qml": {
+      "inventory_fields": [
+        "Atajos y prioridad del teclado",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GamepadFocus.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/navigation_smoke.py"
+      ]
+    },
+    "Examples/CustomClock.qml": {
+      "inventory_fields": [
+        "Ejemplo de widget personalizado",
+        "Conservar",
+        "`Services/CustomElements.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Services/CustomElements.js"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py"
+      ]
+    },
+    "Modules/Game/GameLayerHost.qml": {
+      "inventory_fields": [
+        "Extraer el ciclo de vida de la ventana Wayland",
+        "Ventana principal, señales de cierre y captura",
+        "Matriz visual de overlay"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/game_capture_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/Game/GameOverlayWindow.qml": {
+      "inventory_fields": [
+        "Superficie de overlay de juego",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/Viewport.js",
+        "Widgets/SessionOverlay.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/game_capture_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/Home/Elements/BatteryElement.qml": {
+      "inventory_fields": [
+        "Widget de batería",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/CalendarElement.qml": {
+      "inventory_fields": [
+        "Widget de calendario",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/ClockElement.qml": {
+      "inventory_fields": [
+        "Widget de reloj",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/ElementContent.qml": {
+      "inventory_fields": [
+        "Selección del contenido del widget",
+        "Conservar flujo / migración incremental",
+        "`Examples/CustomClock.qml`, `Modules/Home/Elements/GameElement.qml`, `Modules/Home/Elements/IconElement.qml` y 3 más"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js"
+      ],
+      "nominal_consumers": [
+        "Examples/CustomClock.qml",
+        "Modules/Home/Elements/GameElement.qml",
+        "Modules/Home/Elements/IconElement.qml",
+        "Modules/Home/Elements/InfoCard.qml",
+        "Modules/Home/Elements/MediaElement.qml",
+        "Modules/Home/Elements/PhotosElement.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/FriendsElement.qml": {
+      "inventory_fields": [
+        "Widget de amigos",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/GameElement.qml": {
+      "inventory_fields": [
+        "Widget de juego",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Modules/Library/LibraryModel.js",
+        "Widgets/GameCover.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/IconElement.qml": {
+      "inventory_fields": [
+        "Acceso a aplicaciones",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Services/CardLayout.js",
+        "Widgets/FoldArtwork.qml",
+        "Widgets/Glyph.qml",
+        "Widgets/LibraryArtwork.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/InfoCard.qml": {
+      "inventory_fields": [
+        "Tarjeta informativa",
+        "Conservar flujo / migración incremental",
+        "`Modules/Home/Elements/BatteryElement.qml`, `Modules/Home/Elements/CalendarElement.qml`, `Modules/Home/Elements/ClockElement.qml` y 3 más"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Services/CardLayout.js",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/Elements/BatteryElement.qml",
+        "Modules/Home/Elements/CalendarElement.qml",
+        "Modules/Home/Elements/ClockElement.qml",
+        "Modules/Home/Elements/FriendsElement.qml",
+        "Modules/Home/Elements/MediaElement.qml",
+        "Modules/Home/Elements/MissingElement.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/MediaElement.qml": {
+      "inventory_fields": [
+        "Widget de reproducción",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Modules/Home/Elements/InfoCard.qml",
+        "Services/System/MediaSession.qml",
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/MediaPlayer.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/MissingElement.qml": {
+      "inventory_fields": [
+        "Widget de tipo desconocido",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/Elements/PhotosElement.qml": {
+      "inventory_fields": [
+        "Widget de fotos",
+        "Conservar flujo / migración incremental",
+        "`Services/ElementRegistry.js`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/GamePickerGrid.qml": {
+      "inventory_fields": [
+        "Selección de juegos",
+        "Conservar flujo / migración incremental",
+        "`Modules/Home/HomeShelf.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Library/LibraryModel.js",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/HomeShelf.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/GridEditor.qml": {
+      "inventory_fields": [
+        "Edición de posiciones y propiedades",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/LabeledField.qml",
+        "Modules/SystemCenter/NumberControl.qml",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeBoard.qml": {
+      "inventory_fields": [
+        "Representación y gestos de la cuadrícula",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ElementHost.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/HomeSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeController.qml": {
+      "inventory_fields": [
+        "Persistencia y operaciones de la cuadrícula",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GridLayout.js",
+        "Services/HomeLayout.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "layoutJson"
+      ],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeEditController.qml": {
+      "inventory_fields": [
+        "Arrastre, tamaño y vista previa",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GridLayout.js",
+        "Services/HomeLayout.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeNavigation.qml": {
+      "inventory_fields": [
+        "Páginas, foco y desplazamiento de Inicio",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GridLayout.js",
+        "Services/HomeLayout.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeShelf.qml": {
+      "inventory_fields": [
+        "Selector de elementos para Inicio",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/GamePickerGrid.qml",
+        "Modules/Library/LibraryModel.js",
+        "Widgets/ActionChip.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/HomeSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Home/HomeSurface.qml": {
+      "inventory_fields": [
+        "Conservar la presentación propia de Inicio",
+        "Ventana principal, estado de páginas y widgets",
+        "`home_controller_smoke.py`, matriz visual"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/HomeBoard.qml",
+        "Modules/Home/HomeShelf.qml",
+        "Modules/Library/LibraryModel.js",
+        "Services/HomeLayout.js",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "reduceMotion"
+      ],
+      "flow_checks": [
+        "tests/home_controller_smoke.py",
+        "tests/home-layout.test.cjs",
+        "tests/quick/tst_element_edit.qml"
+      ]
+    },
+    "Modules/Island/QuickShade.qml": {
+      "inventory_fields": [
+        "Centro rápido de estado y notificaciones",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/BatteryPage.qml",
+        "Modules/SystemCenter/CalendarPage.qml",
+        "Widgets/ActionChip.qml",
+        "Widgets/Glyph.qml",
+        "Widgets/QuickTile.qml",
+        "Widgets/TouchSlider.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Island/StatusSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/Island/StatusSurface.qml": {
+      "inventory_fields": [
+        "Extraer isla y panel rápido",
+        "Ventana principal, adaptadores del sistema",
+        "Matriz visual de estado"
+      ],
+      "nominal_dependencies": [
+        "Modules/Island/QuickShade.qml",
+        "Motion/FrameGeometry.js",
+        "Widgets/HomeIsland.qml",
+        "Widgets/StatusHeader.qml",
+        "Widgets/StatusIsland.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/Library/AssetEditor.qml": {
+      "inventory_fields": [
+        "Edición de portada, banner y fondo",
+        "Conservar flujo / migración incremental",
+        "`Modules/Library/LibraryView.qml`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Library/LibraryModel.js",
+        "Modules/SystemCenter/LabeledField.qml",
+        "Modules/SystemCenter/NumberControl.qml",
+        "Services/GamepadFocus.js",
+        "Services/NavigationMotion.js",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Library/LibraryView.qml",
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryBrowserLists.qml": {
+      "inventory_fields": [
+        "Carrusel y lista con controles DCommon",
+        "Adaptar a DCommon",
+        "`Modules/Library/LibraryView.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Library/LibraryModel.js",
+        "Widgets/GameCover.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Library/LibraryView.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryCanvas.js": {
+      "inventory_fields": [
+        "Geometría de ficha y vista previa",
+        "Conservar presentación propia",
+        "`Modules/Library/LibraryView.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Library/LibraryView.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryController.qml": {
+      "inventory_fields": [
+        "Selección y acciones de Biblioteca",
+        "Extraer",
+        "`Modules/Library/LibraryView.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Library/LibraryModel.js"
+      ],
+      "nominal_consumers": [
+        "Modules/Library/LibraryView.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryManager.qml": {
+      "inventory_fields": [
+        "Alta de bibliotecas y solicitudes de scraping",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/LabeledField.qml",
+        "Services/GamepadFocus.js",
+        "Services/NavigationMotion.js",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryModel.js": {
+      "inventory_fields": [
+        "Normalización del catálogo y preferencias de arte",
+        "Conservar flujo / migración incremental",
+        "`Modules/Home/Elements/GameElement.qml`, `Modules/Home/GamePickerGrid.qml`, `Modules/Home/HomeShelf.qml` y 3 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/GameElement.qml",
+        "Modules/Home/GamePickerGrid.qml",
+        "Modules/Home/HomeShelf.qml",
+        "Modules/Home/HomeSurface.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryBrowserLists.qml",
+        "Modules/Library/LibraryController.qml",
+        "Modules/Library/LibraryView.qml",
+        "Modules/ShellPanels.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Library/LibraryView.qml": {
+      "inventory_fields": [
+        "Composición de Biblioteca y entrada",
+        "Adaptar a controlador y listas DCommon",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryBrowserLists.qml",
+        "Modules/Library/LibraryCanvas.js",
+        "Modules/Library/LibraryController.qml",
+        "Modules/Library/LibraryModel.js",
+        "Services/NavigationMotion.js"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_controller_smoke.py",
+        "tests/library_manager_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Modules/Lock/LockPreview.qml": {
+      "inventory_fields": [
+        "Vista previa del bloqueo",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/System/MediaSession.qml",
+        "Services/System/NetworkControl.qml",
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/Glyph.qml",
+        "Widgets/LockIslandSurface.qml",
+        "Widgets/LockNotifications.qml",
+        "Widgets/LockQuickPanel.qml",
+        "Widgets/MediaPlayer.qml",
+        "Widgets/UnlockControl.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/quick/tst_lock_keyboard.qml",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/Media/MediaPopup.qml": {
+      "inventory_fields": [
+        "Página del reproductor",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/System/MediaSession.qml",
+        "Widgets/ActionChip.qml",
+        "Widgets/MediaPlayer.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/ShellPanels.qml": {
+      "inventory_fields": [
+        "Extraer la composición de superficies",
+        "Ventana principal, rutas y preferencias inyectadas",
+        "Matriz visual y `system_center_smoke.py`"
+      ],
+      "nominal_dependencies": [
+        "Modules/Home/GridEditor.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryManager.qml",
+        "Modules/Library/LibraryModel.js",
+        "Modules/Library/LibraryView.qml",
+        "Modules/Lock/LockPreview.qml",
+        "Modules/Media/MediaPopup.qml",
+        "Modules/SystemCenter/FrameEditor.qml",
+        "Modules/SystemCenter/NotesPanel.qml",
+        "Modules/SystemCenter/SessionHistory.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Services/GridLayout.js",
+        "Services/NavigationMotion.js",
+        "Services/Viewport.js",
+        "Widgets/SessionOverlay.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "backgroundUrl",
+        "libraryAssetsJson",
+        "libraryDefaultsJson",
+        "notesText",
+        "reduceMotion",
+        "uiScalePercent",
+        "unlockMode"
+      ],
+      "flow_checks": [
+        "tests/navigation_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Modules/SystemCenter/AudioPage.qml": {
+      "inventory_fields": [
+        "Dispositivos y niveles de audio",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/SettingAction.qml",
+        "Widgets/ActionChip.qml",
+        "Widgets/TouchSlider.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/BatteryPage.qml": {
+      "inventory_fields": [
+        "Energía y perfiles",
+        "Conservar flujo / migración incremental",
+        "`Modules/Island/QuickShade.qml`, `Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Island/QuickShade.qml",
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/CalendarPage.qml": {
+      "inventory_fields": [
+        "Calendario con DMonthGrid",
+        "Adaptar a DCommon",
+        "`Modules/Island/QuickShade.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Island/QuickShade.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/ControllerKeyboard.qml": {
+      "inventory_fields": [
+        "Entrada de texto con mando",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/NotesPanel.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Services/secure-lock/LockFace.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/DconsoleHooks.qml": {
+      "inventory_fields": [
+        "Estado, ejecución y cancelación de tareas de Dconsole",
+        "Adaptar al contrato IPC sin exponer comandos",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/DconsoleSettings.qml": {
+      "inventory_fields": [
+        "Configuración del daemon",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/FrameEditor.qml": {
+      "inventory_fields": [
+        "Preferencias del frame",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/FrameSettings.js",
+        "Widgets/ActionChip.qml",
+        "Widgets/TouchSlider.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/LabeledField.qml": {
+      "inventory_fields": [
+        "Campo de texto etiquetado",
+        "Adaptar a DTextField y conservar entrada sensible",
+        "`Modules/Home/GridEditor.qml`, `Modules/Library/AssetEditor.qml`, `Modules/Library/LibraryManager.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/GridEditor.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryManager.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/NetworkPage.qml": {
+      "inventory_fields": [
+        "Conexiones de red",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/System/NetworkControl.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/NotesPanel.qml": {
+      "inventory_fields": [
+        "Notas y teclado virtual",
+        "Sustituir detalle genérico",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/ControllerKeyboard.qml",
+        "Services/GamepadFocus.js",
+        "Services/secure-lock/ControllerKeyboard.qml",
+        "Widgets/ActionChip.qml",
+        "Widgets/MorphFrame.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/NumberControl.qml": {
+      "inventory_fields": [
+        "Ajuste numérico",
+        "Conservar flujo / migración incremental",
+        "`Modules/Home/GridEditor.qml`, `Modules/Library/AssetEditor.qml`, `Modules/SystemCenter/ShellSettings.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/GridEditor.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/SystemCenter/ShellSettings.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/SessionHistory.qml": {
+      "inventory_fields": [
+        "Historial de sesiones",
+        "Conservar flujo / migración incremental",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/SettingAction.qml": {
+      "inventory_fields": [
+        "Adaptador de SettingsRow de DCommon",
+        "Adaptar a DCommon",
+        "`Modules/SystemCenter/AudioPage.qml`, `Modules/SystemCenter/ShellSettings.qml`, `Modules/SystemCenter/SystemCenter.qml` y 1 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/AudioPage.qml",
+        "Modules/SystemCenter/ShellSettings.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Modules/SystemCenter/VShellPage.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/ShellSettings.qml": {
+      "inventory_fields": [
+        "Preferencias de la shell",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/NumberControl.qml",
+        "Modules/SystemCenter/SettingAction.qml",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [
+        "backgroundUrl",
+        "focusWallpaper",
+        "lockOnSleep",
+        "reduceMotion",
+        "themeSeed",
+        "uiScalePercent",
+        "unlockMode",
+        "useWallpaperColors"
+      ],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/SystemCenter.qml": {
+      "inventory_fields": [
+        "Navegación y composición de ajustes",
+        "Conservar flujo / migración incremental",
+        "`Modules/Home/GridEditor.qml`, `Modules/Island/QuickShade.qml`, `Modules/Library/AssetEditor.qml` y 2 más"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/AudioPage.qml",
+        "Modules/SystemCenter/BatteryPage.qml",
+        "Modules/SystemCenter/ControllerKeyboard.qml",
+        "Modules/SystemCenter/DconsoleHooks.qml",
+        "Modules/SystemCenter/DconsoleSettings.qml",
+        "Modules/SystemCenter/NetworkPage.qml",
+        "Modules/SystemCenter/SettingAction.qml",
+        "Modules/SystemCenter/ShellSettings.qml",
+        "Modules/SystemCenter/VShellPage.qml",
+        "Modules/SystemCenter/VaultPage.qml",
+        "Services/GamepadFocus.js",
+        "Services/NavigationMotion.js",
+        "Services/secure-lock/ControllerKeyboard.qml",
+        "Widgets/ActionChip.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [
+        "notificationServerEnabled",
+        "reduceMotion"
+      ],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/VShellPage.qml": {
+      "inventory_fields": [
+        "Información y actualizaciones",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/SettingAction.qml",
+        "Services/ShellInfo.js",
+        "Widgets/ActionChip.qml",
+        "Widgets/VShellMark.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [
+        "updateChannel"
+      ],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Modules/SystemCenter/VaultPage.qml": {
+      "inventory_fields": [
+        "Gestión del almacén de Dconsole",
+        "Conservar flujo / migración incremental",
+        "`Modules/SystemCenter/SystemCenter.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/SystemCenter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Motion/ContainerGeometry.js": {
+      "inventory_fields": [
+        "Geometría de contenedores",
+        "Conservar",
+        "`Widgets/MorphFrame.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/MorphFrame.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/frame.test.cjs",
+        "tests/viewport-motion.test.cjs"
+      ]
+    },
+    "Motion/FrameGeometry.js": {
+      "inventory_fields": [
+        "Geometría del marco",
+        "Conservar",
+        "`Widgets/HomeIsland.qml`, `Widgets/LiquidFrame.qml`, `Widgets/StatusIsland.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Island/StatusSurface.qml",
+        "SessionWindow.qml",
+        "Widgets/HomeIsland.qml",
+        "Widgets/LiquidFrame.qml",
+        "Widgets/ShellHeader.qml",
+        "Widgets/StatusIsland.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/frame.test.cjs",
+        "tests/viewport-motion.test.cjs"
+      ]
+    },
+    "Services/Artwork/LibraryCollage.qml": {
+      "inventory_fields": [
+        "Caché del collage de portadas",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/generate_library_collage.py"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/render_library_artwork_test.py",
+        "tests/library_collage_test.py"
+      ]
+    },
+    "Services/CardLayout.js": {
+      "inventory_fields": [
+        "Geometría de tarjetas",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Home/Elements/IconElement.qml`, `Modules/Home/Elements/InfoCard.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/IconElement.qml",
+        "Modules/Home/Elements/InfoCard.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/card-layout.test.cjs"
+      ]
+    },
+    "Services/CustomElements.js": {
+      "inventory_fields": [
+        "Definiciones de elementos personalizados",
+        "Conservar lógica / adaptar límites",
+        "`Examples/CustomClock.qml`, `Services/System/SystemData.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Examples/CustomClock.qml",
+        "Services/System/SystemData.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/Dconsole/DconsoleClient.qml": {
+      "inventory_fields": [
+        "Cliente IPC del catálogo y acciones de Dconsole",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dconsole_ipc_test.py",
+        "tests/real_library_integration.py"
+      ]
+    },
+    "Services/DesignTokens.js": {
+      "inventory_fields": [
+        "Escalas visuales y curvas compartidas",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Home/Elements/ElementContent.qml`, `Services/Theme/Theme.qml`, `Widgets/IconAction.qml` y 2 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/ElementContent.qml",
+        "Services/Theme/Theme.qml",
+        "Services/dux/DuxThemeBridge.qml",
+        "Widgets/IconAction.qml",
+        "Widgets/MediaButton.qml",
+        "Widgets/QuickTile.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/ElementRegistry.js": {
+      "inventory_fields": [
+        "Registro de tipos de widget",
+        "Conservar lógica / adaptar límites",
+        "`Services/System/SystemData.qml`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/System/SystemData.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/FrameSettings.js": {
+      "inventory_fields": [
+        "Validación de preferencias del frame",
+        "Conservar lógica / adaptar límites",
+        "`Modules/SystemCenter/FrameEditor.qml`, `Services/Settings/FramePreferences.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/FrameEditor.qml",
+        "Services/Settings/FramePreferences.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/GamepadFocus.js": {
+      "inventory_fields": [
+        "Búsqueda y activación de objetivos de foco",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Library/AssetEditor.qml`, `Modules/Library/LibraryManager.qml`, `Modules/SystemCenter/SystemCenter.qml` y 2 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Common/ShellKeyboardRouter.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryManager.qml",
+        "Modules/SystemCenter/NotesPanel.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Services/Input/GamepadRouter.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/GridLayout.js": {
+      "inventory_fields": [
+        "Validación y movimiento de celdas",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Home/HomeController.qml`, `Services/HomeLayout.js`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/HomeController.qml",
+        "Modules/Home/HomeEditController.qml",
+        "Modules/Home/HomeNavigation.qml",
+        "Modules/ShellPanels.qml",
+        "Services/HomeLayout.js",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/layout.test.cjs"
+      ]
+    },
+    "Services/HomeLayout.js": {
+      "inventory_fields": [
+        "Páginas y lienzo de Inicio",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Home/HomeController.qml`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GridLayout.js"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/HomeController.qml",
+        "Modules/Home/HomeEditController.qml",
+        "Modules/Home/HomeNavigation.qml",
+        "Modules/Home/HomeSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/home-layout.test.cjs"
+      ]
+    },
+    "Services/Input/GamepadInput.qml": {
+      "inventory_fields": [
+        "Entrada de mando y conexión al backend",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/gamepad_navigation.py"
+      ],
+      "nominal_consumers": [
+        "Services/secure-lock/shell.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/gamepad_pipeline_smoke.py",
+        "tests/gamepad_navigation_test.py"
+      ]
+    },
+    "Services/Input/GamepadRouter.qml": {
+      "inventory_fields": [
+        "Prioridad de entrada del mando según la superficie",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/GamepadFocus.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/gamepad_pipeline_smoke.py",
+        "tests/gamepad_navigation_test.py"
+      ]
+    },
+    "Services/Lock/SleepLockService.qml": {
+      "inventory_fields": [
+        "Coordinación de bloqueo y suspensión",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/sleep_lock.py"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "backgroundUrl",
+        "lockOnSleep"
+      ],
+      "flow_checks": [
+        "tests/sleep_lock_dbus_test.py"
+      ]
+    },
+    "Services/NavigationMotion.js": {
+      "inventory_fields": [
+        "Tiempos y desplazamientos de transición",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Library/AssetEditor.qml`, `Modules/Library/LibraryManager.qml`, `Modules/Library/LibraryView.qml` y 2 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryManager.qml",
+        "Modules/Library/LibraryView.qml",
+        "Modules/ShellPanels.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/Palette.js": {
+      "inventory_fields": [
+        "Paletas de reserva y semillas",
+        "Conservar lógica / adaptar límites",
+        "`Services/Settings/StateStore.qml`, `Services/Theme/Theme.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/Settings/StateStore.qml",
+        "Services/Theme/Theme.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/Settings/FramePreferences.qml": {
+      "inventory_fields": [
+        "Preferencias del frame",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/FrameSettings.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_migration_smoke.py"
+      ]
+    },
+    "Services/Settings/StateStore.qml": {
+      "inventory_fields": [
+        "Lectura y persistencia de preferencias",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/Palette.js",
+        "Services/secure-lock/shell.qml",
+        "shell.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "appearance",
+        "backgroundUrl",
+        "compactMedia",
+        "dockJson",
+        "focusWallpaper",
+        "frameJson",
+        "layoutJson",
+        "libraryAssetsJson",
+        "libraryDefaultsJson",
+        "lockOnSleep",
+        "notesText",
+        "notificationServerEnabled",
+        "reduceMotion",
+        "themeSeed",
+        "uiScalePercent",
+        "unlockMode",
+        "updateChannel",
+        "useWallpaperColors"
+      ],
+      "flow_checks": [
+        "tests/state_migration_smoke.py"
+      ]
+    },
+    "Services/ShellInfo.js": {
+      "inventory_fields": [
+        "Metadatos de versión",
+        "Conservar lógica / adaptar límites",
+        "`Modules/SystemCenter/VShellPage.qml`, `Services/Updates/ShellUpdateMonitor.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/VShellPage.qml",
+        "Services/Updates/ShellUpdateMonitor.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/System/AudioService.qml": {
+      "inventory_fields": [
+        "Estado y acciones de audio",
+        "Conservar lógica / adaptar límites",
+        "`Services/System/SystemData.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/System/SystemData.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/GameCapture.qml": {
+      "inventory_fields": [
+        "Captura de juego y respuesta IPC",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/MediaSession.qml": {
+      "inventory_fields": [
+        "Estado y acciones de reproducción",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Home/Elements/MediaElement.qml`, `Modules/Lock/LockPreview.qml`, `Modules/Media/MediaPopup.qml` y 1 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/MediaElement.qml",
+        "Modules/Lock/LockPreview.qml",
+        "Modules/Media/MediaPopup.qml",
+        "Widgets/HomeIsland.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/NetworkControl.qml": {
+      "inventory_fields": [
+        "Estado y acciones de red",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Lock/LockPreview.qml`, `Modules/SystemCenter/NetworkPage.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Lock/LockPreview.qml",
+        "Modules/SystemCenter/NetworkPage.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/NotificationFeed.qml": {
+      "inventory_fields": [
+        "Fuente de notificaciones",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/PlayerService.qml": {
+      "inventory_fields": [
+        "Adaptación del reproductor del sistema",
+        "Conservar lógica / adaptar límites",
+        "`Services/System/SystemData.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/System/SystemData.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/PowerService.qml": {
+      "inventory_fields": [
+        "Estado y perfiles de energía",
+        "Conservar lógica / adaptar límites",
+        "`Services/System/SystemData.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/System/SystemData.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/StatePanelClient.qml": {
+      "inventory_fields": [
+        "Adaptar estados simulados en modo explícito",
+        "Servicios del sistema, instantánea local en memoria",
+        "`state_panel_smoke.py`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/System/SystemData.qml": {
+      "inventory_fields": [
+        "Agregación de servicios del sistema",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/CustomElements.js",
+        "Services/ElementRegistry.js",
+        "Services/System/AudioService.qml",
+        "Services/System/PlayerService.qml",
+        "Services/System/PowerService.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/state_panel_smoke.py",
+        "tests/notification_integration.py"
+      ]
+    },
+    "Services/Theme/PaletteController.qml": {
+      "inventory_fields": [
+        "Generación y cola de paleta",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "appearance",
+        "backgroundUrl",
+        "themeSeed",
+        "useWallpaperColors"
+      ],
+      "flow_checks": [
+        "tests/palette_controller_smoke.py",
+        "tests/dux_theme_smoke.py"
+      ]
+    },
+    "Services/Theme/Theme.qml": {
+      "inventory_fields": [
+        "Paleta activa y superficies semánticas",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js",
+        "Services/Palette.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/palette_controller_smoke.py",
+        "tests/dux_theme_smoke.py"
+      ]
+    },
+    "Services/Updates/ShellUpdateMonitor.qml": {
+      "inventory_fields": [
+        "Estado de consultas de actualización",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/ShellInfo.js",
+        "Services/check_shell_release.py",
+        "Services/install_shell_update.py"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [
+        "updateChannel"
+      ],
+      "flow_checks": [
+        "tests/shell_installer_test.py"
+      ]
+    },
+    "Services/Viewport.js": {
+      "inventory_fields": [
+        "Cálculo de escala del área lógica",
+        "Conservar lógica / adaptar límites",
+        "`Modules/Game/GameOverlayWindow.qml`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Game/GameOverlayWindow.qml",
+        "Modules/ShellPanels.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/viewport-motion.test.cjs",
+        "tests/design.test.cjs"
+      ]
+    },
+    "Services/check_shell_release.py": {
+      "inventory_fields": [
+        "Consulta de versiones publicadas",
+        "Conservar lógica / adaptar límites",
+        "`Services/Updates/ShellUpdateMonitor.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/Updates/ShellUpdateMonitor.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/check_shell_release_test.py"
+      ]
+    },
+    "Services/dux/Backend.qml": {
+      "inventory_fields": [
+        "`Services/dux/Backend.qml` conecta el IPC Dux y muestra el estado del supervisor. El adaptador de Dconsole conserva su protocolo."
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Services/dux/DuxBindings.qml": {
+      "inventory_fields": [
+        "Centralizar enlaces de DCommon",
+        "Ventana principal, tema y preferencias",
+        "`dux_theme_smoke.py`, matriz visual"
+      ],
+      "nominal_dependencies": [
+        "Services/dux/DuxIntegration.qml",
+        "Services/dux/DuxThemeBridge.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Services/dux/DuxIntegration.qml": {
+      "inventory_fields": [
+        "Idioma y registro para DCommon",
+        "Adaptar a DCommon",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/dux/DuxBindings.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Services/dux/DuxThemeBridge.qml": {
+      "inventory_fields": [
+        "Adaptación de roles de color y movimiento para DCommon",
+        "Conservar lógica / adaptar límites",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js"
+      ],
+      "nominal_consumers": [
+        "Services/dux/DuxBindings.qml"
+      ],
+      "direct_persistent_keys": [
+        "reduceMotion"
+      ],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Services/gamepad_a.py": {
+      "inventory_fields": [
+        "Ayuda de entrada del mando",
+        "Conservar lógica / adaptar límites",
+        "`Services/gamepad_navigation.py`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/gamepad_navigation_test.py"
+      ]
+    },
+    "Services/gamepad_navigation.py": {
+      "inventory_fields": [
+        "Ayuda de navegación del mando",
+        "Conservar lógica / adaptar límites",
+        "`Services/Input/GamepadInput.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/Input/GamepadInput.qml",
+        "Services/secure-lock/GamepadInput.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/gamepad_navigation_test.py"
+      ]
+    },
+    "Services/generate_library_collage.py": {
+      "inventory_fields": [
+        "Generación del collage a partir del catálogo",
+        "Conservar lógica / adaptar límites",
+        "`Services/Artwork/LibraryCollage.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/Artwork/LibraryCollage.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/library_collage_test.py"
+      ]
+    },
+    "Services/install_shell_update.py": {
+      "inventory_fields": [
+        "Instalación y recuperación de actualizaciones",
+        "Conservar lógica / adaptar límites",
+        "`Services/Updates/ShellUpdateMonitor.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/Updates/ShellUpdateMonitor.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/shell_installer_test.py"
+      ]
+    },
+    "Services/render_library_artwork.py": {
+      "inventory_fields": [
+        "Procesamiento proporcional de imágenes",
+        "Conservar lógica / adaptar límites",
+        "`Widgets/LibraryArtwork.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/LibraryArtwork.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/render_library_artwork_test.py"
+      ]
+    },
+    "Services/secure-lock/ControllerKeyboard.qml": {
+      "inventory_fields": [
+        "Reutilizar teclado de mando en bloqueo",
+        "Pantalla segura, texto transitorio",
+        "`tests/quick/tst_lock_keyboard.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/NotesPanel.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Services/secure-lock/LockFace.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/secure-lock/GamepadInput.qml": {
+      "inventory_fields": [
+        "Reutilizar entrada de mando en bloqueo",
+        "Cliente IPC de entrada",
+        "`lock_gamepad_integration.py`"
+      ],
+      "nominal_dependencies": [
+        "Services/gamepad_navigation.py"
+      ],
+      "nominal_consumers": [
+        "Services/secure-lock/shell.qml",
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/secure-lock/LockAuthenticator.qml": {
+      "inventory_fields": [
+        "Adaptar autenticación al proceso de bloqueo",
+        "Pantalla segura, credenciales transitorias",
+        "`pam_integration.py`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/secure-lock/shell.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/secure-lock/LockFace.qml": {
+      "inventory_fields": [
+        "Interfaz de bloqueo seguro",
+        "Conservar lógica / adaptar límites",
+        "`Services/secure-lock/shell.qml`"
+      ],
+      "nominal_dependencies": [
+        "Modules/SystemCenter/ControllerKeyboard.qml",
+        "Services/secure-lock/ControllerKeyboard.qml"
+      ],
+      "nominal_consumers": [
+        "Services/secure-lock/shell.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/secure-lock/LockInputClient.qml": {
+      "inventory_fields": [
+        "Adaptar eventos de mando al bloqueo",
+        "Pantalla segura, socket Dconsole de solo lectura",
+        "`lock_gamepad_integration.py`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Services/secure-lock/shell.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/secure-lock/shell.qml": {
+      "inventory_fields": [
+        "Entrada independiente del bloqueo seguro",
+        "Conservar lógica / adaptar límites",
+        "`Common/ActionRouter.qml`, `Modules/Home/Elements/IconElement.qml`, `Modules/Home/HomeController.qml` y 16 más"
+      ],
+      "nominal_dependencies": [
+        "Services/Input/GamepadInput.qml",
+        "Services/secure-lock/GamepadInput.qml",
+        "Services/secure-lock/LockAuthenticator.qml",
+        "Services/secure-lock/LockFace.qml",
+        "Services/secure-lock/LockInputClient.qml"
+      ],
+      "nominal_consumers": [
+        "Services/Settings/StateStore.qml",
+        "Services/sleep_lock.py"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/pam_integration.py",
+        "tests/lock_gamepad_integration.py"
+      ]
+    },
+    "Services/sleep_lock.py": {
+      "inventory_fields": [
+        "Integración de bloqueo con el sistema",
+        "Conservar lógica / adaptar límites",
+        "`Services/Lock/SleepLockService.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/secure-lock/shell.qml",
+        "shell.qml"
+      ],
+      "nominal_consumers": [
+        "Services/Lock/SleepLockService.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/sleep_lock_test.py"
+      ]
+    },
+    "SessionWindow.qml": {
+      "inventory_fields": [
+        "Composición de superficies y conexión de servicios",
+        "Conservar",
+        "`shell.qml`"
+      ],
+      "nominal_dependencies": [
+        "Common/ActionRouter.qml",
+        "Common/PanelNavigation.qml",
+        "Common/ShellKeyboardRouter.qml",
+        "Modules/Game/GameLayerHost.qml",
+        "Modules/Home/HomeController.qml",
+        "Modules/Home/HomeEditController.qml",
+        "Modules/Home/HomeNavigation.qml",
+        "Modules/Home/HomeSurface.qml",
+        "Modules/Island/StatusSurface.qml",
+        "Modules/Library/LibraryModel.js",
+        "Modules/ShellPanels.qml",
+        "Motion/FrameGeometry.js",
+        "Services/Artwork/LibraryCollage.qml",
+        "Services/Dconsole/DconsoleClient.qml",
+        "Services/ElementRegistry.js",
+        "Services/GridLayout.js",
+        "Services/Input/GamepadInput.qml",
+        "Services/Input/GamepadRouter.qml",
+        "Services/Lock/SleepLockService.qml",
+        "Services/NavigationMotion.js",
+        "Services/Settings/FramePreferences.qml",
+        "Services/Settings/StateStore.qml",
+        "Services/System/GameCapture.qml",
+        "Services/System/StatePanelClient.qml",
+        "Services/System/SystemData.qml",
+        "Services/Theme/PaletteController.qml",
+        "Services/Theme/Theme.qml",
+        "Services/Updates/ShellUpdateMonitor.qml",
+        "Services/Viewport.js",
+        "Services/dux/Backend.qml",
+        "Services/dux/DuxBindings.qml",
+        "Services/secure-lock/GamepadInput.qml",
+        "Widgets/FocusWallpaper.qml",
+        "Widgets/LiquidFrame.qml",
+        "Widgets/ShellHeader.qml"
+      ],
+      "nominal_consumers": [
+        "shell.qml"
+      ],
+      "direct_persistent_keys": [
+        "appearance",
+        "backgroundUrl",
+        "focusWallpaper",
+        "frameJson",
+        "libraryAssetsJson",
+        "libraryDefaultsJson",
+        "reduceMotion",
+        "uiScalePercent",
+        "useWallpaperColors"
+      ],
+      "flow_checks": [
+        "tests/navigation_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/ActionChip.qml": {
+      "inventory_fields": [
+        "Adaptador de DButton de DCommon",
+        "Adaptar a DCommon",
+        "`Modules/Home/GridEditor.qml`, `Modules/Home/HomeShelf.qml`, `Modules/Island/QuickShade.qml` y 15 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/GridEditor.qml",
+        "Modules/Home/HomeShelf.qml",
+        "Modules/Home/HomeSurface.qml",
+        "Modules/Island/QuickShade.qml",
+        "Modules/Library/AssetEditor.qml",
+        "Modules/Library/LibraryManager.qml",
+        "Modules/Media/MediaPopup.qml",
+        "Modules/SystemCenter/AudioPage.qml",
+        "Modules/SystemCenter/DconsoleHooks.qml",
+        "Modules/SystemCenter/DconsoleSettings.qml",
+        "Modules/SystemCenter/FrameEditor.qml",
+        "Modules/SystemCenter/NotesPanel.qml",
+        "Modules/SystemCenter/NumberControl.qml",
+        "Modules/SystemCenter/SessionHistory.qml",
+        "Modules/SystemCenter/ShellSettings.qml",
+        "Modules/SystemCenter/SystemCenter.qml",
+        "Modules/SystemCenter/VShellPage.qml",
+        "Widgets/SessionOverlay.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/AlbumArt.qml": {
+      "inventory_fields": [
+        "Portada de álbum",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/CompactMediaPlayer.qml`, `Widgets/MediaPlayer.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/MediaPlayer.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/ArtworkBackdrop.qml": {
+      "inventory_fields": [
+        "Fondo de arte",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/CompactMediaPlayer.qml`, `Widgets/MediaPlayer.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/MediaPlayer.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/CompactMediaPlayer.qml": {
+      "inventory_fields": [
+        "Reproductor compacto",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/MediaElement.qml`, `Modules/Lock/LockPreview.qml`, `Widgets/HomeIsland.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/AlbumArt.qml",
+        "Widgets/ArtworkBackdrop.qml",
+        "Widgets/Glyph.qml",
+        "Widgets/TransportControls.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/Elements/MediaElement.qml",
+        "Modules/Lock/LockPreview.qml",
+        "Widgets/HomeIsland.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/ElementHost.qml": {
+      "inventory_fields": [
+        "Contenedor de widgets y gestos de edición",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/HomeBoard.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/FocusCorners.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/HomeBoard.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/FocusCorners.qml": {
+      "inventory_fields": [
+        "Indicador visual de foco",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/ElementHost.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/ElementHost.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/FocusWallpaper.qml": {
+      "inventory_fields": [
+        "Transición del fondo al cambiar el foco",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/FoldArtwork.qml": {
+      "inventory_fields": [
+        "Ilustración de geometría plegada",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/IconElement.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/IconElement.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/GameCover.qml": {
+      "inventory_fields": [
+        "Presentación de portada",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/GameElement.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Home/Elements/GameElement.qml",
+        "Modules/Library/LibraryBrowserLists.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/quick/tst_cover.qml"
+      ]
+    },
+    "Widgets/GlassSurface.qml": {
+      "inventory_fields": [
+        "Superficie translúcida",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/StatusIsland.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/StatusIsland.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/Glyph.qml": {
+      "inventory_fields": [
+        "Iconografía de la shell",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/GameElement.qml`, `Modules/Home/Elements/IconElement.qml`, `Modules/Home/Elements/InfoCard.qml` y 16 más"
+      ],
+      "nominal_dependencies": [
+        "Widgets/IconPaths.js"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/Elements/GameElement.qml",
+        "Modules/Home/Elements/IconElement.qml",
+        "Modules/Home/Elements/InfoCard.qml",
+        "Modules/Home/Elements/PhotosElement.qml",
+        "Modules/Home/GamePickerGrid.qml",
+        "Modules/Home/HomeShelf.qml",
+        "Modules/Island/QuickShade.qml",
+        "Modules/Library/LibraryBrowserLists.qml",
+        "Modules/Lock/LockPreview.qml",
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/ElementHost.qml",
+        "Widgets/HomeIsland.qml",
+        "Widgets/IconAction.qml",
+        "Widgets/LockNotifications.qml",
+        "Widgets/MediaIcon.qml",
+        "Widgets/QuickTile.qml",
+        "Widgets/SessionOverlay.qml",
+        "Widgets/ShellHeader.qml",
+        "Widgets/StatusHeader.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/HomeIsland.qml": {
+      "inventory_fields": [
+        "Acceso de medios desde la isla",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Motion/FrameGeometry.js",
+        "Services/System/MediaSession.qml",
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Island/StatusSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/IconAction.qml": {
+      "inventory_fields": [
+        "Acción con icono",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Widgets/ShellHeader.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/IconPaths.js": {
+      "inventory_fields": [
+        "Trazados de iconos",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/Glyph.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/Glyph.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/LibraryArtwork.qml": {
+      "inventory_fields": [
+        "Presentación de arte",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/IconElement.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/render_library_artwork.py"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/Elements/IconElement.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/LiquidFrame.qml": {
+      "inventory_fields": [
+        "Geometría visual del frame",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Motion/FrameGeometry.js"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/LockIslandSurface.qml": {
+      "inventory_fields": [
+        "Superficie de isla del bloqueo",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Lock/LockPreview.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Lock/LockPreview.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/LockNotifications.qml": {
+      "inventory_fields": [
+        "Avisos del bloqueo",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Lock/LockPreview.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Lock/LockPreview.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/LockQuickPanel.qml": {
+      "inventory_fields": [
+        "Controles rápidos del bloqueo",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Lock/LockPreview.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/QuickTile.qml",
+        "Widgets/TouchSlider.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Lock/LockPreview.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/MediaButton.qml": {
+      "inventory_fields": [
+        "Botón de medios",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/MediaPlayer.qml`, `Widgets/TransportControls.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js",
+        "Widgets/MediaIcon.qml"
+      ],
+      "nominal_consumers": [
+        "Widgets/MediaPlayer.qml",
+        "Widgets/TransportControls.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/MediaIcon.qml": {
+      "inventory_fields": [
+        "Iconos de medios",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/MediaButton.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Widgets/MediaButton.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/MediaPlayer.qml": {
+      "inventory_fields": [
+        "Presentación de reproducción",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Home/Elements/MediaElement.qml`, `Modules/Lock/LockPreview.qml`, `Modules/Media/MediaPopup.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/AlbumArt.qml",
+        "Widgets/ArtworkBackdrop.qml",
+        "Widgets/MediaButton.qml",
+        "Widgets/TouchSlider.qml",
+        "Widgets/TransportControls.qml",
+        "Widgets/WaveSeekBar.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Home/Elements/MediaElement.qml",
+        "Modules/Lock/LockPreview.qml",
+        "Modules/Media/MediaPopup.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/MorphFrame.qml": {
+      "inventory_fields": [
+        "Transición de geometría del frame",
+        "Conservar identidad / revisar contrato",
+        "`Modules/SystemCenter/NotesPanel.qml`, `Modules/Island/QuickShade.qml`"
+      ],
+      "nominal_dependencies": [
+        "Motion/ContainerGeometry.js"
+      ],
+      "nominal_consumers": [
+        "Modules/SystemCenter/NotesPanel.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/QuickTile.qml": {
+      "inventory_fields": [
+        "Acceso rápido",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Island/QuickShade.qml`, `Widgets/LockQuickPanel.qml`"
+      ],
+      "nominal_dependencies": [
+        "Services/DesignTokens.js",
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Island/QuickShade.qml",
+        "Widgets/LockQuickPanel.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/SessionOverlay.qml": {
+      "inventory_fields": [
+        "Controles rápidos de la sesión de juego",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Game/GameOverlayWindow.qml`, `SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/ActionChip.qml",
+        "Widgets/Glyph.qml",
+        "Widgets/TouchSlider.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Game/GameOverlayWindow.qml",
+        "Modules/ShellPanels.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/game_capture_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/ShellHeader.qml": {
+      "inventory_fields": [
+        "Marca y navegación principal",
+        "Extraer",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Motion/FrameGeometry.js",
+        "Widgets/Glyph.qml",
+        "Widgets/IconAction.qml"
+      ],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/StatusHeader.qml": {
+      "inventory_fields": [
+        "Cabecera de estado",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/Glyph.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Island/StatusSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/StatusIsland.qml": {
+      "inventory_fields": [
+        "Estado compacto y expandido",
+        "Conservar identidad / revisar contrato",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [
+        "Motion/FrameGeometry.js",
+        "Widgets/GlassSurface.qml"
+      ],
+      "nominal_consumers": [
+        "Modules/Island/StatusSurface.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/TouchSlider.qml": {
+      "inventory_fields": [
+        "Adaptador de DSlider a valores de 0 a 1",
+        "Adaptar a DCommon",
+        "`Modules/Island/QuickShade.qml`, `Modules/SystemCenter/AudioPage.qml`, `Modules/SystemCenter/FrameEditor.qml` y 3 más"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Island/QuickShade.qml",
+        "Modules/SystemCenter/AudioPage.qml",
+        "Modules/SystemCenter/FrameEditor.qml",
+        "Widgets/LockQuickPanel.qml",
+        "Widgets/MediaPlayer.qml",
+        "Widgets/SessionOverlay.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/system_center_smoke.py"
+      ]
+    },
+    "Widgets/TransportControls.qml": {
+      "inventory_fields": [
+        "Controles de reproducción",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/CompactMediaPlayer.qml`, `Widgets/MediaPlayer.qml`"
+      ],
+      "nominal_dependencies": [
+        "Widgets/MediaButton.qml"
+      ],
+      "nominal_consumers": [
+        "Widgets/CompactMediaPlayer.qml",
+        "Widgets/MediaPlayer.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/UnlockControl.qml": {
+      "inventory_fields": [
+        "Interacción de desbloqueo",
+        "Conservar identidad / revisar contrato",
+        "`Modules/Lock/LockPreview.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/Lock/LockPreview.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/quick/tst_unlock.qml"
+      ]
+    },
+    "Widgets/VShellMark.qml": {
+      "inventory_fields": [
+        "Marca visual",
+        "Conservar identidad / revisar contrato",
+        "`Modules/SystemCenter/VShellPage.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Modules/SystemCenter/VShellPage.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "Widgets/WaveSeekBar.qml": {
+      "inventory_fields": [
+        "Barra de posición de audio",
+        "Conservar identidad / revisar contrato",
+        "`Widgets/MediaPlayer.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "Widgets/MediaPlayer.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
+    "shell.qml": {
+      "inventory_fields": [
+        "Entrada de Quickshell y ventana principal",
+        "Conservar",
+        "`Common/ActionRouter.qml`, `Modules/Home/Elements/IconElement.qml`, `Modules/Home/HomeController.qml` y 16 más"
+      ],
+      "nominal_dependencies": [
+        "SessionWindow.qml"
+      ],
+      "nominal_consumers": [
+        "Services/Settings/StateStore.qml",
+        "Services/sleep_lock.py"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "dev/visual-check/run.sh"
+      ]
+    }
+  }
+}

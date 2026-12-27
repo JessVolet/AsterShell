@@ -13,7 +13,7 @@ Conservar siempre su relación de aspecto, también durante animaciones.
 
 ## Reglas para elementos y pantallas nuevas
 
-- Reutilizar los componentes de `components/` y los servicios de `system/`. Registrar widgets en `ElementRegistry.js` o `CustomElements.js` y heredar de `ElementContent`.
+- Reutilizar los componentes de `quickshell/Widgets/` y los servicios de `quickshell/Services/`. Registrar widgets en `ElementRegistry.js` o `CustomElements.js` y heredar de `ElementContent`.
 - Obtener colores de los roles del tema activo. Usar parejas de fondo y texto correspondientes, también en estados seleccionados, deshabilitados y de foco. Comprobar los modos claro, oscuro y AMOLED.
 - Mantener texto, iconos vectoriales y controles en la escena de Qt Quick. Evitar `layer.enabled`, capturas y efectos sobre subárboles con texto, porque se rasterizan antes del escalado.
 - Si una superficie usa Canvas, calcular su resolución con el DPR y la escala de la escena. Repintar al cambiar la escala, el tamaño y los datos. Mantener las coordenadas de dibujo y las zonas de interacción en las mismas unidades.

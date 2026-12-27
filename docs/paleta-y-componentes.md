@@ -2,7 +2,7 @@
 
 ## Regla de interfaz
 
-Los colores visibles de la interfaz salen de `system/Theme.qml`. Los valores iniciales, las semillas y los valores de AMOLED están en `system/Palette.js`. Matugen escribe los roles activos en `theme/active.json`.
+Los colores visibles de la interfaz salen de `quickshell/Services/Theme/Theme.qml`. Los valores iniciales, las semillas y los valores de AMOLED están en `quickshell/Services/Palette.js`. Matugen escribe los roles activos en `theme/active.json`.
 
 - `theme.colors` expone los roles Material 3, como `primary`, `on_surface` y `surface_container_high`.
 - `theme.controlColors` agrupa los roles para controles normales.

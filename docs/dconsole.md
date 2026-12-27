@@ -5,10 +5,11 @@
 Dconsole es el servicio Go y DuxConsole es el frontend de referencia para DMS.
 AsterShell consume el protocolo IPC v1 de Dconsole sin depender de DMS.
 
-- `system/DconsoleClient.qml` mantiene una conexión Unix NDJSON, correlaciona respuestas, recibe eventos y reconecta. Los cambios de sesión actualizan la sesión y los metadatos del juego.
-- `menus/LibraryView.qml` ofrece búsqueda, paginación, portadas, favoritos y lanzamiento. `menus/SessionHistory.qml` muestra sesiones recientes.
-- `components/SessionOverlay.qml` reúne los controles, el volumen, los logros y la confirmación de salida. Comparte tema, controles y tokens de movimiento con la shell.
-- `menus/GameOverlayWindow.qml` presenta el overlay mediante layer shell en Wayland. La vista previa se dibuja dentro de la ventana de la shell.
+- `quickshell/Services/Dconsole/DconsoleClient.qml` mantiene una conexión Unix NDJSON, correlaciona respuestas, recibe eventos y reconecta. Los cambios de sesión actualizan la sesión y los metadatos del juego.
+- `quickshell/Modules/Library/LibraryView.qml` ofrece búsqueda, paginación, portadas, favoritos y lanzamiento. `quickshell/Modules/SystemCenter/SessionHistory.qml` muestra sesiones recientes.
+- `quickshell/Widgets/SessionOverlay.qml` reúne los controles, el volumen, los logros y la confirmación de salida. Comparte tema, controles y tokens de movimiento con la shell.
+- `quickshell/Modules/Game/GameOverlayWindow.qml` presenta el overlay mediante layer shell en Wayland. La vista previa se dibuja dentro de la ventana de la shell.
+- Configuración de Dconsole incluye una pantalla de tareas que consulta su estado y permite ejecutarlas o cancelarlas mediante IPC. Los comandos se configuran en Dconsole y requieren reiniciar el daemon para aplicarse. La interfaz no recibe los argumentos ni el directorio de ejecución.
 
 La inspiración de DuxConsole incluye la separación entre servicios, pantallas y componentes, las capas de interacción y los controles con estados visuales. La implementación de esta integración es propia. El repositorio local de Dconsole no declara una licencia de proyecto en su raíz. Conviene aclararla antes de redistribuir código suyo. Se conserva la atribución existente de los recursos derivados de Dux Shell.
 
@@ -31,8 +32,10 @@ El overlay externo cubre la pantalla elegida por el compositor. La captura cierr
 Para abrirlo desde otra terminal
 
 ```bash
-quickshell ipc --path /home/vsynlo/Proyectos/Self/Shells/AsterShell call vshell toggle
+vshell ipc call vshell toggle
 ```
+
+En desarrollo, usa `./core/bin/vshell ipc call vshell toggle` desde AsterShell.
 
 Para usar el botón Guide de Dconsole, configura `gamepad.overlay_toggle_cmd` con ese comando en la configuración de Dconsole y reinicia el daemon si tu versión lo requiere. El valor predeterminado apunta a DMS. Mientras el overlay está abierto, Dconsole suprime su propio disparador Guide y captura el mando. Usa B o Escape para cerrarlo.
 
@@ -60,3 +63,5 @@ python3 tests/dconsole_ipc_test.py
 ```
 
 La prueba IPC crea un servidor Unix temporal con respuestas simuladas. Requiere permisos para sockets locales y Quickshell instalado. La presentación sobre un juego real requiere una sesión Wayland y un daemon configurado.
+
+`make real-library-test` comprueba también la consulta, ejecución y cancelación de tareas con Dconsole real en una caja aislada y una configuración temporal.

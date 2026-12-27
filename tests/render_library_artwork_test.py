@@ -5,7 +5,7 @@ import unittest
 
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "system"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "quickshell/Services"))
 import render_library_artwork as artwork
 
 

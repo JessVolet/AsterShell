@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const settings = require("../system/FrameSettings.js");
-const geometry = require("../motion/FrameGeometry.js");
+const settings = require("../quickshell/Services/FrameSettings.js");
+const geometry = require("../quickshell/Motion/FrameGeometry.js");
 
 assert.deepEqual(settings.normalize(null),settings.defaults);
 assert.equal(settings.set(settings.defaults,"notchRadius",999).notchRadius,40);
@@ -34,3 +34,10 @@ for (const width of [1280,1920]) for (const progress of [0,0.01,0.5,1]) {
     assert.ok(g.panelBottom >= g.shoulder);
 }
 console.log("OK: geometría y límites del frame");
+for (const width of [1024,1066,1280,1920]) for (const tabWidth of [320,520,560])
+    for (const notchRadius of [12,28,40]) {
+        const status=geometry.statusHeaderBounds(width,{tabWidth,notchRadius});
+        const nav=geometry.navigationBounds(width,status.left);
+        assert.ok(nav.x>=176);
+        assert.ok(nav.x+5*nav.button+4*nav.gap<=status.left-12+1e-8);
+    }

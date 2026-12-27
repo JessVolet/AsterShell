@@ -22,5 +22,5 @@ window-rule {
 
 binds {
     Mod+Shift+E { quit; }
-    Mod+Shift+Space { spawn-sh "quickshell ipc --path \"$ASTER_PROJECT_DIR\" call vshell toggle"; }
+    Mod+Shift+Space { spawn-sh "\"$ASTER_PROJECT_DIR/core/bin/vshell\" ipc call vshell toggle"; }
 }
