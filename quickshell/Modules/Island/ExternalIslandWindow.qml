@@ -190,11 +190,26 @@ PanelWindow {
         }
     }
 
+    // Same seamless connected surface used inside the launcher.
+    Control.ControlCenterDock {
+        id: dock
+        z: 15
+        theme: overlay.theme
+        headerBounds: ({
+            left: islandPill.x,
+            width: islandPill.width,
+            right: islandPill.x + islandPill.width
+        })
+        progress: overlay.controlProgress
+        opacity: overlay.controlProgress
+        visible: overlay.controlOpen || overlay.controlProgress > 0.01
+    }
+
     // External Dynamic Island pill (top-right corner), reusing StatusHeader.
     Item {
         id: islandPill
         x: stage.width - width - 16
-        y: 12 - (1 - overlay.revealProgress) * 76
+        y: 14 - (1 - overlay.revealProgress) * 76
         width: Math.min(stage.width - 32, 420)
         height: 56
         z: 20
@@ -217,7 +232,7 @@ PanelWindow {
             activities: Activities.normalize(overlay.preferences.islandActivitiesJson)
             notificationCount: overlay.notificationService ? overlay.notificationService.entries.length : 0
             expanded: overlay.controlOpen
-            standalone: true
+            standalone: !overlay.controlOpen
             onRequested: function(page) {
                 if (overlay.controlOpen && page === "overview") overlay.hideAll()
                 else overlay.openControl(page)
@@ -225,17 +240,16 @@ PanelWindow {
         }
     }
 
-    // Same ControlCenterPanel as the launcher, anchored under the top-right island.
+    // Same ControlCenterPanel as the launcher, positioned inside dock.panelRect.
     Item {
         id: panelFrame
-        x: stage.width - width - 16
-        y: 78
-        width: Math.min(stage.width - 32, 720)
-        height: Math.min(stage.height - 96, 620)
+        x: dock.panelRect.x
+        y: dock.panelRect.y
+        width: dock.panelRect.width
+        height: dock.panelRect.height
         z: 21
         visible: overlay.controlOpen || overlay.controlProgress > 0.01
         opacity: overlay.controlProgress
-        transform: Translate { y: (1 - overlay.controlProgress) * -18 }
 
         MouseArea { anchors.fill: parent; enabled: overlay.controlOpen }
 
@@ -247,7 +261,7 @@ PanelWindow {
             open: overlay.controlOpen
             progress: overlay.controlProgress
             inputMode: overlay.shellRoot.inputMode
-            originPoint: Qt.point(width - 80, 0)
+            originPoint: Qt.point(islandPill.x + islandPill.width - dock.panelRect.x, 0)
             onClosed: overlay.hideAll()
             onSettingsRequested: {
                 overlay.hideAll()
