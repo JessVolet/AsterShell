@@ -67,7 +67,7 @@ function feed(state, ev, opts) {
         state.starts[id] = { x: pt.x, y: pt.y }
         const count = keysCount(state.points)
         if (count > state.peakFingers) state.peakFingers = count
-        if (count >= 2 && !state.startCenter) {
+        if (count >= 3 && !state.startCenter) {
             state.startCenter = centroid(state.points)
             state.startTime = Number(ev.timeMs) || 0
         }
@@ -84,7 +84,7 @@ function feed(state, ev, opts) {
             if (d > state.maxMove) state.maxMove = d
         }
         const count = keysCount(state.points)
-        if (!state.fired && count === 2 && state.peakFingers === 2 && state.startCenter) {
+        if (!state.fired && count === 3 && state.peakFingers === 3 && state.startCenter) {
             const cur = centroid(state.points)
             const dx = cur.x - state.startCenter.x
             const dy = cur.y - state.startCenter.y
@@ -105,8 +105,9 @@ function feed(state, ev, opts) {
         let action = null
         if (remaining === 0) {
             const elapsed = (Number(ev.timeMs) || 0) - state.startTime
-            if (!state.fired && state.peakFingers === 3 && state.maxMove <= tapMaxMove && elapsed >= 0 && elapsed <= tapMaxMs) {
-                action = "three-finger-tap"
+            if (!state.fired && state.maxMove <= tapMaxMove && elapsed >= 0 && elapsed <= tapMaxMs) {
+                if (state.peakFingers === 3) action = "three-finger-tap"
+                else if (state.peakFingers === 4) action = "four-finger-tap"
             }
             reset(state)
         }

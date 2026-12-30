@@ -4,9 +4,10 @@
 # the "input" group (or running with permission to read /dev/input/event*).
 #
 # Gestures:
-#   - 2-finger horizontal swipe -> Niri focus-column-left / right
-#   - 2-finger vertical swipe   -> Niri focus-workspace-up / down
+#   - 3-finger horizontal swipe -> Niri focus-column-left / right
+#   - 3-finger vertical swipe   -> Niri focus-workspace-up / down
 #   - 3-finger quick tap        -> toggle Aster Shell virtualKeyboard (IPC)
+#   - 4-finger quick tap        -> Niri toggle-overview
 set -euo pipefail
 
 shell_dir="${ASTER_SHELL_DIR:-$HOME/Projects/AsterShell/quickshell}"
@@ -83,7 +84,7 @@ try:
                 starts[slot] = (x_s, y_s)
                 if len(points) > peak:
                     peak = len(points)
-                if len(points) >= 2 and start_center is None:
+                if len(points) >= 3 and start_center is None:
                     start_center = centroid()
                     start_time = t_s
             else:
@@ -92,7 +93,7 @@ try:
                     d = math.hypot(x_s - st[0], y_s - st[1])
                     if d > max_move:
                         max_move = d
-                if not fired and len(points) == 2 and peak == 2 and start_center is not None:
+                if not fired and len(points) == 3 and peak == 3 and start_center is not None:
                     cx, cy = centroid()
                     dx, dy = cx - start_center[0], cy - start_center[1]
                     if math.hypot(dx, dy) >= SWIPE_THRESHOLD:
@@ -101,15 +102,18 @@ try:
                             act = "focus-column-right" if dx < 0 else "focus-column-left"
                         else:
                             act = "focus-workspace-down" if dy < 0 else "focus-workspace-up"
-                        run(["niri", "msg", "action", act], f"2f {act}")
+                        run(["niri", "msg", "action", act], f"3f {act}")
             continue
         m = re_up.search(line)
         if m:
             t_s, slot = float(m.group(1)), int(m.group(2))
             points.pop(slot, None)
             if not points:
-                if not fired and peak == 3 and max_move <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
-                    run(build_ipc_cmd(), "3f tap")
+                if not fired and max_move <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
+                    if peak == 3:
+                        run(build_ipc_cmd(), "3f tap")
+                    elif peak == 4:
+                        run(["niri", "msg", "action", "toggle-overview"], "4f overview")
                 reset()
 finally:
     proc.terminate()
