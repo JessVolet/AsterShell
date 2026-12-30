@@ -68,7 +68,7 @@ PanelWindow {
     visible: active
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "aster-mini-frame"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
