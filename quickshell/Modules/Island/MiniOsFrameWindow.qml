@@ -29,17 +29,24 @@ PanelWindow {
     property rect actionsRect: Qt.rect(0, 0, 0, 0)
 
     readonly property bool active: userEnabled && !locked
+    readonly property bool drawSurface: active && !launcherFocused
     readonly property bool reduceMotion: !!preferences && !!preferences.reduceMotion
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
     readonly property int edgeZone: active ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
-    property real frameFade: active ? 1 : 0
+    readonly property real effectiveOpacity: {
+        const settingOpacity = miniFrame.frameSettings && typeof miniFrame.frameSettings.frameOpacity === "number"
+            ? (miniFrame.frameSettings.frameOpacity / 100)
+            : miniFrame.frameOpacity
+        return Math.max(0, Math.min(1, settingOpacity))
+    }
+    property real frameFade: drawSurface ? 1 : 0
     Behavior on frameFade {
         enabled: !miniFrame.reduceMotion
         NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
     }
     readonly property color frameColor: Qt.alpha(
         Surfaces.frame(miniFrame.theme, miniFrame.frameSettings),
-        Math.max(0, Math.min(1, miniFrame.frameOpacity))
+        miniFrame.effectiveOpacity
     )
 
     function cutoutPath(w, h, inset, radius) {
@@ -71,7 +78,7 @@ PanelWindow {
         right: true
     }
     color: "transparent"
-    visible: active || frameFade > 0.01
+    visible: drawSurface || frameFade > 0.01
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "aster-mini-frame"
     // Stay permanently on WlrLayer.Top: changing layer mid-animation forces
