@@ -14,7 +14,7 @@ It was pleasant to use overall. Some calculations still need optimization, and t
 
 **It started as a project written by hand. Somewhere along the way I started vibe coding, and this came out of it.** It was an experiment, with plenty of patience, testing, and unfinished edges.
 
-This is not a release. It is not a project I currently plan to work on in the future, either. I don't know exactly how all of it works, and right now I don't really care. It can feel sluggish and could be much smoother.
+This is not a release. I might come back to it someday, whether through more vibe coding, a rewrite, or a little of both. I honestly don't know yet. For now, it remains an experiment. It can feel sluggish and could be much smoother.
 
 **If vibe coding disgusts you, spare yourself the criticism and don't try it.** If anything here is useful to you, feel free to take it, study it, and adapt it, while respecting third-party licenses.
 
