@@ -4,6 +4,12 @@
 
 A QML interface and Go backend exploring how games, applications, and system controls can live together in a controller- and touch-friendly console experience. The project was built with the Retroid Pocket 5 in mind.
 
+## Retroid Pocket 5 experience
+
+I tried Aster Shell on a Retroid Pocket 5 running ArmadaOS. In informal use, with a song playing in the background, performance felt similar to SteamOS and better than Android. This was a subjective impression, without benchmark measurements.
+
+It was pleasant to use overall. Some calculations still need optimization, and the frame and launcher state handling could be smoother.
+
 ## THIS IS VIBE CODING
 
 **It started as a project written by hand. Somewhere along the way I started vibe coding, and this came out of it.** It was an experiment, with plenty of patience, testing, and unfinished edges.
