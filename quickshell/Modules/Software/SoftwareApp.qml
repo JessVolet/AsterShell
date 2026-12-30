@@ -60,8 +60,11 @@ Item {
         interval: 60000; repeat: true; running: app.visible && app.section === 3
         onTriggered: app.historyNow=Date.now()
     }
+    function operationEntry(op) {
+        return installed.concat(curated).find(function(p) { return p.id === op.appId }) || null
+    }
     function operationName(op) {
-        const entry=installed.concat(curated).find(function(p) { return p.id === op.appId })
+        const entry=operationEntry(op)
         return entry ? entry.name || entry.id : op.appId || "Sistema"
     }
     function operationState(state) {
@@ -92,9 +95,19 @@ Item {
         required property var operation
         property bool expanded: false
         readonly property bool gamepadFocusable: true
+        readonly property var appEntry: app.operationEntry(operation)
+        readonly property bool isRunning: operation.state === "running" || operation.state === "cancelling"
+        readonly property color badgeBg: operation.state === "running" ? app.theme.colors.primary_container :
+            operation.state === "failed" ? app.theme.colors.error_container :
+            operation.state === "succeeded" ? app.theme.colors.secondary_container :
+            app.theme.colors.surface_container_highest
+        readonly property color badgeFg: operation.state === "running" ? app.theme.colors.on_primary_container :
+            operation.state === "failed" ? app.theme.colors.on_error_container :
+            operation.state === "succeeded" ? app.theme.colors.on_secondary_container :
+            app.theme.colors.on_surface_variant
         function gamepadActivate() { expanded=!expanded }
         Keys.onReturnPressed: gamepadActivate()
-        height: operationColumn.implicitHeight+24
+        height: operationColumn.implicitHeight+32
         element: ({type:"software-activity",parentType:"software"})
         Behavior on height {
             enabled: !app.reduceMotion
@@ -103,7 +116,7 @@ Item {
         FocusCorners {
             anchors.fill: parent; active: operationCard.activeFocus
             color: app.theme.colors.primary; reduceMotion: app.reduceMotion
-            z: 2
+            cornerRadius: 18; strokeWidth: 3; z: 3
         }
         Dux.StateLayer {
             anchors.fill: parent
@@ -117,39 +130,109 @@ Item {
         }
         Column {
             id: operationColumn
-            x: 14; y: 12; width: parent.width-28; spacing: 8
-            Row {
-                spacing: 12
-                Glyph {
-                    width: 28; height: 28
-                    name: operationCard.operation.state === "succeeded" ? "check" : "download"
-                    tint: app.theme.colors.primary
+            x: 18; y: 16; width: parent.width-36; spacing: 12; z: 2
+            Item {
+                width: parent.width
+                height: Math.max(44, cancelAction.visible ? cancelAction.implicitHeight : 0, statusPill.implicitHeight)
+                Item {
+                    id: opIconWrap
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 44; height: 44
+                    Dux.DMaterialShape {
+                        anchors.fill: parent
+                        shape: operationCard.isRunning ? "cookie9" : "cookie4"
+                        color: operationCard.badgeBg
+                        respectThemeShape: false
+                    }
+                    Image {
+                        id: opAppIcon
+                        anchors.centerIn: parent
+                        width: 26; height: 26
+                        source: operationCard.appEntry && operationCard.appEntry.icon
+                            ? operationCard.appEntry.icon
+                            : (operationCard.operation.appId ? (Quickshell.iconPath(operationCard.operation.appId, "") || "") : "")
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        visible: status === Image.Ready
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        width: 22; height: 22
+                        visible: opAppIcon.status !== Image.Ready
+                        name: operationCard.operation.state === "succeeded" ? "check" :
+                            operationCard.operation.state === "failed" ? "error" : "download"
+                        tint: operationCard.badgeFg
+                    }
                 }
-                Text {
-                    width: Math.max(40,operationColumn.width-190)
-                    text: app.operationName(operationCard.operation)
-                    color: app.theme.colors.on_surface; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight
+                Column {
+                    anchors.left: opIconWrap.right; anchors.leftMargin: 14
+                    anchors.right: opRightRow.left; anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        text: app.operationName(operationCard.operation)
+                        color: app.theme.colors.on_surface
+                        font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        visible: !!operationCard.operation.message && !operationCard.expanded
+                        text: operationCard.operation.message || ""
+                        color: app.theme.colors.on_surface_variant
+                        font.pixelSize: 13; elide: Text.ElideRight
+                    }
                 }
-                Text {
-                    text: app.operationState(operationCard.operation.state)
-                    color: app.theme.colors.on_surface_variant; font.pixelSize: 15
+                Row {
+                    id: opRightRow
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Rectangle {
+                        id: statusPill
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitWidth: statusRow.implicitWidth + 20
+                        implicitHeight: Math.max(28, statusRow.implicitHeight + 10)
+                        radius: height * 0.5
+                        color: operationCard.badgeBg
+                        Row {
+                            id: statusRow
+                            anchors.centerIn: parent; spacing: 6
+                            Dux.DLoadingIndicator {
+                                size: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: operationCard.isRunning
+                                running: visible && !app.reduceMotion
+                                color: operationCard.badgeFg
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: app.operationState(operationCard.operation.state)
+                                color: operationCard.badgeFg
+                                font.pixelSize: 13; font.weight: Font.DemiBold
+                            }
+                        }
+                    }
+                    ActionChip {
+                        id: cancelAction
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !!operationCard.operation.cancellable && !app.readOnly
+                        theme: app.theme; label: "Cancelar"; onTriggered: app.ask("cancel",operationCard.operation)
+                    }
                 }
             }
             Local.OperationWave {
                 width: parent.width; visible: operationCard.operation.state === "running"
                 running: visible; reduceMotion: app.reduceMotion
-                ink: app.theme.colors.primary; track: app.theme.colors.outline_variant
+                ink: app.theme.colors.primary; track: Qt.alpha(app.theme.colors.outline_variant, 0.7)
             }
             Text {
-                width: parent.width; visible: operationCard.expanded || !!operationCard.operation.message
-                text: [operationCard.expanded ? operationCard.operation.appId : "",
-                    operationCard.expanded ? app.operationDate(operationCard.operation) : "",
+                width: parent.width; visible: operationCard.expanded
+                text: [operationCard.operation.appId,
+                    app.operationDate(operationCard.operation),
                     operationCard.operation.message].filter(Boolean).join(" · ")
-                color: app.theme.colors.on_surface_variant; font.pixelSize: 14; wrapMode: Text.Wrap
-            }
-            ActionChip {
-                visible: !!operationCard.operation.cancellable && !app.readOnly
-                theme: app.theme; label: "Cancelar"; onTriggered: app.ask("cancel",operationCard.operation)
+                color: app.theme.colors.on_surface_variant; font.pixelSize: 13; wrapMode: Text.Wrap
             }
         }
     }
