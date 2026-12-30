@@ -18,7 +18,7 @@ Item {
         {title:"Marea Tardía",artist:"Horizonte · Demo",length:184},
         {title:"Cielo de Cristal",artist:"Horizonte · Demo",length:246}
     ]
-    readonly property var player: services.player
+    readonly property var player: services.player || null
     readonly property bool simulated: !!services.simulated
     readonly property var simulatedMedia: simulated ? services.simulatedMedia : null
     readonly property bool demo: !player && !simulated
@@ -95,6 +95,7 @@ Item {
     }
     Connections {
         target: session.player
+        ignoreUnknownSignals: true
         function onPositionChanged() { session.sample() }
         function onPostTrackChanged() { session.sample() }
     }

@@ -1,5 +1,7 @@
 # Inicio
 
+La [guía visual](interfaz/terminologia.md#inicio) identifica Frame, CardInicio y Elementos con diagramas.
+
 Entra en **Editar** desde el pie de Inicio, con E o con X del mando. El panel lateral permite buscar widgets y juegos y añadirlos a la distribución actual. Abre **Distribución** para elegir el modo y, en modo páginas, navegar o crear páginas.
 
 ## Distribuciones

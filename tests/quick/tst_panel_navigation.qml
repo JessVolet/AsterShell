@@ -24,8 +24,23 @@ Item {
         function init() {
             navigation.modal = ""
             navigation.panel = ""
+            navigation.hostedReturns = []
             wait(30)
             homeFocus.forceActiveFocus()
+        }
+        function test_vapp_chain_returns_in_order() {
+            navigation.openHosted("library","")
+            panelFocus.forceActiveFocus()
+            navigation.openHosted("system","")
+            modalFocus.forceActiveFocus()
+            navigation.openHosted("clock","")
+            compare(navigation.panel,"clock")
+            navigation.backHosted()
+            compare(navigation.panel,"system")
+            navigation.backHosted()
+            compare(navigation.panel,"library")
+            navigation.backHosted()
+            compare(navigation.panel,"")
         }
         function test_panel_returns_focus() {
             navigation.panel = "library"
@@ -65,6 +80,26 @@ Item {
             tryCompare(panelFocus, "activeFocus", true)
             navigation.panel = ""
             tryCompare(homeFocus, "activeFocus", true)
+        }
+        function test_hosted_app_returns_to_previous_panel() {
+            navigation.panel = "system"
+            panelFocus.forceActiveFocus()
+            navigation.openHosted("software", "")
+            compare(navigation.panel, "software")
+            modalFocus.forceActiveFocus()
+            navigation.backHosted()
+            compare(navigation.panel, "system")
+            tryCompare(panelFocus, "activeFocus", true)
+            navigation.panel = ""
+            tryCompare(homeFocus, "activeFocus", true)
+        }
+        function test_hosted_from_status_uses_underlying_panel() {
+            navigation.panel = "system"
+            navigation.panel = "status"
+            navigation.openHosted("software", "system")
+            navigation.backHosted()
+            compare(navigation.panel, "system")
+            navigation.panel = ""
         }
     }
 }

@@ -9,17 +9,17 @@ Item {
     required property var preferences
     property string pendingMode: ""
     signal generated()
+    signal failed()
 
     function apply(mode) {
         if (generator.running) {
             pendingMode = mode
             return
         }
-        const script = decodeURIComponent(Qt.resolvedUrl("../../theme/generate.py").toString().replace(/^file:\/\//, ""))
         const source = preferences.useWallpaperColors && preferences.backgroundUrl
             ? ["--image", decodeURIComponent(preferences.backgroundUrl.replace(/^file:\/\//, ""))]
             : ["--color", preferences.themeSeed]
-        generator.command = ["python3", script].concat(source, ["--mode", mode, "--output", Quickshell.statePath("palette.json")])
+        generator.command = [(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","palette","--config",decodeURIComponent(Qt.resolvedUrl("../../theme/matugen.toml").toString().replace("file://",""))].concat(source, ["--mode", mode, "--output", Quickshell.statePath("palette.json")])
         generator.running = true
     }
 
@@ -40,7 +40,10 @@ Item {
             onStreamFinished: if (text.trim().length) console.warn("Aster: Matugen:", text.trim())
         }
         // qmllint disable signal-handler-parameters
-        onExited: function(exitCode) { if (exitCode === 0) controller.generated() }
+        onExited: function(exitCode) {
+            if (exitCode === 0) controller.generated()
+            else controller.failed()
+        }
         // qmllint enable signal-handler-parameters
         onRunningChanged: if (!running && controller.pendingMode !== "") {
             const mode = controller.pendingMode

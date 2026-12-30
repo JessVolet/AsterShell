@@ -55,15 +55,18 @@ Item {
         }
     }
 
-    FocusCorners {
+    Loader {
         anchors.fill: parent
-        color: tile.theme.colors.primary
         active: tile.activeFocus
-        reduceMotion: tile.reduceMotion
-        cornerRadius: 18
-        armLength: 24
-        strokeWidth: 3
         z: 3
+        sourceComponent: FocusCorners {
+            color: tile.theme.colors.primary
+            active: true
+            reduceMotion: tile.reduceMotion
+            cornerRadius: 18
+            armLength: 24
+            strokeWidth: 3
+        }
     }
 
     // Vector-only M3 shape behind the icon so motion never scales or rasterizes text.
@@ -116,6 +119,8 @@ Item {
             source: tile.entry.icon || (tile.entry.id ? (Quickshell.iconPath(tile.entry.id, "application-x-executable") || "") : "")
             fillMode: Image.PreserveAspectFit
             asynchronous: true
+            sourceSize.width: 84
+            sourceSize.height: 84
             visible: status === Image.Ready
         }
         Glyph {

@@ -188,9 +188,21 @@ function layout(w,h) {
         tile:tile,columns:1,size:72,labelHeight:0,stride:rowHeight,rowHeight:rowHeight,
         listWidth:listWidth,previewX:listWidth+gap,narrow:narrow}
 }
+function headerActions() {
+    return [{label:"Añadir",action:"add"}, {label:"Scrapear",action:"scrape"},
+        {label:"Ajustes",action:"settings"}]
+}
 function bounds(w,h) {
     const x=Math.min(48,Math.max(16,w*0.04)), y=Math.min(104,Math.max(76,h*0.11))
     return {x:x,y:y,w:Math.max(1,w-2*x),h:Math.max(1,h-y-24)}
+}
+function previewBanner(w,h,iconSize) {
+    const l=layout(w,h), pw=w-l.previewX, available=l.bottom-l.top
+    if (l.narrow || available<172 || pw<=40) return null
+    const pad=Math.min(16,pw*0.04), inner=pw-2*pad
+    const size=Math.min(iconSize || 48,inner*0.24,available*0.30)
+    const height=Math.max(28,Math.min(176,available-size-2*pad-62,available*0.42,inner*0.34))
+    return {x:l.previewX+pad,y:l.top+pad,w:inner,h:height}
 }
 function drawBrowser(c,w,h,s,p,load,hit) {
     const l=layout(w,h)
@@ -202,9 +214,12 @@ function drawBrowser(c,w,h,s,p,load,hit) {
         hit(x,y,bw,34,action)
     }
     const mw=Math.min(105,(w-24)/3), mx=l.narrow ? 0 : w-3*mw-12, my=l.narrow ? 95 : 55
-    button("Añadir","add",mx,my,mw,false,4)
-    button("Scrapear","scrape",mx+mw+6,my,mw,false,5)
-    button("Ajustes","settings",mx+2*(mw+6),my,mw,false,6)
+    // Wide layouts place these actions in the shell's native Frame header.
+    if (l.narrow) {
+        button("Añadir","add",mx,my,mw,false,4)
+        button("Scrapear","scrape",mx+mw+6,my,mw,false,5)
+        button("Ajustes","settings",mx+2*(mw+6),my,mw,false,6)
+    }
     if (!s.games.length) {
         box(c,0,l.top,l.listWidth,56,14,p.surface)
         text(c,s.empty,10,l.top+27,14,p.muted,"normal",l.listWidth-20)

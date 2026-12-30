@@ -7,6 +7,8 @@ import QtQuick
 ShellRoot {
     id: root
     signal navigation(string code)
+    property int wakeSerial: 0
+    property bool wasSleeping: false
     property var config: {
         try { return JSON.parse(Quickshell.env("V_SHELL_LOCK_CONFIG") || "{}") }
         catch (error) { return {} }
@@ -29,7 +31,7 @@ ShellRoot {
     }
     Timer {
         id: finish
-        interval: 180
+        interval: root.config.reduceMotion ? 20 : 300
         onTriggered: {
             if (socket.connected) {
                 socket.write('{"op":"authenticated"}\n')
@@ -43,6 +45,16 @@ ShellRoot {
     Socket {
         id: socket
         path: Quickshell.env("V_SHELL_LOCK_SOCKET") || ""
+        parser: SplitParser {
+            onRead: function(line) {
+                try {
+                    const event=JSON.parse(line)
+                    if (event.event !== "sleeping") return
+                    if (event.sleeping) root.wasSleeping=true
+                    else if (root.wasSleeping) { root.wasSleeping=false; ++root.wakeSerial }
+                } catch (ignored) {}
+            }
+        }
         onConnectedChanged: if (connected && lock.secure) write('{"op":"secure"}\n')
     }
     Timer {
@@ -63,6 +75,7 @@ ShellRoot {
                 busy: authenticator.busy
                 authenticated: root.authenticated
                 controller: root
+                wakeSerial: root.wakeSerial
                 onSubmitted: function(response) { authenticator.feedback=""; root.submit(response) }
             }
         }

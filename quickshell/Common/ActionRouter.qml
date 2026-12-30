@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
+import "../Modules/InternalApps.js" as Apps
 
 QtObject {
     id: router
@@ -30,19 +32,24 @@ QtObject {
             shell.applyPalette(theme.mode)
             break
         case "fullscreen": targets.window.fullscreen = !targets.window.fullscreen; break
-        case "frame": shell.panel = ""; shell.frameEditorOpen = true; break
+        case "frame": shell.openSystem("appearance:surfaces"); break
         case "home": shell.setEditing(true); break
         case "lock": shell.panel = ""; shell.lockPreviewOpen = true; break
         case "lockSession": targets.sleepLock.lockSession(); break
         case "libraryAssets": shell.openLibrarySettings(); break
-        case "library": shell.panel = "library"; break
+        case "library": shell.openHosted("library"); break
         }
     }
 
     function open(action, payload) {
         if (!action) return
+        const app = Apps.descriptor(action)
+        if (app && (app.lifecycle === "hosted" || app.lifecycle === "resident") && action !== "notes") {
+            shell.openHosted(action)
+            return
+        }
         const sections = {
-            settings: "general", audio: "audio", connections: "network",
+            settings: "appearance", audio: "audio", connections: "network",
             battery: "power", vault: "vault", layout: "appearance"
         }
         if (Object.prototype.hasOwnProperty.call(sections, action)) {
@@ -72,7 +79,12 @@ QtObject {
             }
             const app = payload && payload.desktopId ? String(payload.desktopId) : ""
             if (/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(app)) {
-                targets.launchProcess.command = ["gtk-launch", app]
+                const executable = Quickshell.env("VSHELL_EXECUTABLE") || ""
+                targets.launchProcess.command = executable
+                    ? (Quickshell.env("NIRI_SOCKET")
+                       ? [executable, "helper", "workspace", "app", app]
+                       : [executable, "helper", "desktop", "launch", app])
+                    : ["gtk-launch", app]
                 targets.launchProcess.running = true
             } else configureElement()
             return

@@ -138,14 +138,24 @@ function update(layout,id,options,style) {
     item.options = options; item.style = style; return next;
 }
 function neighbor(items,id,dx,dy) {
-    var a = items.filter(function(p) { return p.id === id; })[0];
+    var a=items.filter(function(p) { return p.id === id })[0];
     if (!a) return items.length ? items[0].id : "";
-    var ax=a.x+a.w/2, ay=a.y+a.h/2, best=id, score=Infinity;
+    var horizontal=!!dx, sign=horizontal ? dx : dy;
+    var along=function(p) { return horizontal ? p.x : p.y };
+    var size=function(p) { return horizontal ? p.w : p.h };
+    var cross=function(p) { return horizontal ? p.y : p.x };
+    var breadth=function(p) { return horizontal ? p.h : p.w };
+    var best=id, score=Infinity;
     items.forEach(function(b) {
-        var vx=b.x+b.w/2-ax, vy=b.y+b.h/2-ay, forward=vx*dx+vy*dy;
-        if (b.id === id || forward <= 0) return;
-        var s=forward+3*Math.abs(vx*dy-vy*dx);
-        if (s<score) { score=s; best=b.id; }
+        if (b.id === id) return;
+        var forward=(along(b)+size(b)/2-along(a)-size(a)/2)*sign;
+        if (forward <= 0) return;
+        var crossDistance=Math.abs(cross(b)+breadth(b)/2-cross(a)-breadth(a)/2);
+        var crossGap=Math.max(0,cross(b)-cross(a)-breadth(a),cross(a)-cross(b)-breadth(b));
+        var overlap=Math.min(cross(b)+breadth(b),cross(a)+breadth(a))-Math.max(cross(b),cross(a));
+        var edgeGap=Math.max(0,forward-(size(b)+size(a))/2);
+        var distance=edgeGap+forward*0.15+crossDistance*0.35+crossGap*3+(overlap>0 ? 0 : 1);
+        if (distance < score) { score=distance; best=b.id; }
     });
     return best;
 }

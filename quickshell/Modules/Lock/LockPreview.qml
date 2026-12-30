@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../../Services/System"
 import "../../Widgets"
+import "../../Motion" as Physics
 
 Item {
     id: lock
@@ -44,7 +45,15 @@ Item {
         easing.type: Easing.InOutCubic
         onFinished: lock.closeRequested()
     }
-    property real islandProgress: islandOpen ? 1 : 0
+    readonly property real islandProgress: Math.max(0,Math.min(1,islandSpring.value))
+    readonly property real playerProgress: Math.max(0,Math.min(1,playerSpring.value))
+    Physics.SpatialSpring { id: islandSpring; reduceMotion: lock.reduceMotion }
+    Physics.SpatialSpring { id: playerSpring; reduceMotion: lock.reduceMotion }
+    onIslandOpenChanged: {
+        if (islandOpen) playerExpanded=false
+        islandSpring.retarget(islandOpen ? 1 : 0)
+    }
+    onPlayerExpandedChanged: playerSpring.retarget(playerExpanded ? 1 : 0)
     readonly property var lockInk: theme.lockColors
     readonly property var entries: liveNotifications ? notifications : demoEntries
     readonly property real inset: Math.min(104,Math.max(48,width*0.075))
@@ -58,9 +67,6 @@ Item {
     ]
     signal closeRequested()
     signal dismissRequested(int index)
-    Behavior on islandProgress {
-        NumberAnimation { duration: lock.reduceMotion ? 1 : lock.motionMs; easing.type: Easing.OutCubic }
-    }
     onVisibleChanged: if (visible) {
         exitMotion.stop()
         unlocking=false
@@ -130,8 +136,7 @@ Item {
     }
     Item {
         id: island
-        x: parent.width-lock.statusRight-width; y: lock.topInset; width: lock.islandOpen ? 310 : 194; height: 56; z: 12
-        Behavior on width { NumberAnimation { duration: lock.reduceMotion ? 1 : lock.motionMs; easing.type: Easing.OutCubic } }
+        x: parent.width-lock.statusRight-width; y: lock.topInset; width: 194+116*lock.islandProgress; height: 56; z: 12
         activeFocusOnTab: true
         Accessible.name: "Centro de control"; Accessible.role: Accessible.Button
         Keys.onReturnPressed: lock.islandOpen=!lock.islandOpen
@@ -208,9 +213,9 @@ Item {
         y: lock.topInset+72
         width: lock.playerWidth; height: 72
         ink: lock.lockInk; session: mediaSession; expandable: true
-        opacity: lock.islandOpen ? 0 : 1
-        enabled: !lock.islandOpen
-        Behavior on opacity { NumberAnimation { duration: lock.reduceMotion ? 1 : Math.round(lock.motionMs*0.6) } }
+        opacity: (1-lock.islandProgress)*(1-lock.playerProgress)
+        visible: !lock.islandOpen && !lock.playerExpanded
+        enabled: !lock.islandOpen && !lock.playerExpanded
         onExpandRequested: lock.playerExpanded=true
     }
     UnlockControl {
@@ -222,21 +227,25 @@ Item {
         onCompleted: lock.beginUnlock()
     }
     Item {
-        anchors.fill: parent; z: 8; visible: lock.playerExpanded
-        Rectangle { anchors.fill: parent; color: Qt.alpha(lock.lockInk.surface,0.44) }
-        MouseArea { anchors.fill: parent; onClicked: lock.playerExpanded=false }
+        anchors.fill: parent; z: 8; visible: lock.playerExpanded || lock.playerProgress > 0
+        Rectangle { anchors.fill: parent; color: Qt.alpha(lock.lockInk.surface,0.44*lock.playerProgress) }
+        MouseArea { anchors.fill: parent; enabled: lock.playerExpanded; onClicked: lock.playerExpanded=false }
         MediaPlayer {
             id: expandedPlayer
-            anchors.right: parent.right; anchors.rightMargin: lock.inset
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(560,parent.width-2*lock.inset); height: 270
+            readonly property real expandedWidth: Math.min(560,lock.width-2*lock.inset)
+            x: (lock.width-lock.statusRight-lock.playerWidth)*(1-lock.playerProgress)+(lock.width-lock.inset-expandedWidth)*lock.playerProgress
+            y: lock.topInset+72
+            width: lock.playerWidth*(1-lock.playerProgress)+expandedWidth*lock.playerProgress
+            height: 72+198*lock.playerProgress
+            opacity: lock.playerProgress
+            clip: true; enabled: lock.playerExpanded
             ink: lock.lockInk; theme: lock.theme; session: mediaSession
             MouseArea { anchors.fill: parent; z: -1 }
             onCollapseRequested: lock.playerExpanded=false
         }
     }
     Item {
-        anchors.fill: parent; z: 10; visible: lock.islandOpen
+        anchors.fill: parent; z: 10; visible: lock.islandProgress > 0 || lock.islandOpen
         Rectangle { anchors.fill: parent; color: Qt.alpha(lock.theme.wallpaperColors.scrim,0.22) }
         MouseArea { anchors.fill: parent; onClicked: lock.islandOpen=false }
     }
@@ -250,8 +259,10 @@ Item {
     }
     LockQuickPanel {
         id: quickPanel
-        x: parent.width-lock.statusRight-width; y: lock.topInset+64; z: 11
-        visible: lock.islandOpen
+        x: parent.width-lock.statusRight-width; y: lock.topInset+64+8*(1-lock.islandProgress); z: 11
+        visible: lock.islandProgress > 0 || lock.islandOpen
+        opacity: lock.islandProgress
+        enabled: lock.islandOpen
         theme: lock.theme; ink: lock.lockInk; services: lock.services
         network: network; notificationCount: lock.entries.length
     }

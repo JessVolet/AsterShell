@@ -46,7 +46,7 @@ env -u NIRI_SOCKET -u HYPRLAND_INSTANCE_SIGNATURE \
     WAYLAND_DISPLAY="$host_display" XDG_RUNTIME_DIR="$private_runtime" \
     PIPEWIRE_RUNTIME_DIR="${PIPEWIRE_RUNTIME_DIR:-$host_runtime}" \
     ASTER_PROJECT_DIR="$project_dir" ASTER_NIRI_STATE_DIR="$state_dir" \
-    ASTER_NIRI_RUNTIME="$private_runtime" ASTER_GAME_OVERLAY=1 ASTER_ISOLATED_NIRI=1 \
+    ASTER_NIRI_RUNTIME="$private_runtime" ASTER_NIRI_OWNED=1 ASTER_GAME_OVERLAY=1 ASTER_ISOLATED_NIRI=1 \
     niri --config "$project_dir/dev/niri.kdl" -- "$project_dir/dev/run-niri-session.sh" &
 niri_pid=$!
 wait "$niri_pid"

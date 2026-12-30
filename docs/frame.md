@@ -1,31 +1,41 @@
-# Configurar el frame
+# Superficies y vidrio
 
-Abre **Diseño → Frame** desde el widget Diseño de Inicio. También puedes abrir la isla, elegir **Apariencia** y pulsar **Frame**. Los controles se aplican en vivo y se guardan en las preferencias de Quickshell. **Restaurar valores** recupera los valores predeterminados.
+Consultar [Terminología visual](interfaz/terminologia.md) para las regiones
+acordadas y sus diagramas.
 
-| Ajuste | Rango | Efecto |
-| --- | --- | --- |
-| Ancho de isla | 320–480 px | Extensión de la pestaña de estado |
-| Ancho del panel | 568–760 px | Espacio del centro de control |
-| Radio de muesca | 12–40 px | Curvatura de la unión superior |
-| Radio exterior | 16–56 px | Esquinas del frame |
-| Opacidad del vidrio | 60–100 % | Tinte del frame principal |
-| Desenfoque | 0–64 px | Intensidad máxima del efecto GPU. Cero lo desactiva |
-| Duración del movimiento | 80–650 ms | Apertura y cierre de paneles |
+Abre **Configuración → Apariencia → Superficies y vidrio**. La vista previa
+muestra los cambios en vivo.
 
-Las medidas usan coordenadas lógicas del diseño. La ventana escala la escena para adaptarse a su tamaño. En el renderizador de software se usa un relleno sin blur para el centro de control.
+| Región | Ajustes |
+| --- | --- |
+| Frame | Opacidad del wallpaper sobre una base opaca y desenfoque del fondo. |
+| CardInicio | Color, material sólido o vidrio, opacidad y desenfoque del vidrio, radio. |
+| Elementos | Color, material sólido o vidrio, opacidad y desenfoque del vidrio. Se puede elegir un color por tipo. En las propiedades de cada elemento también se puede sobrescribir su material, opacidad y desenfoque. |
 
-## Valores y código
+**Xray** está disponible para vidrio en CardInicio y Elementos. En modo normal,
+el vidrio toma las capas situadas debajo. Con Xray, toma la imagen del Frame y
+su base, omitiendo las superficies intermedias. Opacidad y desenfoque siguen
+siendo ajustes independientes. Las propiedades de cada elemento permiten
+heredar o sobrescribir la fuente del vidrio.
 
-- `quickshell/Services/FrameSettings.js` contiene los valores predeterminados y sus límites.
-- `quickshell/Motion/FrameGeometry.js` genera los contornos compartidos.
-- `quickshell/Widgets/GlassSurface.qml` aplica tinte y blur con la máscara del contorno.
-- `quickshell/Widgets/LiquidFrame.qml` y `quickshell/Widgets/StatusIsland.qml` presentan el frame y la isla.
-- `quickshell/Services/Settings/FramePreferences.qml` valida los valores del editor.
+La opacidad de una superficie no cambia la opacidad del texto, los controles ni
+la ventana. El desenfoque requiere un renderizador gráfico compatible. En
+renderizado por software se utiliza un fondo sin desenfoque.
 
-Las preferencias guardadas prevalecen sobre los valores predeterminados. Quickshell guarda `preferences.json` bajo su directorio de estado, normalmente `~/.local/state/quickshell/by-shell/<id>/`. El campo `frameJson` contiene los ajustes serializados. Puedes localizar el archivo con
+Las preferencias se guardan en el estado de Quickshell, en el campo `frameJson`
+de `preferences.json`. Los nombres internos heredados `frameMaterial`,
+`frameTone` y `glassOpacity` corresponden a CardInicio. `tileMaterial` y
+`tileOpacity` corresponden a Elementos. Las antiguas preferencias de borde
+exterior se descartan al cargar.
 
-```bash
-find "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/by-shell" -name preferences.json
-```
+La validación está en `quickshell/Services/FrameSettings.js`. La composición
+está en `SessionWindow.qml`, `Widgets/CardBackdrop.qml` y
+`Widgets/FrostedElement.qml`. La vista previa usa los mismos componentes.
 
-Para editar el archivo manualmente, cierra primero la shell. El identificador depende de la configuración que ejecutes.
+## Elementos fuera de Inicio
+
+Configuración usa tarjetas independientes para Navegación y Contenido. Ambas
+heredan los ajustes de Elementos y admiten sobrescrituras por tipo. CardInicio
+se reserva para el panel de Inicio. Consultar la
+[composición de Configuración](interfaz/terminologia.md#configuración) para
+los identificadores y puntos de integración.

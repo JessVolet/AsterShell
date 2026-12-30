@@ -7,6 +7,8 @@ Item {
     id: page
     required property var theme
     required property var systemData
+    required property var preferences
+    property bool showBack: true
     signal backRequested()
     readonly property bool simulated: !!systemData.simulated
     readonly property var output: simulated ? null : Pipewire.defaultAudioSink
@@ -24,15 +26,17 @@ Item {
     }
     Controls.ActionChip {
         id: back
+        visible: page.showBack
         x: 24; y: 20; theme: page.theme; label: "Volver"
         onTriggered: page.backRequested()
     }
     Text {
-        x: back.x+back.width+16; anchors.verticalCenter: back.verticalCenter
+        x: page.showBack ? back.x+back.width+16 : 24; y: 26
         text: "Audio"; font.pixelSize: 28; font.weight: Font.DemiBold; color: page.theme.colors.on_surface
     }
-    Flickable {
+    SettingsFlickable {
         id: scroll
+        reduceMotion: page.theme.reduceMotion
         x: 24; y: 88; width: parent.width-48; height: Math.max(0,parent.height-104)
         contentWidth: width; contentHeight: body.implicitHeight+16
         clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -48,8 +52,9 @@ Item {
                     Math.round(page.systemData.volume*100)+"%")
                 color: page.theme.colors.on_surface_variant; font.pixelSize: 16
             }
-            Controls.TouchSlider {
+            Controls.AsterSlider {
                 width: parent.width; theme: page.theme
+                label: "Volumen de salida"
                 available: page.systemData.audioAvailable
                 value: page.systemData.muted ? 0 : page.systemData.volume
                 onChanged: function(value) { page.systemData.setVolume(value) }
@@ -58,6 +63,25 @@ Item {
                 theme: page.theme; enabled: page.systemData.audioAvailable
                 label: page.systemData.muted ? "Activar sonido" : "Silenciar salida"
                 onTriggered: page.toggleOutput()
+            }
+            SettingToggle {
+                theme: page.theme
+                label: "Borde reactivo al audio"
+                description: "Analiza temporalmente la salida de PipeWire cuando el reproductor está visible."
+                checked: page.preferences.audioReactive
+                onToggled: function(value) { page.preferences.audioReactive=value }
+            }
+            Text {
+                visible: page.preferences.audioReactive
+                width: parent.width
+                text: page.preferences.reduceMotion ? "Suspendido por movimiento reducido." :
+                    page.systemData.audioPulse && page.systemData.audioPulse.state === "unavailable"
+                        ? "Captura no disponible. Comprueba PipeWire, wpctl y pw-record." :
+                    page.systemData.audioPulse && page.systemData.audioPulse.state === "active"
+                        ? "Analizando la salida de audio." : "En espera de un reproductor visible."
+                wrapMode: Text.WordWrap
+                color: page.theme.colors.on_surface_variant
+                font.pixelSize: 14
             }
             Repeater {
                 model: page.outputs

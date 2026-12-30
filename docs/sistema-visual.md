@@ -1,5 +1,7 @@
 # Sistema visual de V-Shell
 
+Para los nombres visuales vigentes de Inicio, consultar [Terminología visual](interfaz/terminologia.md). Las menciones históricas a contornos y muescas en esta página describen geometría; no establecen nombres de superficies ni opciones de personalización.
+
 ## Referencias
 
 - [Dux Shell](https://github.com/duxlabs-dev/dux-shell) es la referencia principal para superficies conectadas, geometría y blur. Las adaptaciones existentes figuran en `THIRD_PARTY_NOTICES.md`.

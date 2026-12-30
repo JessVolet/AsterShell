@@ -8,6 +8,7 @@ Item {
     required property var theme
     required property var backend
     required property string section
+    property bool showBack: true
     signal backRequested()
     signal textEntryRequested(var field, string value, bool secret)
 
@@ -230,17 +231,19 @@ Item {
 
     Controls.ActionChip {
         id: back
+        visible: page.showBack
         x: 24; y: 20
         theme: page.theme; label: "Volver"
         onTriggered: page.backRequested()
     }
     Text {
-        x: back.x+back.width+16; anchors.verticalCenter: back.verticalCenter
+        x: page.showBack ? back.x+back.width+16 : 24; y: 26
         text: "Dconsole · " + page.section
         font.pixelSize: 26; font.weight: Font.DemiBold; color: page.theme.colors.on_surface
     }
-    Flickable {
+    SettingsFlickable {
         id: scroll
+        reduceMotion: page.theme.reduceMotion
         x: 24; y: 84; width: Math.max(0,parent.width-48); height: Math.max(0,parent.height-100)
         contentWidth: width; contentHeight: body.implicitHeight+16
         clip: true; boundsBehavior: Flickable.StopAtBounds

@@ -21,6 +21,7 @@ Item {
         property bool shelfFocused: false
         property bool padMoving: false
         property string panel: ""
+        property string statusPage: "calendar"
         property string selectedId: "tile"
         function direction(x, y) { fixture.event = "direction:" + x + "," + y }
         function activate(id) { fixture.event = "activate:" + id }
@@ -69,14 +70,19 @@ Item {
             function gamepadActivate() { fixture.event = "button" }
         }
     }
+    QtObject {
+        id: controlCenter
+        function gamepadPress(code,repeat) { fixture.event="control:"+code }
+    }
     Input.GamepadRouter {
         id: router
+        haptics: ({pulse: function(kind) {}})
         shell: shell
         targets: ({
             librarySettings: handler, libraryManager: handler, libraryView: library,
             overlayPreview: handler, lockPreview: handler, systemCenter: handler,
             notesPanel: handler, homeShelf: scope, gridEditor: handler,
-            frameEditor: handler, quickShade: scope, mediaPopup: scope, historyView: scope
+            frameEditor: handler, quickShade: controlCenter, legacyShade: scope, mediaPopup: scope, historyView: scope
         })
     }
     TestCase {
@@ -94,6 +100,7 @@ Item {
             shell.shelfFocused = false
             shell.padMoving = false
             shell.panel = ""
+            shell.statusPage = "calendar"
             library.assetEditorOpen = false
             library.selected = false
             handler.gamepadScope = null
@@ -168,6 +175,16 @@ Item {
             router.press("BTN_DPAD_DOWN")
             router.press("BTN_SOUTH")
             compare(fixture.event, "button")
+        }
+        function test_control_center_owns_modal_input() {
+            shell.panel="status"
+            shell.statusPage="overview"
+            router.press("BTN_EAST")
+            compare(fixture.event,"control:BTN_EAST")
+            router.press("BTN_TR")
+            compare(fixture.event,"control:BTN_TR")
+            router.press("BTN_WEST")
+            compare(fixture.event,"control:BTN_WEST")
         }
     }
 }

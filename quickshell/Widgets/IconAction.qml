@@ -9,11 +9,13 @@ Item {
     required property string label
     property bool checked: false
     property bool available: true
+    property bool navigationEnabled: true
+    property bool showLabel: false
     signal triggered()
-    readonly property bool gamepadFocusable: available
+    readonly property bool gamepadFocusable: available && navigationEnabled
     function gamepadActivate() { if (available && enabled) triggered() }
-    implicitWidth: 48; implicitHeight: 48
-    activeFocusOnTab: available
+    implicitWidth: showLabel ? 160 : 48; implicitHeight: 48
+    activeFocusOnTab: available && navigationEnabled
     Accessible.name: label
     Accessible.role: Accessible.Button
     Accessible.checkable: true
@@ -38,11 +40,21 @@ Item {
         }
         Behavior on color { ColorAnimation { duration: Design.tokens.motion.normal } }
         Glyph {
-            anchors.centerIn: parent
+            anchors.verticalCenter: parent.verticalCenter
+            x: action.showLabel ? 12 : (parent.width-width)/2
             width: 24; height: 24
             name: action.icon
             tint: action.checked ? action.theme.colors.on_primary : action.theme.colors.on_surface_variant
         }
+    }
+    Text {
+        visible: action.showLabel
+        x: 44; width: Math.max(0,parent.width-52)
+        anchors.verticalCenter: parent.verticalCenter
+        text: action.label
+        font.pixelSize: 16; font.weight: Font.DemiBold
+        color: action.checked ? action.theme.colors.on_primary : action.theme.colors.on_surface
+        elide: Text.ElideRight
     }
     MouseArea {
         id: pointer

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 // One background job per library change or rotation interval. The renderer
@@ -17,8 +18,7 @@ Item {
         requestedList=coverList
         const paths=JSON.parse(requestedList)
         if (!paths.length) { imageUrl=""; return }
-        const script=decodeURIComponent(Qt.resolvedUrl("../generate_library_collage.py").toString().replace(/^file:\/\//,""))
-        worker.command=["python3",script].concat(paths)
+        worker.command=[(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","collage"].concat(paths)
         worker.running=true
     }
     // Recheck file timestamps even when the catalog returns the same URLs.

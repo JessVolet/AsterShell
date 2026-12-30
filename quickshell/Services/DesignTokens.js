@@ -7,8 +7,14 @@ var tokens = {
     motion: {
         fast: 120, normal: 200, slow: 320,
         effects: [0.2, 0, 0, 1, 1, 1],
-        spatial: [0.05, 0.7, 0.1, 1, 1, 1]
-    }
+        spatial: [0.05, 0.7, 0.1, 1, 1, 1],
+        springs: {
+            spatial: { stiffness: 240, damping: 24, mass: 1 },
+            effects: { stiffness: 260, damping: 33, mass: 1 }
+        },
+        pressedScale: 0.96, focusedScale: 1.03
+    },
+    wave: { amplitude: 2.5, wavelength: 18, thumbGap: 5, periodMs: 1600 }
 }
 function luminance(c) {
     if (typeof c === "string") {

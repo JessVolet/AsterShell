@@ -5,12 +5,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"syscall"
 
 	"github.com/JessVolet/AsterShell/core/internal/backend"
+	"github.com/JessVolet/AsterShell/core/internal/diagnostics"
+	"github.com/JessVolet/AsterShell/core/internal/helpers"
 	"github.com/JessVolet/AsterShell/core/internal/qtruntimeembed"
 	"github.com/JessVolet/AsterShell/core/internal/shellembed"
 	"github.com/duxlabs-dev/dux-go/ipc"
@@ -103,6 +106,31 @@ func parseParams(args []string) (map[string]any, error) {
 }
 
 func main() {
+	// En desarrollo, el Quickshell del sistema acompaña a la versión Qt de
+	// Fedora. El runtime embebido puede depender de una ABI privada distinta.
+	if len(os.Args) > 1 && os.Args[1] == qtruntime.Subcommand {
+		if systemQS := os.Getenv("VSHELL_SYSTEM_QUICKSHELL"); systemQS != "" {
+			if err := syscall.Exec(systemQS, append([]string{systemQS}, os.Args[2:]...), os.Environ()); err != nil {
+				fmt.Fprintln(os.Stderr, "V-Shell: no se pudo iniciar Quickshell:", err)
+				os.Exit(127)
+			}
+		}
+	}
+	if len(os.Args) > 2 && os.Args[1] == "--root" {
+		if systemQS, err := exec.LookPath("quickshell"); err == nil {
+			_ = os.Setenv("VSHELL_SYSTEM_QUICKSHELL", systemQS)
+		}
+	}
+	// Quickshell and its native Qt runtime write diagnostics directly to fd 2.
+	if (len(os.Args) > 1 && os.Args[1] == qtruntime.Subcommand) ||
+		os.Getenv("__QUICKSHELL_CRASH_INFO_FD") != "" || os.Getenv("__QUICKSHELL_CRASH_DUMP_FD") != "" {
+		// A qs IPC command must retain stdout for its response.
+		captureStdout := len(os.Args) > 2 && os.Args[1] == qtruntime.Subcommand &&
+			(os.Args[2] == "-p" || os.Args[2] == "--path")
+		if err := diagnostics.CaptureShellOutput(captureStdout); err != nil {
+			fmt.Fprintln(os.Stderr, "V-Shell: no se pudo guardar el registro:", err)
+		}
+	}
 	qtruntime.MaybeRunAndExit(qtruntimeembed.Extract)
 	// The separate lock process must use the same Qt runtime as the shell.
 	executable, err := os.Executable()
@@ -172,6 +200,32 @@ func main() {
 	root.AddCommand(&cobra.Command{Use: "version", Run: func(*cobra.Command, []string) {
 		fmt.Println(appID, Version)
 	}})
+	var logLines int
+	var logPath bool
+	logs := &cobra.Command{Use: "logs", Short: "Consultar registros locales de V-Shell", Args: cobra.NoArgs,
+		RunE: func(*cobra.Command, []string) error {
+			if logPath {
+				dir, err := diagnostics.Directory()
+				if err != nil {
+					return err
+				}
+				fmt.Println(dir)
+				return nil
+			}
+			data, err := diagnostics.Tail(logLines)
+			if err != nil {
+				return err
+			}
+			fmt.Println(data)
+			return nil
+		}}
+	logs.Flags().IntVar(&logLines, "lines", 120, "Número máximo de líneas")
+	logs.Flags().BoolVar(&logPath, "path", false, "Mostrar la carpeta de registros")
+	root.AddCommand(logs)
+	root.AddCommand(&cobra.Command{Use: "helper <servicio> [argumentos...]", Hidden: true,
+		DisableFlagParsing: true,
+		RunE:               func(_ *cobra.Command, args []string) error { return helpers.Run(args) },
+	})
 	root.AddCommand(&cobra.Command{Use: "status", RunE: func(*cobra.Command, []string) error {
 		path, err := runningSocket()
 		if err != nil {

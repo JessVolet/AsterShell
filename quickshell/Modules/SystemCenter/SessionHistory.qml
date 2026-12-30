@@ -8,7 +8,7 @@ Rectangle {
     required property var backend
     signal closeRequested()
     property string message: ""
-    color: theme.colors.surface
+    color: "transparent"
     radius: theme.tokens.shape.large
     onVisibleChanged: if (visible) backend.request("session.recent", {limit:50})
     Connections {

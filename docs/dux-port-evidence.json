@@ -1140,16 +1140,14 @@
         "Conservar lógica / adaptar límites",
         "`SessionWindow.qml`"
       ],
-      "nominal_dependencies": [
-        "Services/generate_library_collage.py"
-      ],
+      "nominal_dependencies": [],
       "nominal_consumers": [
         "SessionWindow.qml"
       ],
       "direct_persistent_keys": [],
       "flow_checks": [
-        "tests/render_library_artwork_test.py",
-        "tests/library_collage_test.py"
+        "core/internal/helpers/helpers_test.go",
+        "core/internal/helpers/helpers_test.go"
       ]
     },
     "Services/CardLayout.js": {
@@ -1323,9 +1321,7 @@
         "Conservar lógica / adaptar límites",
         "`SessionWindow.qml`"
       ],
-      "nominal_dependencies": [
-        "Services/gamepad_navigation.py"
-      ],
+      "nominal_dependencies": [],
       "nominal_consumers": [
         "Services/secure-lock/shell.qml",
         "SessionWindow.qml"
@@ -1333,7 +1329,7 @@
       "direct_persistent_keys": [],
       "flow_checks": [
         "tests/gamepad_pipeline_smoke.py",
-        "tests/gamepad_navigation_test.py"
+        "core/internal/helpers/helpers_test.go"
       ]
     },
     "Services/Input/GamepadRouter.qml": {
@@ -1351,7 +1347,7 @@
       "direct_persistent_keys": [],
       "flow_checks": [
         "tests/gamepad_pipeline_smoke.py",
-        "tests/gamepad_navigation_test.py"
+        "core/internal/helpers/helpers_test.go"
       ]
     },
     "Services/Lock/SleepLockService.qml": {
@@ -1361,7 +1357,8 @@
         "`SessionWindow.qml`"
       ],
       "nominal_dependencies": [
-        "Services/sleep_lock.py"
+        "Services/secure-lock/shell.qml",
+        "shell.qml"
       ],
       "nominal_consumers": [
         "SessionWindow.qml"
@@ -1371,7 +1368,7 @@
         "lockOnSleep"
       ],
       "flow_checks": [
-        "tests/sleep_lock_dbus_test.py"
+        "core/internal/helpers/helpers_test.go"
       ]
     },
     "Services/NavigationMotion.js": {
@@ -1683,9 +1680,7 @@
         "`SessionWindow.qml`"
       ],
       "nominal_dependencies": [
-        "Services/ShellInfo.js",
-        "Services/check_shell_release.py",
-        "Services/install_shell_update.py"
+        "Services/ShellInfo.js"
       ],
       "nominal_consumers": [
         "SessionWindow.qml"
@@ -1694,7 +1689,7 @@
         "updateChannel"
       ],
       "flow_checks": [
-        "tests/shell_installer_test.py"
+        "core/internal/helpers/helpers_test.go"
       ]
     },
     "Services/Viewport.js": {
@@ -1713,21 +1708,6 @@
       "flow_checks": [
         "tests/viewport-motion.test.cjs",
         "tests/design.test.cjs"
-      ]
-    },
-    "Services/check_shell_release.py": {
-      "inventory_fields": [
-        "Consulta de versiones publicadas",
-        "Conservar lógica / adaptar límites",
-        "`Services/Updates/ShellUpdateMonitor.qml`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [
-        "Services/Updates/ShellUpdateMonitor.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/check_shell_release_test.py"
       ]
     },
     "Services/dux/Backend.qml": {
@@ -1799,80 +1779,6 @@
         "dev/visual-check/run.sh"
       ]
     },
-    "Services/gamepad_a.py": {
-      "inventory_fields": [
-        "Ayuda de entrada del mando",
-        "Conservar lógica / adaptar límites",
-        "`Services/gamepad_navigation.py`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/gamepad_navigation_test.py"
-      ]
-    },
-    "Services/gamepad_navigation.py": {
-      "inventory_fields": [
-        "Ayuda de navegación del mando",
-        "Conservar lógica / adaptar límites",
-        "`Services/Input/GamepadInput.qml`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [
-        "Services/Input/GamepadInput.qml",
-        "Services/secure-lock/GamepadInput.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/gamepad_navigation_test.py"
-      ]
-    },
-    "Services/generate_library_collage.py": {
-      "inventory_fields": [
-        "Generación del collage a partir del catálogo",
-        "Conservar lógica / adaptar límites",
-        "`Services/Artwork/LibraryCollage.qml`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [
-        "Services/Artwork/LibraryCollage.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/library_collage_test.py"
-      ]
-    },
-    "Services/install_shell_update.py": {
-      "inventory_fields": [
-        "Instalación y recuperación de actualizaciones",
-        "Conservar lógica / adaptar límites",
-        "`Services/Updates/ShellUpdateMonitor.qml`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [
-        "Services/Updates/ShellUpdateMonitor.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/shell_installer_test.py"
-      ]
-    },
-    "Services/render_library_artwork.py": {
-      "inventory_fields": [
-        "Procesamiento proporcional de imágenes",
-        "Conservar lógica / adaptar límites",
-        "`Widgets/LibraryArtwork.qml`"
-      ],
-      "nominal_dependencies": [],
-      "nominal_consumers": [
-        "Widgets/LibraryArtwork.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/render_library_artwork_test.py"
-      ]
-    },
     "Services/secure-lock/ControllerKeyboard.qml": {
       "inventory_fields": [
         "Reutilizar teclado de mando en bloqueo",
@@ -1897,9 +1803,7 @@
         "Cliente IPC de entrada",
         "`lock_gamepad_integration.py`"
       ],
-      "nominal_dependencies": [
-        "Services/gamepad_navigation.py"
-      ],
+      "nominal_dependencies": [],
       "nominal_consumers": [
         "Services/secure-lock/shell.qml",
         "SessionWindow.qml"
@@ -1975,31 +1879,13 @@
         "Services/secure-lock/LockInputClient.qml"
       ],
       "nominal_consumers": [
-        "Services/Settings/StateStore.qml",
-        "Services/sleep_lock.py"
+        "Services/Lock/SleepLockService.qml",
+        "Services/Settings/StateStore.qml"
       ],
       "direct_persistent_keys": [],
       "flow_checks": [
         "tests/pam_integration.py",
         "tests/lock_gamepad_integration.py"
-      ]
-    },
-    "Services/sleep_lock.py": {
-      "inventory_fields": [
-        "Integración de bloqueo con el sistema",
-        "Conservar lógica / adaptar límites",
-        "`Services/Lock/SleepLockService.qml`"
-      ],
-      "nominal_dependencies": [
-        "Services/secure-lock/shell.qml",
-        "shell.qml"
-      ],
-      "nominal_consumers": [
-        "Services/Lock/SleepLockService.qml"
-      ],
-      "direct_persistent_keys": [],
-      "flow_checks": [
-        "tests/sleep_lock_test.py"
       ]
     },
     "SessionWindow.qml": {
@@ -2043,7 +1929,8 @@
         "Services/secure-lock/GamepadInput.qml",
         "Widgets/FocusWallpaper.qml",
         "Widgets/LiquidFrame.qml",
-        "Widgets/ShellHeader.qml"
+        "Widgets/ShellHeader.qml",
+        "Widgets/WallpaperPicker.qml"
       ],
       "nominal_consumers": [
         "shell.qml"
@@ -2351,9 +2238,7 @@
         "Conservar identidad / revisar contrato",
         "`Modules/Home/Elements/IconElement.qml`"
       ],
-      "nominal_dependencies": [
-        "Services/render_library_artwork.py"
-      ],
+      "nominal_dependencies": [],
       "nominal_consumers": [
         "Modules/Home/Elements/IconElement.qml"
       ],
@@ -2683,6 +2568,22 @@
         "dev/visual-check/run.sh"
       ]
     },
+    "Widgets/WallpaperPicker.qml": {
+      "inventory_fields": [
+        "Selector de fondos integrado en la escena",
+        "Añadir sin ventanas nativas",
+        "`SessionWindow.qml`"
+      ],
+      "nominal_dependencies": [],
+      "nominal_consumers": [
+        "SessionWindow.qml"
+      ],
+      "direct_persistent_keys": [],
+      "flow_checks": [
+        "tests/dux_theme_smoke.py",
+        "dev/visual-check/run.sh"
+      ]
+    },
     "Widgets/WaveSeekBar.qml": {
       "inventory_fields": [
         "Barra de posición de audio",
@@ -2709,8 +2610,8 @@
         "SessionWindow.qml"
       ],
       "nominal_consumers": [
-        "Services/Settings/StateStore.qml",
-        "Services/sleep_lock.py"
+        "Services/Lock/SleepLockService.qml",
+        "Services/Settings/StateStore.qml"
       ],
       "direct_persistent_keys": [],
       "flow_checks": [

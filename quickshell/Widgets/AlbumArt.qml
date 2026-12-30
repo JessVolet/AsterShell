@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
+import "../Services/DesignTokens.js" as Design
+import "../DCommon/Common" as Physics
 
 Item {
     id: art
@@ -9,11 +11,32 @@ Item {
     property url source
     property url softwareSource
     property int lobes: 12
+    property bool playing: false
+    property bool reduceMotion: false
+    property real rotationPhase: 0
+    Physics.SpringMotion {
+        id: shapeMotion
+        enabled: !art.reduceMotion && art.visible
+        reducedMotion: art.reduceMotion
+        stiffness: Design.tokens.motion.springs.spatial.stiffness
+        damping: Design.tokens.motion.springs.spatial.damping
+        mass: Design.tokens.motion.springs.spatial.mass
+        Component.onCompleted: snapTo(art.playing ? 1 : 0)
+    }
+    onPlayingChanged: shapeMotion.retarget(playing ? 1 : 0)
+    NumberAnimation on rotationPhase {
+        from: 0; to: 2*Math.PI
+        duration: 45000; loops: Animation.Infinite
+        running: art.visible && art.playing && !art.reduceMotion
+    }
     function contour() {
         const size=Math.min(width,height), center=size/2, points=[]
         for (let i=0;i<240;i++) {
             const a=2*Math.PI*i/240
-            const r=size*(0.465+0.025*Math.cos(lobes*a))
+            const scallop=0.465+0.025*Math.cos(lobes*(a+rotationPhase))
+            const squircle=0.47/Math.pow(Math.pow(Math.abs(Math.cos(a)),4)+Math.pow(Math.abs(Math.sin(a)),4),0.25)
+            const mix=Math.max(0,Math.min(1,shapeMotion.value))
+            const r=size*(squircle*(1-mix)+scallop*mix)
             points.push([center+r*Math.cos(a),center+r*Math.sin(a)])
         }
         let path="M "+points[0][0]+" "+points[0][1]

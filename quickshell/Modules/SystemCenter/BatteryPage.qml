@@ -9,6 +9,7 @@ Item {
     property var simulator: null
     readonly property bool simulated: !!simulator && simulator.simulationEnabled
     readonly property var simulatedBattery: simulated && simulator.snapshot ? simulator.snapshot.battery : null
+    property bool showBack: true
     signal backRequested()
     readonly property var device: UPower.displayDevice
     readonly property bool present: simulated ? !!simulatedBattery && simulatedBattery.available : device.ready && device.isPresent
@@ -48,6 +49,7 @@ Item {
     onVisibleChanged: if (visible && !simulated) probe.running = true
 
     Rectangle {
+        visible: page.showBack
         x: 24; y: 20; width: 52; height: 52; radius: 26
         readonly property bool gamepadFocusable: true
         function gamepadActivate() { page.backRequested() }
@@ -57,7 +59,7 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: page.backRequested() }
     }
     Text {
-        x: 90; y: 26; text: "Energía"
+        x: page.showBack ? 90 : 24; y: 26; text: "Energía"
         font.pixelSize: 28; font.weight: Font.DemiBold; color: page.theme.colors.on_surface
     }
     Rectangle {

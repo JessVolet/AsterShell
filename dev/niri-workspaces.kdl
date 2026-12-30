@@ -1,0 +1,24 @@
+// Permanent workspaces. Include this file at the top level of the Niri config.
+workspace "inicio"
+workspace "apps"
+workspace "steam-bp"
+workspace "juegos"
+
+window-rule {
+    match app-id=r#"^(dev\.aster\.shell|org\.quickshell)$"#
+    match title=r#"^Aster Shell$"#
+    open-on-workspace "inicio"
+    open-fullscreen true
+    default-column-width { proportion 1.0; }
+}
+window-rule {
+    match app-id=r#"^(com\.libretro\.RetroArch|org\.libretro\.RetroArch|retroarch)$"#
+    open-on-workspace "juegos"
+    open-fullscreen true
+}
+// Gamescope can also host games, so match the Steam Big Picture title.
+window-rule {
+    match title=r#"(?i)steam big picture( mode)?|steam gamepad ui"#
+    open-on-workspace "steam-bp"
+    open-fullscreen true
+}

@@ -5,6 +5,7 @@ Item {
     id: page
     required property var theme
     required property var backend
+    property bool showBack: true
     signal backRequested()
 
     property var captures: []
@@ -110,6 +111,7 @@ Item {
 
     Rectangle {
         id: back
+        visible: page.showBack
         x: 24; y: 20; width: 52; height: 52; radius: 26
         readonly property bool gamepadFocusable: !page.selected
         function gamepadActivate() { page.backRequested() }
@@ -119,7 +121,7 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: back.gamepadActivate() }
     }
     Text {
-        x: 90; y: 26; text: "Capturas"
+        x: page.showBack ? 90 : 24; y: 26; text: "Capturas"
         font.pixelSize: 28; font.weight: Font.DemiBold; color: page.theme.colors.on_surface
     }
     Row {

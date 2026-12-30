@@ -16,6 +16,8 @@ Item {
     readonly property var baseImage: baseLayer.currentImage
     readonly property bool focusReady: focusLayer.hasImage
     readonly property real focusAmount: focusLayer.opacity
+    readonly property url baseDisplayUrl: baseLayer.currentUrl
+    readonly property url focusDisplayUrl: focusLayer.currentUrl
     clip: true
 
     component ArtBuffer: Item {

@@ -1,32 +1,36 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Shapes
-import "IconPaths.js" as Icons
+import "../Services/Icons/IconRegistry.js" as Icons
 
-// Vector icons inherit their color from the owning control.
+// Names can be semantic roles, Material names or existing shell names.
 Item {
     id: icon
     required property string name
     required property color tint
-    property real iconSize: Math.min(width,height)
+    property real iconSize: Math.min(width, height)
     property bool decorative: true
+    property string pack: "material"
+    property string style: "round"
+    readonly property bool alternate: pack === "material" &&
+        (style === "filled" || style === "outlined" || style === "sharp")
     Accessible.ignored: decorative
-    Item {
-        width: 24; height: 24
-        anchors.centerIn: parent
-        scale: icon.iconSize/24
-        Repeater {
-            model: Icons.paths[icon.name] || []
-            delegate: Shape {
-                id: iconPath
-                required property string modelData
-                anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: "transparent"
-                    fillColor: icon.tint
-                    PathSvg { path: iconPath.modelData }
-                }
+
+    GlyphShape {
+        anchors.fill: parent
+        visible: !icon.alternate
+        paths: icon.alternate ? [] : Icons.resolve(icon.name, icon.pack)
+        tint: icon.tint
+        iconSize: icon.iconSize
+    }
+    Loader {
+        anchors.fill: parent
+        active: icon.alternate
+        sourceComponent: Component {
+            MaterialVariantGlyph {
+                name: icon.name
+                style: icon.style
+                tint: icon.tint
+                iconSize: icon.iconSize
             }
         }
     }

@@ -129,17 +129,10 @@ consultar una ficha.
 | `Services/Theme/Theme.qml` | Paleta activa y superficies semánticas | Conservar lógica / adaptar límites | `SessionWindow.qml` |
 | `Services/Updates/ShellUpdateMonitor.qml` | Estado de consultas de actualización | Conservar lógica / adaptar límites | `SessionWindow.qml` |
 | `Services/Viewport.js` | Cálculo de escala del área lógica | Conservar lógica / adaptar límites | `Modules/Game/GameOverlayWindow.qml`, `SessionWindow.qml` |
-| `Services/check_shell_release.py` | Consulta de versiones publicadas | Conservar lógica / adaptar límites | `Services/Updates/ShellUpdateMonitor.qml` |
 | `Services/dux/DuxIntegration.qml` | Idioma y registro para DCommon | Adaptar a DCommon | `SessionWindow.qml` |
 | `Services/dux/DuxThemeBridge.qml` | Adaptación de roles de color y movimiento para DCommon | Conservar lógica / adaptar límites | `SessionWindow.qml` |
-| `Services/gamepad_a.py` | Ayuda de entrada del mando | Conservar lógica / adaptar límites | `Services/gamepad_navigation.py` |
-| `Services/gamepad_navigation.py` | Ayuda de navegación del mando | Conservar lógica / adaptar límites | `Services/Input/GamepadInput.qml` |
-| `Services/generate_library_collage.py` | Generación del collage a partir del catálogo | Conservar lógica / adaptar límites | `Services/Artwork/LibraryCollage.qml` |
-| `Services/install_shell_update.py` | Instalación y recuperación de actualizaciones | Conservar lógica / adaptar límites | `Services/Updates/ShellUpdateMonitor.qml` |
-| `Services/render_library_artwork.py` | Procesamiento proporcional de imágenes | Conservar lógica / adaptar límites | `Widgets/LibraryArtwork.qml` |
 | `Services/secure-lock/LockFace.qml` | Interfaz de bloqueo seguro | Conservar lógica / adaptar límites | `Services/secure-lock/shell.qml` |
 | `Services/secure-lock/shell.qml` | Entrada independiente del bloqueo seguro | Conservar lógica / adaptar límites | `Common/ActionRouter.qml`, `Modules/Home/Elements/IconElement.qml`, `Modules/Home/HomeController.qml` y 16 más |
-| `Services/sleep_lock.py` | Integración de bloqueo con el sistema | Conservar lógica / adaptar límites | `Services/Lock/SleepLockService.qml` |
 | `SessionWindow.qml` | Composición de superficies y conexión de servicios | Conservar | `shell.qml` |
 | `Widgets/ActionChip.qml` | Adaptador de DButton de DCommon | Adaptar a DCommon | `Modules/Home/GridEditor.qml`, `Modules/Home/HomeShelf.qml`, `Modules/Island/QuickShade.qml` y 15 más |
 | `Widgets/AlbumArt.qml` | Portada de álbum | Conservar identidad / revisar contrato | `Widgets/CompactMediaPlayer.qml`, `Widgets/MediaPlayer.qml` |
@@ -173,6 +166,7 @@ consultar una ficha.
 | `Widgets/TransportControls.qml` | Controles de reproducción | Conservar identidad / revisar contrato | `Widgets/CompactMediaPlayer.qml`, `Widgets/MediaPlayer.qml` |
 | `Widgets/UnlockControl.qml` | Interacción de desbloqueo | Conservar identidad / revisar contrato | `Modules/Lock/LockPreview.qml` |
 | `Widgets/VShellMark.qml` | Marca visual | Conservar identidad / revisar contrato | `Modules/SystemCenter/VShellPage.qml` |
+| `Widgets/WallpaperPicker.qml` | Selector de fondos integrado en la escena | Añadir sin ventanas nativas | `SessionWindow.qml` |
 | `Widgets/WaveSeekBar.qml` | Barra de posición de audio | Conservar identidad / revisar contrato | `Widgets/MediaPlayer.qml` |
 | `shell.qml` | Entrada de Quickshell y ventana principal | Conservar | `Common/ActionRouter.qml`, `Modules/Home/Elements/IconElement.qml`, `Modules/Home/HomeController.qml` y 16 más |
 
@@ -222,4 +216,4 @@ Las pruebas de ejecución QML verifican los contratos en el runtime real.
 
 ## Retirada de componentes sin consumidores
 
-Se retiraron el dock y sus ajustes porque Inicio no usa dock. Se conserva el campo histórico `dockJson` al leer y guardar preferencias para evitar perder datos al volver a una versión anterior. También se retiraron el fondo de cabecera, el texto móvil y el confirmador antiguo, que carecían de consumidores. La navegación del mando sigue usando `gamepad_navigation.py`.
+Se retiraron el dock y sus ajustes porque Inicio no usa dock. Se conserva el campo histórico `dockJson` al leer y guardar preferencias para evitar perder datos al volver a una versión anterior. También se retiraron el fondo de cabecera, el texto móvil y el confirmador antiguo, que carecían de consumidores. La entrada del mando, el bloqueo, el arte y las actualizaciones usan los servicios Go de `core/internal/helpers/`.

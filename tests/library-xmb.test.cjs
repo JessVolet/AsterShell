@@ -11,6 +11,17 @@ function moduleAt(name) {
 }
 const model = moduleAt("LibraryModel.js")
 const renderer = moduleAt("LibraryCanvas.js")
+test("preview banner follows the library layout and stays inside the viewport", () => {
+    for (const [w,h] of [[960,540],[1280,720],[1920,1080]]) {
+        for (const icon of [32,64,112]) {
+            const banner=renderer.previewBanner(w,h,icon)
+            assert.ok(banner && banner.w > 0 && banner.h >= 28)
+            assert.ok(banner.x >= renderer.layout(w,h).previewX)
+            assert.ok(banner.x+banner.w <= w && banner.y+banner.h <= h)
+        }
+    }
+    assert.equal(renderer.previewBanner(600,540,64),null)
+})
 test("recent folder contains at most five played games in descending order", () => {
     const games = Array.from({length:8}, (_,i) => ({id:i, platform:i%2 ? "PSP" : "PC", last_played_at:i, is_favorite:i===2}))
     const folders = model.folders(games)
@@ -126,8 +137,12 @@ test("list and preview retain management and game actions at narrow and wide siz
         iconFor:()=>"",coverFor:()=>"",color:p.accent,focusZone:2,actionIndex:2}
     for (const [w,h] of [[360,640],[1024,600],[930,1004],[1920,1080]]) {
         const hits=renderer.draw(context(),w,h,s,p,()=>false)
-        for (const a of ["detail","play","pin","editAssets","add","scrape","settings"])
+        for (const a of ["detail","play","pin","editAssets"])
             assert.ok(hits.some(t=>t.action===a),a)
+        const b=renderer.bounds(w,h)
+        const management=renderer.layout(b.w,b.h).narrow
+            ? hits.map(t=>t.action) : Array.from(renderer.headerActions(),t=>t.action)
+        for (const a of ["add","scrape","settings"]) assert.ok(management.includes(a),a)
     }
 })
 test("larger artwork expands its row and keeps click targets aligned", () => {

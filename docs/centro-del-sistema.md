@@ -1,5 +1,8 @@
 # Centro del sistema
 
+La selección de funciones de DuxShell y el plan de adaptación están en la [auditoría de configuración](auditoria-configuracion-dux.md).
+El plan integral por fases para la consola está en [Configuración de AsterShell como consola](plan-configuracion-consola.md), con su [lista de tareas](../tasks/todo-configuracion-consola.md).
+
 ## Objetivo
 
 Dar a cada herramienta esencial una pantalla completa y conservar el centro rápido para acciones frecuentes. La navegación debe funcionar con mando, teclado y puntero. La shell mantiene sus colores Material y su frame compartido.

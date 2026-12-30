@@ -9,6 +9,11 @@ Item {
     property date today: new Date()
     property date month: new Date(today.getFullYear(), today.getMonth(), 1)
     property date selected: today
+    readonly property var activeLocale: Qt.locale()
+    readonly property int localeFirstDay: {
+        const day = Number(activeLocale.firstDayOfWeek)
+        return isFinite(day) && day >= 1 && day <= 7 ? day % 7 : 1
+    }
     onVisibleChanged: if (visible) {
         today = new Date()
         selected = today
@@ -32,7 +37,7 @@ Item {
     }
     Text {
         x: 24; y: 88
-        text: Qt.locale("es_ES").toString(page.month, "MMMM yyyy")
+        text: page.activeLocale.toString(page.month, "MMMM yyyy")
         font.pixelSize: 25; font.weight: Font.DemiBold; color: page.theme.colors.on_surface
     }
     Row {
@@ -66,8 +71,7 @@ Item {
         displayDate: page.month
         selectedDate: page.selected
         today: page.today
-        firstDayOfWeek: 1
-        dayNames: ["L", "M", "X", "J", "V", "S", "D"]
+        firstDayOfWeek: page.localeFirstDay
         onDayClicked: function(date) { page.selectDay(date) }
     }
     // The shared grid handles pointer input. These targets expose its days to
@@ -114,7 +118,7 @@ Item {
     }
     Text {
         x: 166; y: 475
-        text: Qt.locale("es_ES").toString(page.selected, "dddd d MMMM")
+        text: page.activeLocale.toString(page.selected, "dddd d MMMM")
         color: page.theme.colors.on_surface_variant; font.pixelSize: 16
     }
 }

@@ -14,7 +14,13 @@ Item {
     readonly property real controlsY: embedded ? Math.max(78,Math.min(149,height-76-(extras ? 32 : 0))) : 149
     readonly property real seekY: embedded ? controlsY-42 : 99
     readonly property real contentX: 16+artSize+18
-    readonly property real contentWidth: width-contentX-20
+    readonly property real contentWidth: Math.max(0,width-contentX-20)
+
+    AudioPulseBorder {
+        anchors.fill: parent
+        z: 3
+        session: media.session; ink: media.ink
+    }
 
     ArtworkBackdrop {
         anchors.fill: parent
@@ -29,6 +35,7 @@ Item {
         x: 16; anchors.verticalCenter: parent.verticalCenter
         width: media.artSize; height: width
         ink: media.ink; source: media.session.artUrl; softwareSource: media.session.softwareArt
+        playing: media.session.playing; reduceMotion: media.theme.reduceMotion
     }
     Item {
         x: media.contentX; y: 15; width: media.contentWidth; height: parent.height-30
@@ -52,6 +59,8 @@ Item {
         WaveSeekBar {
             x: 0; y: media.seekY; width: parent.width; height: 42
             ink: media.ink; position: media.session.position; duration: media.session.duration
+            playing: media.session.playing
+            reduceMotion: media.theme.reduceMotion
             available: media.session.seekable
             onSeekRequested: function(seconds) { media.session.seek(seconds) }
         }
@@ -61,7 +70,7 @@ Item {
             compact: media.embedded && media.contentWidth < 220
         }
         TouchSlider {
-            x: 0; y: media.controlsY+44; width: parent.width-42; height: 40
+            x: 0; y: media.controlsY+44; width: Math.max(0,parent.width-42); height: 40
             visible: media.showVolume && media.extras
             theme: media.theme; ink: media.ink; value: media.session.volume; available: media.session.volumeAvailable
             onChanged: function(value) { media.session.setVolume(value) }

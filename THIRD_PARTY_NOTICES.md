@@ -11,7 +11,7 @@ Copyright (c) 2025 Avenge Media LLC. The MIT license is included in
 The Material UI switch interaction was used as visual reference from
 https://github.com/ps2string/quickshell-materialui (MIT, copyright (c) 2026 string2api).
 
-Material Rounded media icons are from `@material-design-icons/svg` 0.14.15 (Apache-2.0). See `licenses/material-design-icons-Apache-2.0.txt`.
+Material icons are from `@material-design-icons/svg` 0.14.15 (Apache-2.0). The original SVGs and license are included in `assets/icons/material-design-icons-0.14.15-svg.zip`. See `licenses/material-design-icons-Apache-2.0.txt` and `docs/icons/README.md`.
 
 The platform illustrations in `assets/platforms/` are from
 [RetroArch Assets Dot-art](https://github.com/libretro/retroarch-assets/tree/master/xmb/dot-art/png).

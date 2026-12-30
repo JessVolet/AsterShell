@@ -2,10 +2,13 @@ BINARY := bin/vshell
 SHELL_SRC := ../quickshell
 EMBED_DIR := internal/shellembed/dist
 GO_TOOLCHAIN ?= go1.27.3
-QTRUNTIME ?= 0
+QTRUNTIME ?= auto
 GO := env GOTOOLCHAIN=$(GO_TOOLCHAIN) go
 TAGS := withshell
 ifeq ($(QTRUNTIME),1)
+TAGS := withshell,withqtruntime
+endif
+ifeq ($(QTRUNTIME),auto)
 TAGS := withshell,withqtruntime
 endif
 
@@ -13,6 +16,9 @@ endif
 build: sync-shell
 ifeq ($(QTRUNTIME),1)
 build: qtruntime
+endif
+ifeq ($(QTRUNTIME),auto)
+	test -f internal/qtruntimeembed/lib/libdux-qt-runtime.so.0 || { echo "Falta runtime Qt. Usa make build QTRUNTIME=1 o make dev."; exit 1; }
 endif
 	mkdir -p bin
 	$(GO) build -tags '$(TAGS)' -o $(BINARY) ./cmd/vshell

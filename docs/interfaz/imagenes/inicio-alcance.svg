@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+<title id="title">Alcance visual de los ajustes de Inicio</title>
+<desc id="desc">Tres ejemplos de regiones independientes: el área Frame, el panel CardInicio y un elemento individual. El resaltado indica el objetivo del ajuste.</desc>
+<defs>
+ <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#9b4876"/><stop offset="1" stop-color="#30223e"/></linearGradient>
+ <g id="layout">
+  <rect width="302" height="212" rx="12" fill="url(#wall)"/>
+  <rect x="12" y="12" width="26" height="20" rx="5" fill="#e6a2bc"/>
+  <rect x="213" y="13" width="75" height="16" rx="8" fill="#674356"/>
+  <rect x="10" y="47" width="282" height="150" rx="12" fill="#392731" stroke="#91667c"/>
+  <rect x="19" y="56" width="129" height="83" rx="9" fill="#d989a8"/>
+  <g fill="#624252">
+   <rect x="156" y="56" width="59" height="38" rx="7"/><rect x="223" y="56" width="59" height="38" rx="7"/>
+   <rect x="156" y="101" width="59" height="38" rx="7"/><rect x="223" y="101" width="59" height="38" rx="7"/>
+   <rect x="19" y="147" width="60" height="40" rx="7"/><rect x="86" y="147" width="62" height="40" rx="7"/>
+   <rect x="156" y="147" width="59" height="40" rx="7"/><rect x="223" y="147" width="59" height="40" rx="7"/>
+  </g>
+ </g>
+</defs>
+<rect width="1000" height="390" rx="18" fill="#15121b"/>
+<g font-family="system-ui, sans-serif" fill="#f9e8f1">
+ <text x="26" y="38" font-size="23" font-weight="700">Inicio · alcance de los ajustes</text>
+ <g transform="translate(26 62)">
+  <use href="#layout"/>
+  <path d="M2 2 H300 V210 H2 Z M10 47 H292 V197 H10 Z" fill="#e6a5d9" fill-opacity=".40" fill-rule="evenodd"/>
+  <rect x="1" y="1" width="300" height="210" rx="12" fill="none" stroke="#e6a5d9" stroke-width="2"/>
+  <text y="244" font-size="19" font-weight="700" fill="#e6a5d9">Frame</text>
+  <text y="268" font-size="14">Área de fondo de la shell.</text>
+  <text y="288" font-size="14" fill="#c9b9c7">No cambia los elementos.</text>
+ </g>
+ <g transform="translate(349 62)">
+  <use href="#layout"/>
+  <rect x="10" y="47" width="282" height="150" rx="12" fill="none" stroke="#f4b07c" stroke-width="4"/>
+  <text y="244" font-size="19" font-weight="700" fill="#f4b07c">CardInicio</text>
+  <text y="268" font-size="14">Panel de la cuadrícula.</text>
+  <text y="288" font-size="14" fill="#c9b9c7">Su superficie es independiente.</text>
+ </g>
+ <g transform="translate(672 62)">
+  <use href="#layout"/>
+  <rect x="156" y="56" width="59" height="38" rx="7" fill="#83dcca" fill-opacity=".32" stroke="#83dcca" stroke-width="3"/>
+  <text y="244" font-size="19" font-weight="700" fill="#83dcca">Elemento</text>
+  <text y="268" font-size="14">Una tarjeta o widget.</text>
+  <text y="288" font-size="14" fill="#c9b9c7">El ajuste individual afecta a esa pieza.</text>
+ </g>
+ <text x="26" y="370" font-size="13" fill="#bca9b9">El resaltado muestra el alcance conceptual. La disponibilidad de ajustes se verifica en cada componente.</text>
+</g>
+</svg>

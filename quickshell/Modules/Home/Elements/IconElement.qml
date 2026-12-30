@@ -6,16 +6,18 @@ import "../../../Services/CardLayout.js" as Layout
 
 ElementContent {
     id: card
-    readonly property string glyph: element.type === "layout" ? "grid" :
+    readonly property string glyph: ["software","applications","application"].includes(element.type) ? "system.apps" : element.type === "layout" ? "grid" :
         element.type === "game" ? "library" : element.type
     readonly property string label: options.title || ({
-        library:"Biblioteca",settings:"Ajustes",recent:"Recientes",connections:"Conexiones",
-        audio:"Audio",notes:"Notas",layout:"Diseño",game:"Juego"
+        software:"Centro de software",library:"Biblioteca",settings:"Ajustes",recent:"Recientes",connections:"Conexiones",
+        audio:"Audio",notes:"Notas",layout:"Diseño",game:"Juego",applications:"Aplicaciones",application:"Aplicación"
     })[element.type] || element.type
     readonly property string subtitle: options.subtitle || ({
+        software:card.services && card.services.software ? (card.services.software.busy ? "Operación en curso" : card.services.software.updateCount >= 0 ? card.services.software.updateCount+" actualizaciones" : "Instalar y actualizar apps") : "Instalar y actualizar apps",
         library:"Tus juegos y aplicaciones",settings:"Preferencias de la shell",
         recent:"Actividad reciente",connections:"Red y Bluetooth",audio:"Salida de sonido",
-        notes:"Notas rápidas",layout:"Tema y cuadrícula",game:"Abrir juego"
+        notes:"Notas rápidas",layout:"Tema y cuadrícula",game:"Abrir juego",
+        applications:"Abrir launcher",application:"Abrir aplicación"
     })[element.type] || ""
     readonly property bool hero: element.type === "library" && width >= 280 && height >= 140
     readonly property var geometry: Layout.layout(width,height,hero,false)

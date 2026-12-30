@@ -10,6 +10,7 @@ import "../../Services/GamepadFocus.js" as Pad
 
 Item {
     id: app
+    signal destinationRequested(string destination)
     required property var theme
     required property var backend
     required property var software
@@ -40,6 +41,7 @@ Item {
     property int curatedGeneration: 0
     property int savedScroll: 0
     property var savedFocus: null
+    property string savedEntryId: ""
     property var permissions: []
     property string permissionState: ""
     property bool reviewEditing: false
@@ -306,62 +308,87 @@ Item {
         page.opacity=0.35; offset.x=direction*24
         transition.start()
     }
+    property bool installedLoading: false
+    property real installedAt: 0
+    property bool shelfBusy: false
+    property int resultPage: 0
+    readonly property int resultPageSize: 36
+    readonly property bool showingResults: section === 1 || (section === 0 && (!!query || !!category))
+    readonly property var resultItems: showingResults ? (section === 1 ? installedItems : software.items || []) : []
+    readonly property int resultPages: Math.max(1, Math.ceil(resultItems.length / resultPageSize))
+    readonly property var resultWindow: resultItems.slice(resultPage * resultPageSize, (resultPage + 1) * resultPageSize)
+    onResultPagesChanged: if (resultPage >= resultPages) resultPage = resultPages - 1
+    onQueryChanged: resultPage = 0
+    onSortModeChanged: resultPage = 0
+    onOriginFilterChanged: resultPage = 0
+    function changeResultPage(index) {
+        resultPage = Math.max(0, Math.min(resultPages - 1, index))
+        Qt.callLater(function() {
+            if (!app.showingResults) return
+            const pos = resultGrid.mapToItem(page.contentItem, 0, 0)
+            page.contentY = Math.max(0, Math.min(page.contentHeight - page.height, pos.y - 12))
+            const first = resultTiles.itemAt(0)
+            if (first) Pad.focus(first)
+        })
+    }
     function refreshInstalled() {
-        if (!software.connected) return
+        if (!software.connected || installedLoading || Date.now() - installedAt < 15000) return
+        installedLoading = true
         software.backend.call("software.catalog",{mode:"installed",query:""},function(result) {
-            if (!result.error) app.installed=result.items || []
+            app.installedLoading = false
+            if (!result.error) {
+                app.installed = result.items || []
+                app.installedAt = Date.now()
+            }
         })
     }
     function loadEditorial() {
-        const ticket=++curatedGeneration
-        // Editorial entries remain browsable before a remote is configured.
-        // Only provider results can open an installable application ficha.
-        const local=editorial.map(function(item) {
+        curated = editorial.map(function(item) {
             return {id:item.id,name:item.query,summary:item.summary,editorialOnly:true}
         })
-        curated=local
-        if (!software.connected) return
-        const found=[]
-        let remaining=editorial.length
-        editorial.forEach(function(item,i) {
-            software.backend.call("software.catalog",{mode:"search",query:item.query},function(result) {
-                if (ticket !== app.curatedGeneration) return
-                const match=(result.items || []).find(function(p) { return p.id === item.id })
-                found[i]=match ? Object.assign({},match,{summary:item.summary}) : local[i]
-                if (--remaining === 0) {
-                    app.curated=found; app.featureIndex=0
-                }
-            })
-        })
+        featureIndex = 0
     }
     function loadCategoryShelves() {
-        if (!software.connected) return
-        const ticket=++categoryGeneration
-        const nextItems=Object.assign({}, categoryItems)
-        const nextLoading=Object.assign({}, categoryLoading)
-        categories.forEach(function(cat) {
-            if (nextItems[cat.query] && nextItems[cat.query].length) return
-            nextLoading[cat.query]=true
-            software.backend.call("software.catalog",{mode:"search",query:cat.query},function(result) {
-                if (ticket !== app.categoryGeneration) return
-                const items=Object.assign({}, app.categoryItems)
-                const loading=Object.assign({}, app.categoryLoading)
-                items[cat.query]=(result.items || []).slice(0,10)
-                loading[cat.query]=false
-                app.categoryItems=items
-                app.categoryLoading=loading
-            })
-        })
-        categoryLoading=nextLoading
+        if (visible && section === 0 && !selected && !query && !category)
+            shelfScan.restart()
     }
+    function scanVisibleShelf() {
+        if (!visible || !software.connected || section !== 0 || selected || query || category || shelfBusy) return
+        for (let i = 0; i < shelfRepeater.count; ++i) {
+            const shelf = shelfRepeater.itemAt(i)
+            if (!shelf) continue
+            const key = shelf.modelData.query
+            if (categoryItems[key] !== undefined) continue
+            const y = shelf.mapToItem(page.contentItem, 0, 0).y
+            if (y > page.contentY + page.height * 1.25 || y + shelf.height < page.contentY) continue
+            shelfBusy = true
+            const loading = Object.assign({}, categoryLoading)
+            loading[key] = true
+            categoryLoading = loading
+            software.backend.call("software.catalog",{mode:"shelf",query:key},function(result) {
+                const items = Object.assign({}, app.categoryItems)
+                const pending = Object.assign({}, app.categoryLoading)
+                items[key] = (result.items || []).slice(0, 8)
+                pending[key] = false
+                app.categoryItems = items
+                app.categoryLoading = pending
+                app.shelfBusy = false
+                app.loadCategoryShelves()
+            })
+            return
+        }
+    }
+    Timer { id: shelfScan; interval: 100; onTriggered: app.scanVisibleShelf() }
     function chooseSection(index) {
         const old=section
+        ++editorialRequest
         section=(index+tabs.length)%tabs.length
+        resultPage=0
         selected=null; confirmKind=""; category=""; query=""
         page.contentY=0
         if (section === 0) { if (!curated.length) loadEditorial(); loadCategoryShelves(); refreshInstalled() }
         else if (section === 1) refreshInstalled()
-        else if (section === 2) software.refreshCatalog("updates","")
+        else if (section === 2) software.refreshCatalog("updates-cached","")
         else software.refreshStatus()
         animatePage(section >= old ? 1 : -1)
         focusContent()
@@ -378,13 +405,22 @@ Item {
         if (query.length >= 2) software.refreshCatalog("search",query)
         page.contentY=0; animatePage(1); focusContent()
     }
+    property int editorialRequest: 0
     function openEntry(entry) {
         if (entry.editorialOnly) {
-            searchCategory(entry.name,entry.name)
+            if (!software.connected) { searchCategory(entry.name,entry.name); return }
+            const ticket = ++editorialRequest
+            software.backend.call("software.catalog",{mode:"search",query:entry.name},function(result) {
+                if (ticket !== app.editorialRequest || !app.visible || app.selected || app.section !== 0 || app.query || app.category) return
+                const match=(result.items || []).find(function(p) { return p.id === entry.id && !!p.remote })
+                if (match) app.openEntry(match)
+                else app.searchCategory(entry.name,entry.name)
+            })
             return
         }
         savedScroll=page.contentY
         savedFocus=Pad.targets(page).find(function(t) { return t.activeFocus }) || null
+        savedEntryId=entry.id || ""
         selected=entry; details=null; detailError=""; screenshotIndex=0; expanded=false
         permissions=[]; permissionState="loading"; reviewEditing=false; detailReading=false
         const ticket=++detailGeneration
@@ -433,7 +469,13 @@ Item {
         if (selected) {
             ++detailGeneration; selected=null; page.contentY=savedScroll
             animatePage(-1)
-            Qt.callLater(function() { if (app.savedFocus && app.savedFocus.visible) Pad.focus(app.savedFocus); else app.focusContent() })
+            loadCategoryShelves()
+            Qt.callLater(function() {
+                const targets=Pad.targets(page)
+                const restored=targets.find(function(t) { return t.softwareEntry && t.softwareEntry.id === app.savedEntryId })
+                if (restored) Pad.focus(restored)
+                else app.focusContent()
+            })
         } else if (category || (query && section === 0)) {
             category=""; query=""; page.contentY=0; animatePage(-1); focusContent()
         } else if (query) { query=""; focusContent() }
@@ -481,14 +523,31 @@ Item {
             [Qt.Key_Enter]:"BTN_SOUTH", [Qt.Key_Escape]:"BTN_EAST", [Qt.Key_Y]:"BTN_NORTH", [Qt.Key_X]:"BTN_WEST" }
         if (codes[event.key]) { gamepadPress(codes[event.key]); event.accepted=true }
     }
-    onVisibleChanged: if (visible) {
-        if (software.showActivityRequested) { software.showActivityRequested=false; chooseSection(3) }
-        else chooseSection(section)
+    function consumeRequestedEntry() {
+        if (!visible || !software.requestedEntry) return false
+        const entry=software.requestedEntry
+        software.requestedEntry=null
+        if (entry.search) {
+            chooseSection(0)
+            applyVirtualText(entry.search)
+        } else {
+            chooseSection(1)
+            openEntry(entry)
+        }
+        return true
     }
+    onVisibleChanged: if (visible) {
+        if (!consumeRequestedEntry()) {
+            if (software.showActivityRequested) { software.showActivityRequested=false; chooseSection(3) }
+            else chooseSection(section)
+        }
+    }
+    Component.onCompleted: consumeRequestedEntry()
     Connections {
         target: app.software
+        function onRequestedEntryChanged() { app.consumeRequestedEntry() }
         function onConnectedChanged() {
-            if (app.visible && app.software.connected) { app.refreshInstalled(); app.loadEditorial(); app.loadCategoryShelves() }
+            if (app.visible && app.software.connected) { app.categoryItems=({}); app.refreshInstalled(); app.loadCategoryShelves() }
         }
         function onShowActivityRequestedChanged() {
             if (app.visible && app.software.showActivityRequested) {
@@ -529,7 +588,11 @@ Item {
             else if (point.y+item.height > contentY+height)
                 contentY=Math.max(0,Math.min(contentHeight-height,point.y+item.height-height+8))
         }
-        onContentYChanged: if (app.selected && !headerScroll.running && contentY > 48) app.detailReading=true
+        onContentYChanged: {
+            if (app.selected && !headerScroll.running && contentY > 48) app.detailReading=true
+            app.loadCategoryShelves()
+        }
+        onHeightChanged: app.loadCategoryShelves()
         onMovementStarted: headerScroll.stop()
         onMovementEnded: if (app.selected && contentY < 8) app.detailReading=false
         NumberAnimation {
@@ -549,6 +612,11 @@ Item {
                     theme: app.theme; icon: "search"
                     label: app.query && !app.category ? app.query : "Buscar aplicación"
                     onTriggered: keyboard.open(app,app.query,false)
+                }
+                ActionChip {
+                    visible: app.section === 1
+                    theme: app.theme; icon: "apps"; label: "Abrir launcher"
+                    onTriggered: app.destinationRequested("applications")
                 }
                 ActionChip {
                     visible: app.section === 0 && (!!app.query || !!app.category)
@@ -587,7 +655,7 @@ Item {
                     Column {
                         width: (parent.width-12)*0.34; spacing: 8
                         Repeater {
-                            model: app.curated.filter(function(p) { return !app.feature || p.id !== app.feature.id }).slice(0,3)
+                            model: app.visible && app.section === 0 && !app.selected && !app.query && !app.category ? app.curated.filter(function(p) { return !app.feature || p.id !== app.feature.id }).slice(0,3) : []
                             delegate: Local.SoftwareTile {
                                 required property var modelData
                                 width: parent.width
@@ -601,7 +669,8 @@ Item {
                     }
                 }
                 Repeater {
-                    model: app.categories
+                    id: shelfRepeater
+                    model: app.visible && app.section === 0 && !app.selected && !app.query && !app.category ? app.categories : []
                     delegate: Panel {
                         id: shelf
                         required property var modelData
@@ -694,6 +763,7 @@ Item {
                                         delegate: Local.SoftwareTile {
                                             required property var modelData
                                             width: 152; height: 130
+                                            property var softwareEntry: modelData
                                             theme: app.theme; entry: modelData
                                             frameSettings: app.frameSettings; xrayBackdrop: app.xrayBackdrop; surfaceBackdrop: app.surfaceBackdrop
                                             reduceMotion: app.reduceMotion
@@ -745,11 +815,13 @@ Item {
                     }
                 }
                 Grid {
+                    id: resultGrid
                     width: parent.width
                     columns: Math.max(1,Math.floor((width+10)/160))
                     spacing: 10
                     Repeater {
-                        model: app.section === 1 ? app.installedItems : app.software.items
+                        id: resultTiles
+                        model: app.visible && !app.selected ? app.resultWindow : []
                         delegate: Local.SoftwareTile {
                             required property var modelData
                             property var softwareEntry: modelData
@@ -758,6 +830,25 @@ Item {
                             frameSettings: app.frameSettings; xrayBackdrop: app.xrayBackdrop; surfaceBackdrop: app.surfaceBackdrop
                             onTriggered: app.openEntry(entry)
                         }
+                    }
+                }
+                Row {
+                    visible: app.showingResults && app.resultPages > 1
+                    spacing: 12
+                    ActionChip {
+                        theme: app.theme; icon: "chevron_left"; label: "Anterior"
+                        enabled: app.resultPage > 0
+                        onTriggered: app.changeResultPage(app.resultPage - 1)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (app.resultPage + 1) + " / " + app.resultPages
+                        color: app.theme.colors.on_surface_variant
+                    }
+                    ActionChip {
+                        theme: app.theme; icon: "chevron_right"; label: "Siguiente"
+                        enabled: app.resultPage + 1 < app.resultPages
+                        onTriggered: app.changeResultPage(app.resultPage + 1)
                     }
                 }
             }
@@ -786,7 +877,7 @@ Item {
                     }
                 }
                 Repeater {
-                    model: app.software.items
+                    model: app.visible && app.section === 2 && !app.selected ? app.software.items || [] : []
                     delegate: Local.SoftwareTile {
                         required property var modelData
                         width: parent.width; compact: true
@@ -833,11 +924,11 @@ Item {
                 width: parent.width; spacing: 12
                 Text { text: "Actividad de instalaciones"; color: app.theme.colors.on_surface; font.pixelSize: 22; font.weight: Font.Bold }
                 Repeater {
-                    model: [
+                    model: app.visible && app.section === 3 && !app.selected ? [
                         {title:"En curso",items:app.activeOperations},
                         {title:"En cola",items:app.queuedOperations},
                         {title:"Últimos 30 días",items:app.recentOperations}
-                    ]
+                    ] : []
                     delegate: Column {
                         id: group
                         required property var modelData
@@ -1000,7 +1091,7 @@ Item {
                                 id: thumbRow
                                 spacing: 8
                                 Repeater {
-                                    model: app.details && app.details.screenshots ? app.details.screenshots : []
+                                    model: app.selected && app.details && app.details.screenshots ? app.details.screenshots : []
                                     delegate: FocusScope {
                                         id: thumb
                                         required property string modelData

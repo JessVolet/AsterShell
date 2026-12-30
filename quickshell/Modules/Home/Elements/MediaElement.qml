@@ -17,7 +17,7 @@ ElementContent {
     InfoCard {
         anchors.fill: parent
         visible: !card.showControls
-        element: card.element; services: card.services; theme: card.theme
+        element: card.element; services: card.services; theme: card.theme; frameSettings: card.frameSettings
         heading: "Música"; glyph: "audio"
         valueText: pageIndex === 0 ? services.trackTitle || "Sin reproducción" : services.trackArtist || "Artista desconocido"
         detail: pageIndex === 0 ? services.trackArtist || "No hay reproductor activo" : services.trackAlbum || "Álbum desconocido"

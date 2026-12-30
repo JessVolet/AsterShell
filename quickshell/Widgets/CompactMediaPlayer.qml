@@ -8,6 +8,12 @@ Item {
     property bool expandable: false
     signal expandRequested()
 
+    AudioPulseBorder {
+        anchors.fill: parent
+        z: 3
+        session: compact.session; ink: compact.ink; radius: 22
+    }
+
     ArtworkBackdrop {
         anchors.fill: parent
         ink: compact.ink; radius: 22; tintOpacity: 0.78

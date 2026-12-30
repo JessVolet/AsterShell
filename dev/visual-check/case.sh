@@ -29,7 +29,7 @@ path, mode, scale, wallpaper = sys.argv[1:]
 Path(path).write_text(json.dumps({"appearance": mode, "reduceMotion": True,
                                  "uiScalePercent": int(scale), "backgroundUrl": wallpaper}))
 PY
-python3 "$project/quickshell/theme/generate.py" --color '#9c548d' --mode "$([[ "$mode" == light ]] && echo light || echo dark)" --output "$XDG_STATE_HOME/quickshell/by-shell/aster-shell/palette.json" > "$base/palette.log"
+"$project/core/bin/vshell" helper palette --config "$project/theme/matugen.toml" --color '#9c548d' --mode "$([[ "$mode" == light ]] && echo light || echo dark)" --output "$XDG_STATE_HOME/quickshell/by-shell/aster-shell/palette.json" > "$base/palette.log"
 daemon=""
 if [[ "${ASTER_VISUAL_REAL_DCONSOLE:-0}" != 1 ]]; then
     python3 "$ASTER_VISUAL_HELPERS/mock-dconsole.py" "$base" > "$base/mock.log" 2>&1 &

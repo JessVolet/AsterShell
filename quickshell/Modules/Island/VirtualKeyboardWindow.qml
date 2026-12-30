@@ -44,7 +44,10 @@ PanelWindow {
         open = true
         if (!checkProc.running) checkProc.running = true
     }
-    function hide() { open = false; moving = false; shifted = false; queue = [] }
+    function hide() {
+        open = false; moving = false; shifted = false; queue = []
+        if (keyProc.running) keyProc.running = false
+    }
     function toggle() { if (open) hide(); else show() }
     function savePosition() {
         if (preferences) preferences.keyboardPosition = JSON.stringify({x:positionX, y:positionY})
@@ -72,7 +75,9 @@ PanelWindow {
         if (keyProc.running || !queue.length) return
         const args = queue[0]
         queue = queue.slice(1)
-        keyProc.command = ["wtype"].concat(args)
+        keyProc.command = ["sh", "-c",
+            'if [ -x "$HOME/.local/bin/wtype" ]; then exec "$HOME/.local/bin/wtype" "$@"; fi; exec wtype "$@"',
+            "wtype"].concat(args)
         keyProc.running = true
     }
     function setPage(p) {
@@ -131,7 +136,7 @@ PanelWindow {
 
     Process {
         id: checkProc
-        command: ["sh", "-c", "command -v wtype >/dev/null 2>&1"]
+        command: ["sh", "-c", 'command -v wtype >/dev/null 2>&1 || test -x "$HOME/.local/bin/wtype"']
         onExited: function(code) {
             kb.checked = true; kb.hasWtype = code === 0
             kb.statusNote = kb.hasWtype ? "" : "Instala wtype para escribir en la ventana activa."
@@ -140,7 +145,7 @@ PanelWindow {
     Process {
         id: keyProc
         onExited: function(code) {
-            if (code !== 0) kb.statusNote = "No se pudo enviar la tecla (wtype)."
+            if (code !== 0 && kb.open) kb.statusNote = "No se pudo enviar la tecla (wtype)."
             Qt.callLater(kb.drain)
         }
     }
@@ -159,7 +164,7 @@ PanelWindow {
         transformOrigin: Item.TopLeft
         Item {
             id: keyboardCard
-            width: Math.min(1050, stage.width * 0.96)
+            width: Math.min(950, stage.width * 0.88)
             height: body.implicitHeight + 24
             x: 4 + kb.positionX * Math.max(0, stage.width - width - 8)
             y: 4 + kb.positionY * Math.max(0, stage.height - height - 8) + (1-kb.reveal)*height
@@ -178,10 +183,13 @@ PanelWindow {
                     width: parent.width; height: 40; radius: 12
                     color: kb.theme.colors.surface_container_high
                     Text {
-                        anchors.centerIn: parent
-                        text: kb.moving ? "Mover · Cruceta para ajustar · A confirmar · B cancelar" : "Teclado  ·  " + ["ABC", "123", "Acentos"][kb.page] + "  ·  Arrastra para mover"
+                        anchors.left: parent.left; anchors.leftMargin: 12
+                        anchors.right: pages.left; anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: kb.moving ? "Mover · A confirmar · B cancelar" : "⠿  Teclado · Arrastra para mover"
                         color: kb.theme.colors.on_surface
                         font.pixelSize: 15
+                        elide: Text.ElideRight
                     }
                     MouseArea {
                         id: handle
@@ -199,6 +207,31 @@ PanelWindow {
                                            (p.y-offsetY-4)/Math.max(1, stage.height-keyboardCard.height-8))
                         }
                         onReleased: kb.savePosition()
+                    }
+                    Row {
+                        id: pages
+                        anchors.right: parent.right; anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 4
+                        Repeater {
+                            model: ["ABC", "123", "Áé", "✕"]
+                            delegate: Rectangle {
+                                id: pageButton
+                                required property string modelData
+                                required property int index
+                                width: 42; height: 32; radius: 9
+                                color: kb.page === index ? kb.theme.colors.primary_container : kb.theme.colors.surface
+                                Text {
+                                    anchors.centerIn: parent; text: pageButton.modelData
+                                    color: kb.page === pageButton.index ? kb.theme.colors.on_primary_container : kb.theme.colors.on_surface
+                                    font.pixelSize: 13
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: { if (pageButton.index === 3) kb.hide(); else kb.setPage(pageButton.index) }
+                                }
+                            }
+                        }
                     }
                 }
                 Repeater {

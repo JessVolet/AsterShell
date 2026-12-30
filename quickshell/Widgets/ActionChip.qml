@@ -8,6 +8,7 @@ FocusScope {
     required property string label
     property string icon: ""
     property bool checked: false
+    property bool navigationHighlighted: false
     signal triggered()
     readonly property bool gamepadFocusable: enabled
     function gamepadActivate() {
@@ -28,6 +29,16 @@ FocusScope {
             chip.forceActiveFocus()
             chip.triggered()
         }
+    }
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        z: 2
+        visible: chip.navigationHighlighted || (chip.activeFocus && !button.visualFocus)
+        color: "transparent"
+        radius: height / 2
+        border.width: 2
+        border.color: chip.theme.colors.primary
     }
     Accessible.name: label
 }

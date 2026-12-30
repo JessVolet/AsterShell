@@ -8,6 +8,30 @@ FocusScope {
     required property bool busy
     required property bool authenticated
     property var controller: null
+    property int wakeSerial: 0
+    property real presentation: 0
+    readonly property int motionDuration: config.reduceMotion ? 0 : 260
+    function showPresentation() {
+        presentationAnimation.stop()
+        if (config.reduceMotion) { presentation=1; return }
+        presentation=0
+        presentationAnimation.to=1
+        presentationAnimation.start()
+    }
+    onWakeSerialChanged: if (wakeSerial > 0 && !authenticated) showPresentation()
+    onAuthenticatedChanged: {
+        if (!authenticated) return
+        presentationAnimation.stop()
+        presentationAnimation.to=0
+        presentationAnimation.start()
+    }
+    Component.onCompleted: showPresentation()
+    NumberAnimation {
+        id: presentationAnimation
+        target: face; property: "presentation"
+        duration: face.motionDuration
+        easing.type: Easing.OutCubic
+    }
     signal submitted(string response)
     Connections {
         target: face.controller
@@ -32,6 +56,8 @@ FocusScope {
         color: Qt.alpha(face.config.scrim || "#161620",0.48)
     }
     Column {
+        opacity: face.presentation
+        transform: Translate { y: (1-face.presentation)*16 }
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(24,parent.height*0.12)
         spacing: 6
@@ -41,8 +67,11 @@ FocusScope {
             color: face.config.wallpaperText || "white"
             font.pixelSize: Math.min(86,face.height*0.15)
             font.weight: Font.Medium
-            text: Qt.formatTime(new Date(),"HH:mm")
-            Timer { interval: 1000; running: true; repeat: true; onTriggered: clock.text=Qt.formatTime(new Date(),"HH:mm") }
+            property date now: new Date()
+            text: Qt.formatTime(now, face.config.clockTwelveHour
+                ? (face.config.clockSeconds ? "h:mm:ss AP" : "h:mm AP")
+                : (face.config.clockSeconds ? "HH:mm:ss" : "HH:mm"))
+            Timer { interval: 1000; running: true; repeat: true; onTriggered: clock.now=new Date() }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -52,6 +81,8 @@ FocusScope {
         }
     }
     Rectangle {
+        opacity: face.presentation
+        transform: Translate { y: (1-face.presentation)*20 }
         anchors.centerIn: parent
         width: Math.min(380,parent.width-32); height: form.implicitHeight+36
         radius: 24; color: Qt.alpha(face.config.surface || "#24242c",0.94)

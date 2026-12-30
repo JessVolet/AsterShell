@@ -7,7 +7,10 @@ import "../CustomElements.js" as Custom
 Item {
     id: data
     visible: false
+    property var software: null
     property var simulator: null
+    property var preferences: null
+    property var audioPulse: null
     readonly property bool simulated: !!simulator && simulator.simulationEnabled
     readonly property var simulatedState: simulated ? simulator.snapshot : null
     readonly property var simulatedBattery: simulatedState ? simulatedState.battery : null
@@ -19,7 +22,9 @@ Item {
     property var libraryArtOverrides: ({})
     property var libraryArtDefaults: ({})
     property date now: new Date()
-    readonly property string timeText: Qt.formatTime(now,"HH:mm")
+    readonly property string timeText: Qt.formatTime(now, preferences && preferences.clockTwelveHour
+        ? (preferences.clockSeconds ? "h:mm:ss AP" : "h:mm AP")
+        : (preferences && preferences.clockSeconds ? "HH:mm:ss" : "HH:mm"))
     readonly property string dateText: Qt.locale("es_ES").toString(now,"ddd d MMM")
     PowerService { id: power }
     AudioService { id: audio }

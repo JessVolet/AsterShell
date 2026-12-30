@@ -2,7 +2,11 @@ QMLTESTRUNNER ?= $(shell command -v qmltestrunner-qt6 2>/dev/null || command -v 
 PREFIX ?= /usr/local
 DESTDIR ?=
 
-.PHONY: build dev run test smoke quick-test real-library-test niri install uninstall vet
+.PHONY: build dev run test smoke quick-test real-library-test niri install uninstall vet shaders
+
+QSB ?= qsb-qt6
+shaders:
+	$(QSB) --qt6 -o quickshell/Shaders/qsb/aqua.frag.qsb quickshell/Shaders/frag/aqua.frag
 
 build:
 	$(MAKE) -C core build

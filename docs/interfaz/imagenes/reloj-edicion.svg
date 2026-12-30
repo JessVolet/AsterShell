@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" role="img" aria-labelledby="title desc">
+<title id="title">Distribución y edición de Reloj</title>
+<desc id="desc">Dos estados. La columna izquierda conserva hora, fecha, esfera y cronómetro. En la derecha una tarjeta de alarma se expande para editar y confirmar.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#80c5ff"/></marker></defs>
+<rect width="960" height="390" rx="18" fill="#14202e"/>
+<g font-family="system-ui,sans-serif" fill="#e9f2fb">
+<text x="22" y="32" font-size="18" font-weight="700">Vista habitual</text>
+<text x="500" y="32" font-size="18" font-weight="700">Edición de alarma</text>
+<g fill="#203244" stroke="#7890a7">
+<rect x="20" y="48" width="416" height="285" rx="18"/>
+<rect x="500" y="48" width="438" height="285" rx="18"/>
+</g>
+<g fill="#293e50" stroke="#526b80">
+<rect x="32" y="60" width="211" height="260" rx="14"/>
+<rect x="254" y="60" width="170" height="112" rx="13" fill="#315572"/>
+<rect x="254" y="181" width="170" height="112" rx="13"/>
+<rect x="512" y="60" width="211" height="260" rx="14"/>
+<rect x="734" y="60" width="192" height="260" rx="14" fill="#315572"/>
+</g>
+<g font-size="14">
+<text x="44" y="102" font-size="23" fill="#a3d3ff" font-weight="700">03:35 pm</text>
+<text x="44" y="126">Fecha</text>
+<circle cx="78" cy="195" r="29" fill="#35556a" stroke="#a3d3ff" stroke-width="3"/>
+<path d="M78 176V195L92 203" fill="none" stroke="#e9f2fb" stroke-width="3" stroke-linecap="round"/>
+<text x="116" y="192">Cronómetro</text><text x="116" y="212">00:00.00</text>
+<text x="265" y="89" font-weight="700">Alarma</text><text x="265" y="111">07:30 · Editar</text><text x="265" y="145" fill="#a3d3ff">L M X J V S D</text>
+<text x="265" y="212" font-weight="700">Alarma</text><text x="265" y="234">09:00 · Editar</text><text x="265" y="268">L M X J V S D</text>
+<text x="524" y="102" font-size="23" fill="#a3d3ff" font-weight="700">03:35 pm</text><text x="524" y="126">Fecha</text>
+<circle cx="558" cy="195" r="29" fill="#35556a" stroke="#a3d3ff" stroke-width="3"/>
+<path d="M558 176V195L572 203" fill="none" stroke="#e9f2fb" stroke-width="3" stroke-linecap="round"/>
+<text x="596" y="192">Cronómetro</text><text x="596" y="212">00:00.00</text>
+<text x="913" y="87" text-anchor="end" fill="#a3d3ff" font-weight="700">Aceptar</text>
+<text x="746" y="128">Hora y minutos</text><text x="746" y="165" font-size="25" font-weight="700">07 : 30 am</text>
+<text x="746" y="218">Repetición</text><text x="746" y="245" fill="#a3d3ff">L M X J V S D</text><text x="746" y="286">Estado</text>
+</g>
+<path d="M438 116 C470 116 467 116 493 116" fill="none" stroke="#80c5ff" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="22" y="365" font-size="14" fill="#b8c9da">Editar expande la tarjeta en su columna. Las demás se desplazan y salen del área visible.</text>
+</g>
+</svg>

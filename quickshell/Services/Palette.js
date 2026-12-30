@@ -2,8 +2,17 @@
 var black = "#000000";
 var defaultSeed = "#1745ff";
 var presets = [
-    {label:"Azul", seed:defaultSeed},
+    {label:"Rojo", seed:"#c43c47"},
+    {label:"Naranja", seed:"#bf5700"},
+    {label:"Ámbar", seed:"#a66a00"},
+    {label:"Lima", seed:"#617d16"},
     {label:"Verde", seed:"#00876b"},
+    {label:"Turquesa", seed:"#007e87"},
+    {label:"Azul", seed:defaultSeed},
+    {label:"Índigo", seed:"#4848b9"},
+    {label:"Violeta", seed:"#7744bd"},
+    {label:"Magenta", seed:"#a936a5"},
+    {label:"Rosa", seed:"#c43773"},
     {label:"Coral", seed:"#c34c35"}
 ];
 function fallback() {

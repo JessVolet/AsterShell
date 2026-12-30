@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
 import QtQuick.Window
+import Quickshell
 import Quickshell.Io
 
 // Render the artwork and its alpha edge once at the display's physical size.
@@ -22,8 +24,7 @@ Item {
         if (!source.toString()) { renderedUrl=""; return }
         if (worker.running || pixelWidth < 1 || pixelHeight < 1) return
         runningKey=requestKey
-        const script=decodeURIComponent(Qt.resolvedUrl("../Services/render_library_artwork.py").toString().replace(/^file:\/\//,""))
-        worker.command=["python3",script,source.toString(),String(pixelWidth),String(pixelHeight),String(pixelRadius)]
+        worker.command=[(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","art",source.toString(),String(pixelWidth),String(pixelHeight),String(pixelRadius)]
         worker.running=true
     }
     onRequestKeyChanged: debounce.restart()

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../../Widgets"
+import "../InternalApps.js" as Apps
 import "../../Services/HomeLayout.js" as Home
 import "../Library/LibraryModel.js" as LibraryModel
 
@@ -11,14 +12,20 @@ Item {
     required property var preferences
     required property var services
     required property var backend
+    function debugTargetRect(target) { return board.debugTargetRect(target) }
     property alias shelf: homeShelf
     readonly property real boardWidth: board.width
     readonly property real boardHeight: board.height
     readonly property real headingRight: Math.min(width-48, homeSubtitle.x+Math.min(homeSubtitle.implicitWidth,360)+24)
     required property bool glassMode
+    property Item xrayBackdrop
+    property Item surfaceBackdrop
+    property var frameSettings: ({})
     signal editRequested(string tab)
     anchors.fill: parent
-    opacity: ["library","system","recent"].indexOf(surface.shellRoot.displayPanel) >= 0 ? 1-surface.shellRoot.panelProgress : 1
+    readonly property var foregroundApp: Apps.descriptor(surface.shellRoot.contentPanel)
+    opacity: foregroundApp && (foregroundApp.lifecycle === "hosted" || foregroundApp.lifecycle === "resident")
+        ? 1-surface.shellRoot.contentProgress : 1
     enabled: surface.shellRoot.panel === ""
     readonly property var focusedTile: surface.shellRoot.widget(surface.shellRoot.selectedId)
     readonly property bool focusedGame: !surface.shellRoot.editing && focusedTile && focusedTile.type === "game"
@@ -63,6 +70,9 @@ Item {
         theme: surface.theme
         reduceMotion: surface.preferences.reduceMotion
         glassMode: surface.glassMode
+        xrayBackdrop: surface.xrayBackdrop
+        surfaceBackdrop: surface.surfaceBackdrop
+        frameSettings: surface.frameSettings
         onSettingsRequested: function(id) {
             surface.shellRoot.selectedId=id
             surface.editRequested("element")

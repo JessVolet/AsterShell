@@ -20,7 +20,13 @@ Item {
     required property var backend
     required property var frameSettings
     required property var framePreferences
+    property Item wallpaperSource
+    property Item surfaceBackdrop
+    property var frameDockRegistry
+    property bool wallpaperAvailable: false
+    property url previewWallpaperUrl
     required property var lockService
+    property var hapticService: null
     required property var updates
     required property var shellBackend
     required property bool fullscreen
@@ -32,7 +38,12 @@ Item {
     property alias manager: libraryManager
     property alias assets: librarySettings
     property alias media: mediaPopup
-    property alias history: historyView
+    readonly property var history: appHost.app
+    readonly property var internalApp: appHost.descriptor && shellRoot.panel === appHost.descriptor.id ? appHost.app : null
+    readonly property bool connectedAppHeader: appHost.connectedHeader
+    readonly property real appHeadingRight: appHost.frameHeadingRight
+    readonly property real appActionsLeft: appHost.frameActionsLeft
+    readonly property bool systemFrameActive: shellRoot.contentPanel === "system"
     property alias notes: notesPanel
     property alias overlay: overlayPreview
     property alias lockPreview: lockPreview
@@ -97,11 +108,12 @@ Item {
     }
     NotesPanel {
         id: notesPanel
+        enabled: surface.shellRoot.panel !== "status"
         anchors.fill: parent
         z: 10
-        visible: surface.shellRoot.displayPanel === "notes" && surface.shellRoot.panelProgress > 0
+        visible: surface.shellRoot.contentPanel === "notes" && surface.shellRoot.contentProgress > 0
         theme: surface.theme
-        progress: surface.shellRoot.panelProgress
+        progress: surface.shellRoot.contentProgress
         originX: surface.shellRoot.panelOriginX
         originY: surface.shellRoot.panelOriginY
         notesText: surface.preferences.notesText
@@ -110,6 +122,7 @@ Item {
     }
     LibraryView {
         id: libraryView
+        enabled: surface.shellRoot.panel !== "status"
         onPinRequested: function(game) {
             const ok=surface.shellRoot.addHomeItem("game",{gameId:game.id,title:game.title,
                 iconUrl:LibraryModel.asset(game.cover_path || game.iconUrl || game.icon_url),
@@ -127,42 +140,51 @@ Item {
         reduceMotion: surface.preferences.reduceMotion
         motionMs: surface.frameSettings.motionMs
         onAssetsEdited: function(json) { surface.preferences.libraryAssetsJson=json }
-        visible: surface.shellRoot.displayPanel === "library" && surface.shellRoot.panelProgress > 0
-        opacity: surface.shellRoot.panelProgress
-        scale: Motion.screenScale(surface.shellRoot.panelProgress,surface.preferences.reduceMotion)
-        onCloseRequested: { surface.shellRoot.panel = ""; surface.shellRoot.forceActiveFocus() }
+        visible: surface.shellRoot.contentPanel === "library" && surface.shellRoot.contentProgress > 0
+        opacity: surface.shellRoot.contentProgress
+        scale: Motion.screenScale(surface.shellRoot.contentProgress,surface.preferences.reduceMotion)
+        onCloseRequested: surface.shellRoot.closeHostedApp()
         onManageRequested: function(mode) { surface.shellRoot.openLibraryManager(mode) }
     }
     MediaPopup {
         id: mediaPopup
+        enabled: surface.shellRoot.panel !== "status"
         anchors.fill: parent
         z: 16
         theme: surface.theme
         services: surface.services
         rightInset: 24
-        progress: surface.shellRoot.displayPanel === "media" ? surface.shellRoot.panelProgress : 0
-        visible: surface.shellRoot.displayPanel === "media" && surface.shellRoot.panelProgress > 0
+        progress: surface.shellRoot.contentPanel === "media" ? surface.shellRoot.contentProgress : 0
+        visible: surface.shellRoot.contentPanel === "media" && surface.shellRoot.contentProgress > 0
         onCloseRequested: { surface.shellRoot.panel = ""; surface.shellRoot.forceActiveFocus() }
         onAudioSettingsRequested: surface.shellRoot.openSystem("audio")
     }
     SystemCenter {
         id: systemCenter
-        x: 36; y: 88; width: parent.width-72; height: parent.height-112
+        hapticService: surface.hapticService
+        enabled: surface.shellRoot.panel !== "status"
+        anchors.fill: parent
         z: 14
         theme: surface.theme
         backend: surface.backend
         systemData: surface.services
         updates: surface.updates
         shellBackend: surface.shellBackend
+        notificationService: surface.shellRoot.notificationService
         sleepLock: surface.lockService
         preferences: surface.preferences
         framePreferences: surface.framePreferences
+        frameDockRegistry: surface.frameDockRegistry
+        surfaceBackdrop: surface.surfaceBackdrop
+        wallpaperSource: surface.wallpaperSource
+        wallpaperAvailable: surface.wallpaperAvailable
+        previewWallpaperUrl: surface.previewWallpaperUrl
         effectiveScale: Viewport.effectivePercent(surface.shellRoot.width,surface.shellRoot.height,surface.preferences.uiScalePercent)
         fullscreen: surface.fullscreen
-        visible: surface.shellRoot.displayPanel === "system" && surface.shellRoot.panelProgress > 0
-        opacity: surface.shellRoot.panelProgress
-        scale: Motion.screenScale(surface.shellRoot.panelProgress,surface.preferences.reduceMotion)
-        onCloseRequested: { surface.shellRoot.panel=""; surface.shellRoot.forceActiveFocus() }
+        visible: surface.shellRoot.contentPanel === "system" && surface.shellRoot.contentProgress > 0
+        opacity: surface.shellRoot.contentProgress
+        scale: Motion.screenScale(surface.shellRoot.contentProgress,surface.preferences.reduceMotion)
+        onCloseRequested: surface.shellRoot.closeHostedApp()
         onExternalRequested: function(destination) {
             if (destination === "home") { surface.shellRoot.panel=""; surface.shellRoot.forceActiveFocus() }
             else surface.shellRoot.openAction(destination,({}))
@@ -197,18 +219,19 @@ Item {
         }
         onCancelled: surface.shellRoot.closeLibrarySettings()
     }
-    SessionHistory {
-        id: historyView
+    InternalAppHost {
+        id: appHost
         anchors.fill: parent
-        anchors.margins: 24
-        anchors.topMargin: 86
         z: 12
+        shellRoot: surface.shellRoot
         theme: surface.theme
         backend: surface.backend
-        visible: surface.shellRoot.displayPanel === "recent" && surface.shellRoot.panelProgress > 0
-        opacity: surface.shellRoot.panelProgress
-        scale: Motion.screenScale(surface.shellRoot.panelProgress,surface.preferences.reduceMotion)
-        onCloseRequested: { surface.shellRoot.panel = ""; surface.shellRoot.forceActiveFocus() }
+        software: surface.services.software
+        preferences: surface.preferences
+        frameSettings: surface.frameSettings
+        xrayBackdrop: surface.wallpaperSource
+        surfaceBackdrop: surface.surfaceBackdrop
+        frameDockRegistry: surface.frameDockRegistry
     }
     SessionOverlay {
         id: overlayPreview

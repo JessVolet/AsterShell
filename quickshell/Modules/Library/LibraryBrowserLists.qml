@@ -27,6 +27,12 @@ Item {
     signal gameChosen(int index)
     signal folderStep(int delta)
 
+    function debugTargetRect(target) {
+        const item = focusZone === 1 ? rail.currentItem : focusZone === 0 ? list.currentItem : null
+        if (!item) return null
+        const p=item.mapToItem(target,0,0)
+        return Qt.rect(p.x,p.y,item.width,item.height)
+    }
     function forwardWheel(event) {
         const delta = event.angleDelta.y || event.pixelDelta.y
         if (delta) folderStep(delta < 0 ? 1 : -1)
@@ -136,6 +142,26 @@ Item {
             required property int index
             readonly property real artSize: Model.rowSize(modelData, width, root.settingsFor(modelData))
             readonly property bool chosen: index === root.gameIndex && root.focusZone === 0
+            property real entrance: 1
+            function enter() {
+                delay.stop(); reveal.stop()
+                if (root.reduceMotion) { entrance=1; return }
+                entrance=0
+                delay.interval=Math.min(root.theme.tokens.motion.normal,Math.max(0,index)*root.theme.tokens.motion.fast/6)
+                delay.restart()
+            }
+            Component.onCompleted: enter()
+            Connections {
+                target: root
+                function onFolderIndexChanged() { row.enter() }
+            }
+            Timer { id: delay; onTriggered: reveal.restart() }
+            NumberAnimation {
+                id: reveal; target: row; property: "entrance"
+                to: 1; duration: root.theme.tokens.motion.normal; easing.type: Easing.OutCubic
+            }
+            opacity: entrance
+            transform: Translate { y: root.reduceMotion ? 0 : (1-row.entrance)*10 }
             width: list.width
             height: Model.rowHeight(artSize) - list.spacing
             Rectangle {

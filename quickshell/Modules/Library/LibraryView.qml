@@ -4,6 +4,8 @@ import QtQuick.Window
 import "LibraryModel.js" as Model
 import "LibraryCanvas.js" as Renderer
 import "../../Services/NavigationMotion.js" as Motion
+import "../../Motion" as Physics
+import "../../Widgets" as Widgets
 
 // One canvas owns the entire library presentation and its frame-local hit regions.
 Item {
@@ -13,6 +15,14 @@ Item {
     property bool reduceMotion: false
     property int motionMs: 250
     property real renderScale: 1
+    property int previousFolder: 0
+    onFolderIndexChanged: {
+        const direction=Math.sign(folderIndex-previousFolder)
+        previousFolder=folderIndex
+        bannerSpring.snapTo(reduceMotion ? 0 : direction)
+        bannerSpring.retarget(0)
+    }
+    Physics.SpatialSpring { id: bannerSpring; reduceMotion: view.reduceMotion }
     required property var frameSettings
     readonly property bool detailOpen: !!selected
     onDetailOpenChanged: detailMotion.restart()
@@ -71,6 +81,9 @@ Item {
         const b=Renderer.bounds(width,height)
         return Renderer.layout(b.w,b.h)
     }
+    readonly property bool frameHeaderActive: !selected
+    readonly property real frameHeadingRight: heading.x + heading.width + 12
+    readonly property real frameActionsLeft: !selected && !gridLayout.narrow ? actionsRow.x - 12 : 0
     function heroFor(g) { return g ? Model.asset(settingsFor(g).banner || g.bannerUrl || g.banner_url || g.hero_path || g.bgUrl) : "" }
     function editAssets() {
         const target=selected || game
@@ -80,6 +93,21 @@ Item {
             banner:Model.asset(target.bannerUrl || target.banner_url || target.hero_path || target.bgUrl),
             bg:Model.asset(target.bgUrl || target.bg_url)}
         assetEditor.open(settingsFor(target),inheritedFor(target))
+    }
+    function debugTargetRect(target) {
+        if (!selected && focusZone !== 2) return browserLists.debugTargetRect(target)
+        if (!selected && focusZone === 2 && actionIndex >= 4 && !gridLayout.narrow) {
+            const item=headerButtons.itemAt(actionIndex-4)
+            if (item) {
+                const p=item.mapToItem(target,0,0)
+                return Qt.rect(p.x,p.y,item.width,item.height)
+            }
+        }
+        const hit=selected ? hits.find(h => h.action === "tab" && h.value === tab) :
+            hits.find(h => h.action === ["detail","play","pin","editAssets","add","scrape","settings"][actionIndex])
+        if (!hit) return null
+        const p=view.mapToItem(target,hit.x,hit.y)
+        return Qt.rect(p.x,p.y,hit.w,hit.h)
     }
     function assetGamepadPress(code) { assetEditor.gamepadPress(code) }
     readonly property var scene: ({
@@ -123,6 +151,7 @@ Item {
         NumberAnimation { duration: view.theme.tokens.motion.normal; easing.type: Easing.OutCubic }
     }
     function selectFolder(i) { controller.selectFolder(i) }
+    function stepTab(delta) { controller.changeTab(controller.tab + delta) }
     function gamepadMove(dx,dy) { controller.gamepadMove(dx,dy) }
     function scrollBy(amount) { controller.scrollBy(amount) }
     function gamepadAccept() { controller.gamepadAccept() }
@@ -206,15 +235,28 @@ Item {
             view.hits=Renderer.draw(c,view.width,view.height,view.scene,view.ink,view.imageReady)
         }
     }
+    Widgets.GameCover {
+        readonly property var bounds: Renderer.bounds(view.width,view.height)
+        readonly property var banner: Renderer.previewBanner(bounds.w,bounds.h,view.scene.iconSize)
+        x: bounds.x+(banner ? banner.x : 0); y: bounds.y+(banner ? banner.y : 0)
+        width: banner ? banner.w : 0; height: banner ? banner.h : 0
+        visible: !view.selected && !!view.game && !!banner && ready
+        source: view.heroFor(view.game)
+        radius: 12
+        contain: view.scene.bannerFit === "contain"
+        parallaxEnabled: !view.reduceMotion
+        parallax: bannerSpring.value
+    }
     Rectangle {
         id: heading
         readonly property var bounds: Renderer.bounds(view.width,view.height)
         visible: !view.selected
-        x: bounds.x; y: bounds.y
-        width: Math.min(bounds.w,headingTitle.implicitWidth + (view.game ? Math.min(420,gameTitleMetrics.advanceWidth)+14 : 0) + 24)
-        height: 44
-        radius: 12
-        color: view.theme.colors.surface
+        x: bounds.x + 12; y: 92
+        width: Math.max(1,Math.min(
+            view.gridLayout.narrow ? bounds.w-24 : actionsRow.x-x-80,
+            headingTitle.implicitWidth + (view.game ? Math.min(420,gameTitleMetrics.advanceWidth)+14 : 0) + 24))
+        height: 40
+        color: "transparent"
         TextMetrics {
             id: gameTitleMetrics
             font: gameHeading.font
@@ -309,6 +351,42 @@ Item {
         onFolderChosen: function(index) { view.action({action:"folder",value:index}); view.forceActiveFocus() }
         onGameChosen: function(index) { view.action({action:"game",value:index}); view.forceActiveFocus() }
         onFolderStep: function(delta) { view.selectFolder(view.folderIndex + delta) }
+    }
+    Row {
+        id: actionsRow
+        visible: !view.selected && !view.gridLayout.narrow
+        x: view.width - Renderer.bounds(view.width,view.height).x - 12 - width
+        y: 94
+        spacing: 8
+        z: 3
+        Repeater {
+            id: headerButtons
+            model: Renderer.headerActions()
+            delegate: Rectangle {
+                id: actionButton
+                required property var modelData
+                required property int index
+                readonly property bool focused: view.focusZone === 2 && view.actionIndex === index + 4
+                width: 96; height: 36; radius: 18
+                color: actionButton.focused ? view.theme.colors.primary_container : view.theme.colors.surface_container_high
+                border.width: actionButton.focused ? 2 : 0
+                border.color: view.theme.colors.primary
+                Text {
+                    anchors.centerIn: parent
+                    text: actionButton.modelData.label
+                    color: actionButton.focused ? view.theme.colors.on_primary_container : view.theme.colors.on_surface
+                    font.pixelSize: 14; font.weight: Font.DemiBold
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        view.action({action:actionButton.modelData.action})
+                        view.forceActiveFocus()
+                    }
+                }
+            }
+        }
     }
     AssetEditor {
         id: assetEditor

@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import qs.DCommon.Widgets as Dux
 import "../../Widgets"
 import "../../Services/ShellInfo.js" as Info
@@ -10,8 +12,39 @@ Item {
     required property var preferences
     required property var updates
     property var shellBackend: null
+    property var backend: null
+    property bool showLogs: false
+    property string logText: ""
+    property string checkoutRevision: ""
 
-    Flickable {
+    Process {
+        id: revisionReader
+        readonly property string sourceRoot: Quickshell.env("VSHELL_SOURCE_ROOT") || ""
+        command: sourceRoot ? ["git", "-C", sourceRoot, "describe", "--always", "--dirty"] : []
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim()) page.checkoutRevision = text.trim()
+        }
+    }
+    Component.onCompleted: if (revisionReader.sourceRoot) revisionReader.running = true
+
+    Process {
+        id: logReader
+        command: [Quickshell.env("VSHELL_EXECUTABLE") || "", "logs", "--lines", "120"]
+        stdout: StdioCollector {
+            onStreamFinished: page.logText = text.trim() || "Todavía no hay registros."
+        }
+        onExited: function(code) {
+            if (code !== 0) page.logText = "No se pudieron leer los registros."
+        }
+    }
+    Timer {
+        interval: 3000; repeat: true
+        running: page.showLogs
+        onTriggered: if (!logReader.running) logReader.running = true
+    }
+
+    SettingsFlickable {
+        reduceMotion: page.preferences.reduceMotion
         anchors.fill: parent
         contentWidth: width; contentHeight: body.implicitHeight+24
         clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -67,6 +100,25 @@ Item {
                 text: page.shellBackend && page.shellBackend.connected
                     ? "Supervisor Dux · "+(page.shellBackend.version || "Conectado")
                     : "Supervisor Dux desconectado"
+                color: page.theme.colors.on_surface_variant
+                font.pixelSize: 15
+            }
+            Text {
+                width: parent.width
+                text: "Revisión del código local · " + (page.checkoutRevision || "No disponible")
+                color: page.theme.colors.on_surface_variant
+                font.pixelSize: 15; wrapMode: Text.WordWrap
+            }
+            Text {
+                text: "Estado de servicios"
+                color: page.theme.colors.on_surface
+                font.pixelSize: 18; font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                text: "Dconsole · " + (page.backend
+                    ? (page.backend.connected ? "Conectado" : "Desconectado")
+                    : "Estado no disponible")
                 color: page.theme.colors.on_surface_variant
                 font.pixelSize: 15
             }
@@ -144,6 +196,34 @@ Item {
                 text: page.updates.installMessage
                 color: page.theme.colors.on_surface_variant
                 font.pixelSize: 16; wrapMode: Text.WordWrap
+            }
+            SettingAction {
+                theme: page.theme
+                label: page.showLogs ? "Ocultar registros" : "Monitor de registros"
+                description: "Consultar los últimos mensajes locales de V-Shell"
+                onTriggered: {
+                    page.showLogs = !page.showLogs
+                    if (page.showLogs && !logReader.running) logReader.running = true
+                }
+            }
+            Rectangle {
+                visible: page.showLogs
+                width: parent.width; height: 260; radius: 16
+                color: page.theme.colors.surface_container
+                Flickable {
+                    anchors.fill: parent; anchors.margins: 12
+                    clip: true
+                    contentWidth: width; contentHeight: logBody.height
+                    TextEdit {
+                        id: logBody
+                        width: parent.width
+                        text: page.logText
+                        readOnly: true; selectByMouse: true
+                        wrapMode: TextEdit.WrapAnywhere
+                        font.family: "monospace"; font.pixelSize: 13
+                        color: page.theme.colors.on_surface
+                    }
+                }
             }
         }
     }

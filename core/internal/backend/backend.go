@@ -4,6 +4,7 @@ package backend
 
 import (
 	"context"
+	"log"
 
 	"github.com/duxlabs-dev/dux-go/ipc"
 )
@@ -20,9 +21,17 @@ func Start(ctx context.Context, appID, version string) (*Backend, error) {
 	routes.Handle("version", func(_ context.Context, w *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
 		w.Respond(req.ID, map[string]any{"version": version, "apiVersion": 1})
 	})
+	capabilities := []string{"version"}
+	registerDesktopApps(routes)
+	capabilities = append(capabilities, "apps")
+	if err := registerSoftware(routes); err != nil {
+		log.Printf("software: %v", err)
+	} else {
+		capabilities = append(capabilities, "software")
+	}
 	b := &Backend{done: make(chan error, 1), cancel: cancel}
 	b.server = ipc.NewServer(ipc.Config{
-		AppName: appID, APIVersion: 1, Capabilities: []string{"version"},
+		AppName: appID, APIVersion: 1, Capabilities: capabilities,
 	}, routes.ServeIPC)
 	if err := b.server.Listen(); err != nil {
 		cancel()

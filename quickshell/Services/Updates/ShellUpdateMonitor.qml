@@ -31,8 +31,7 @@ Item {
         if (busy || !preferences.ready) return
         requestMode=mode
         stateName="checking"; message="Consultando GitHub…"; detail=""; remoteCommit=""
-        const script=decodeURIComponent(Qt.resolvedUrl("../check_shell_release.py").toString().replace(/^file:\/\//,""))
-        worker.command=["python3",script,Info.repository].concat(mode === "commits" ? ["--commits"] : [])
+        worker.command=[(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","check-update",Info.repository].concat(mode === "commits" ? ["--commits"] : [])
         worker.running=true
     }
     function receive(result) {
@@ -81,7 +80,6 @@ Item {
     }
     function runInstaller(action) {
         if (installer.running || worker.running) return
-        const script=decodeURIComponent(Qt.resolvedUrl("../install_shell_update.py").toString().replace(/^file:\/\//,""))
         installAction=action
         if (action !== "status") {
             previousWatchFiles=Quickshell.watchFiles
@@ -90,7 +88,7 @@ Item {
             installMessage=action === "rollback" ? "Restaurando versión anterior…" : "Descargando y aplicando…"
         }
         const target=requestMode === "commits" ? remoteCommit : detail
-        installer.command=["python3",script,action].concat(action === "install" ? [requestMode,target] : [])
+        installer.command=[(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","install-update",action].concat(action === "install" ? [requestMode,target] : [])
         installer.running=true
     }
     function installerResult(result) {

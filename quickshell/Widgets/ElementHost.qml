@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import "../Services/SurfaceColors.js" as Surfaces
 
 Item {
     id: host
@@ -13,7 +14,11 @@ Item {
     property real renderScale: 1
     property bool reduceMotion: false
     property bool glassMode: false
+    property Item xrayBackdrop
+    property Item surfaceBackdrop
+    property var frameSettings: ({})
     property bool inViewport: true
+    property bool externalFocus: false
     signal selectedRequested(string id)
     signal activated(string action, var payload)
     signal dragBegan(string id, real x, real y, real ox, real oy)
@@ -29,20 +34,21 @@ Item {
     readonly property var loadedContent: content.item
     readonly property int currentPage: loadedContent ? Number(loadedContent.pageIndex || 0) : -1
     readonly property var style: element.style || ({})
+    readonly property var material: Surfaces.elementMaterial(frameSettings,element)
     readonly property real corner: Math.max(8,Math.min(40,Number(style.radius) || 26))
     readonly property bool squareGame: element.type === "game" && Number(element.w || 1) <= Number(element.h || 1)
     readonly property real squareSize: Math.min(width,height)
-    readonly property color baseColor: /^#[0-9a-fA-F]{6}$/.test(style.background || "")
-        ? style.background : element.type === "library" ? theme.featureSurface
-        : theme.colors.surface_container_low
-    Rectangle {
+    readonly property color baseColor: Surfaces.element(theme,frameSettings,element)
+    SurfaceCard {
         anchors.centerIn: parent
         width: host.squareGame ? host.squareSize : host.width
         height: host.squareGame ? host.squareSize : host.height
-        radius: host.corner
-        color: host.glassMode && host.element.type !== "library" && host.element.type !== "game"
-            ? Qt.alpha(host.baseColor,0.89) : host.baseColor
-        Behavior on color { ColorAnimation { duration: 160 } }
+        cornerRadius: host.corner
+        theme: host.theme
+        settings: host.frameSettings
+        element: host.element
+        xrayBackdrop: host.xrayBackdrop
+        surfaceBackdrop: host.surfaceBackdrop
     }
     Item {
         anchors.fill: parent
@@ -60,6 +66,7 @@ Item {
             element: Qt.binding(function() { return host.element }),
             services: Qt.binding(function() { return host.services }),
             theme: Qt.binding(function() { return host.theme }),
+            frameSettings: Qt.binding(function() { return host.frameSettings }),
             renderScale: Qt.binding(function() { return host.renderScale })
         })
     }
@@ -80,7 +87,7 @@ Item {
         width: host.squareGame ? host.squareSize : host.width
         height: host.squareGame ? host.squareSize : host.height
         z: 3
-        active: host.selected && !host.editing
+        active: host.selected && !host.editing && !host.externalFocus
         color: host.element.type === "library" ? host.theme.featureText : host.theme.colors.primary
         reduceMotion: host.reduceMotion
         inset: 3

@@ -59,14 +59,17 @@ Item {
                         onTriggered: editor.preferences.setValue("islandWidget","media")
                     }
                 }
+                GlassSettings {
+                    width: parent.width
+                    theme: editor.theme
+                    preferences: editor.preferences
+                }
                 Repeater {
                     model: [
                         {key:"tabWidth",label:"Ancho de isla",unit:"px"},
                         {key:"panelWidth",label:"Ancho del panel",unit:"px"},
                         {key:"notchRadius",label:"Radio de muesca",unit:"px"},
-                        {key:"frameRadius",label:"Radio exterior",unit:"px"},
-                        {key:"glassOpacity",label:"Opacidad del vidrio",unit:"%"},
-                        {key:"blurRadius",label:"Desenfoque",unit:"px"},
+                        {key:"frameRadius",label:"Radio de CardInicio",unit:"px"},
                         {key:"motionMs",label:"Duración del movimiento",unit:"ms"}
                     ]
                     delegate: Column {

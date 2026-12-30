@@ -14,9 +14,10 @@ Item {
     signal commandRequested(string command, var value)
     signal navigateRequested(string section)
     signal textEntryRequested(var field, string value, bool secret)
-    Flickable {
+    SettingsFlickable {
         id: scroll
-        anchors.fill: parent
+        reduceMotion: page.preferences.reduceMotion
+        anchors.fill: parent; anchors.margins: 24
         contentWidth: width; contentHeight: body.implicitHeight+24
         clip: true; boundsBehavior: Flickable.StopAtBounds
         Column {
@@ -26,59 +27,113 @@ Item {
                 width: parent.width
                 text: page.section==="appearance" ? "Apariencia" :
                       page.section==="display" ? "Pantalla e interfaz" :
+                      page.section==="datetime" ? "Fecha y hora" :
+                      page.section==="security" ? "Seguridad y cuenta" :
                       page.section==="controls" ? "Controles" : "Biblioteca"
                 color: page.theme.colors.on_surface; font.pixelSize: 30; font.weight: Font.Bold
             }
             Column {
-                width: parent.width; spacing: 10; visible: page.section==="appearance"
+                width: parent.width; spacing: 12; visible: page.section==="datetime"
                 Text {
-                    width: parent.width; text: "Tema"
-                    color: page.theme.colors.on_surface_variant; font.pixelSize: 16
+                    width: parent.width
+                    text: Qt.locale("es_ES").toString(new Date(), "dddd d MMMM yyyy")
+                    color: page.theme.colors.on_surface_variant
+                    font.pixelSize: 18
+                }
+                AsterSegmentedControl {
+                    theme: page.theme
+                    options: [{id:"24",label:"24 horas"},{id:"12",label:"12 horas"}]
+                    value: page.preferences.clockTwelveHour ? "12" : "24"
+                    onSelected: function(value) { page.preferences.clockTwelveHour = value === "12" }
+                }
+                SettingToggle {
+                    theme: page.theme; label: "Mostrar segundos"
+                    description: "Incluir segundos en el reloj de la shell"
+                    checked: page.preferences.clockSeconds
+                    onToggled: function(value) { page.preferences.clockSeconds = value }
+                }
+                TimezoneSettings {
+                    width: parent.width
+                    theme: page.theme
+                    onTextEntryRequested: function(field, value, secret) { page.textEntryRequested(field, value, secret) }
+                }
+            }
+            Column {
+                width: parent.width; spacing: 12; visible: page.section==="appearance"
+                Text {
+                    width: parent.width; text: "Tema de la interfaz"
+                    color: page.theme.colors.on_surface; font.pixelSize: 20; font.weight: Font.DemiBold
+                }
+                AsterSegmentedControl {
+                    theme: page.theme
+                    options: [{id:"amoled",label:"AMOLED"},{id:"dark",label:"Oscuro"},{id:"light",label:"Claro"}]
+                    value: page.theme.appearance
+                    onSelected: function(value) { page.commandRequested("mode",value) }
+                }
+                Text {
+                    width: parent.width; text: "Color de acento"
+                    color: page.theme.colors.on_surface; font.pixelSize: 20; font.weight: Font.DemiBold
+                }
+                Text {
+                    width: parent.width; text: "Elige una paleta para los controles y las superficies."
+                    color: page.theme.colors.on_surface_variant; font.pixelSize: 15; wrapMode: Text.WordWrap
                 }
                 Flow {
-                    width: parent.width; spacing: 8
-                    Repeater {
-                        model: [{id:"amoled",label:"AMOLED"},{id:"dark",label:"Oscuro"},{id:"light",label:"Claro"}]
-                        delegate: ActionChip {
-                            required property var modelData
-                            theme: page.theme; label: modelData.label
-                            checked: page.theme.appearance===modelData.id
-                            onTriggered: page.commandRequested("mode",modelData.id)
-                        }
-                    }
-                }
-                Flow {
-                    width: parent.width; spacing: 8
+                    width: parent.width; spacing: 6
                     Repeater {
                         model: page.theme.presets
-                        delegate: ActionChip {
+                        delegate: AsterColorSwatch {
                             required property var modelData
-                            theme: page.theme; label: modelData.label
+                            theme: page.theme; label: modelData.label; sample: modelData.seed
                             checked: page.preferences.themeSeed===modelData.seed && !page.preferences.useWallpaperColors
                             onTriggered: page.commandRequested("theme",modelData.seed)
                         }
                     }
                 }
-                SettingAction {
-                    theme: page.theme; label: "Elegir wallpaper"; description: "Imagen de fondo de la shell"
-                    onTriggered: page.commandRequested("wallpaper",null)
+                Rectangle { width: parent.width; height: 1; color: page.theme.colors.outline_variant }
+                Text {
+                    width: parent.width; text: "Fondo"
+                    color: page.theme.colors.on_surface; font.pixelSize: 20; font.weight: Font.DemiBold
+                }
+                AsterHeroPreview {
+                    width: parent.width; theme: page.theme
+                    visible: !!page.preferences.backgroundUrl
+                    imageUrl: page.preferences.backgroundUrl || ""
+                    title: "Fondo actual"
                 }
                 SettingAction {
-                    theme: page.theme; label: "Colores del wallpaper"; trailing: page.preferences.useWallpaperColors ? "Sí" : "No"
+                    theme: page.theme; label: "Elegir wallpaper"; iconName: "photos"; description: "Imagen de fondo de la shell"
+                    onTriggered: page.commandRequested("wallpaper",null)
+                }
+                SettingToggle {
+                    theme: page.theme; label: "Colores del wallpaper"
+                    description: "Generar la paleta a partir del fondo elegido"
+                    checked: page.preferences.useWallpaperColors
                     enabled: !!page.preferences.backgroundUrl
-                    onTriggered: page.commandRequested("wallpaperColors",!page.preferences.useWallpaperColors)
+                    onToggled: function(value) { page.commandRequested("wallpaperColors",value) }
                 }
                 SettingAction {
                     theme: page.theme; label: "Quitar wallpaper"; enabled: !!page.preferences.backgroundUrl
                     onTriggered: page.commandRequested("clearWallpaper",null)
                 }
-                SettingAction {
+                SettingToggle {
                     theme: page.theme; label: "Fondo del juego enfocado"
                     description: "Cambia el wallpaper al seleccionar un juego en Inicio"
-                    trailing: page.preferences.focusWallpaper ? "Sí" : "No"
-                    onTriggered: page.preferences.focusWallpaper=!page.preferences.focusWallpaper
+                    checked: page.preferences.focusWallpaper
+                    onToggled: function(value) { page.preferences.focusWallpaper=value }
                 }
-
+                Rectangle { width: parent.width; height: 1; color: page.theme.colors.outline_variant }
+                SettingAction {
+                    theme: page.theme; label: "Superficies y vidrio"; iconName: "palette"
+                    description: "Material del frame y de los elementos, con vista previa"
+                    onTriggered: page.navigateRequested("appearance:surfaces")
+                }
+                SettingToggle {
+                    theme: page.theme; label: "AquaSimu"
+                    description: "Ondas breves al tocar o cambiar de página"
+                    checked: page.preferences.aquaEnabled
+                    onToggled: function(value) { page.preferences.aquaEnabled=value }
+                }
             }
             Column {
                 width: parent.width; spacing: 10; visible: page.section==="display"
@@ -101,15 +156,15 @@ Item {
                     trailing: page.fullscreen ? "Sí" : "No"
                     onTriggered: page.commandRequested("fullscreen",null)
                 }
-                SettingAction {
+                SettingToggle {
                     theme: page.theme; label: "Animaciones reducidas"
                     description: "Reduce el movimiento de las transiciones."
-                    trailing: page.preferences.reduceMotion ? "Sí" : "No"
-                    onTriggered: page.preferences.reduceMotion=!page.preferences.reduceMotion
+                    checked: page.preferences.reduceMotion
+                    onToggled: function(value) { page.preferences.reduceMotion=value }
                 }
                 SettingAction {
                     theme: page.theme; label: "Frame e isla"; description: "Muescas, vidrio y duración del movimiento"
-                    onTriggered: page.commandRequested("frame",null)
+                    onTriggered: page.navigateRequested("appearance:surfaces")
                 }
                 SettingAction {
                     theme: page.theme; label: "Editar inicio"; description: "Distribución de widgets"
@@ -123,6 +178,21 @@ Item {
                     text: "A confirma, B vuelve y la cruceta mueve el foco. Los mismos controles funcionan con flechas y Enter."
                     color: page.theme.colors.on_surface_variant; font.pixelSize: 16
                 }
+                SettingToggle {
+                    theme: page.theme; label: "Depuración del mando"
+                    description: "Mostrar botones, movimientos y destino del foco sobre la interfaz."
+                    checked: page.preferences.gamepadDebug
+                    onToggled: function(value) { page.preferences.gamepadDebug=value }
+                }
+                SettingAction {
+                    theme: page.theme; label: "Vibración"
+                    description: "Intensidad y prueba del mando."
+                    onTriggered: page.navigateRequested("haptics")
+                }
+                SettingAction {
+                    theme: page.theme; label: "Mandos conectados"
+                    onTriggered: page.navigateRequested("devices")
+                }
                 SettingAction {
                     theme: page.theme; label: "Desbloqueo por deslizamiento"
                     checked: page.preferences.unlockMode==="swipe"; trailing: checked ? "✓" : ""
@@ -134,28 +204,23 @@ Item {
                     onTriggered: page.preferences.unlockMode="buttons"
                 }
                 SettingAction {
-                    theme: page.theme; label: "Bloquear sesión"
-                    description: "Abrir el bloqueo real con autenticación del sistema"
-                    enabled: page.sleepLock.connected
-                    onTriggered: page.commandRequested("lockSession",null)
-                }
-                SettingAction {
-                    theme: page.theme; label: "Bloquear al suspender"
-                    description: page.sleepLock.inhibited ? "Protección de suspensión activa"
-                        : page.sleepLock.sleepAvailable ? "Usar logind para bloquear antes de suspender"
-                        : "Requiere logind y python-dbus-next"
-                    checked: page.preferences.lockOnSleep
-                    trailing: checked ? "Sí" : "No"
-                    enabled: page.sleepLock.connected && (page.sleepLock.sleepAvailable || checked)
-                    onTriggered: page.preferences.lockOnSleep=!page.preferences.lockOnSleep
-                }
-                SettingAction {
-                    theme: page.theme; label: "Vista de bloqueo"; description: "Previsualizar el diseño"
-                    onTriggered: page.commandRequested("lock",null)
+                    theme: page.theme; label: "Seguridad y cuenta"
+                    description: "Bloqueo de sesión y protección al suspender"
+                    onTriggered: page.navigateRequested("security")
                 }
                 SettingAction {
                     theme: page.theme; label: "Mando en Dconsole"; description: "Sensibilidad, vibración y suspensión"
                     onTriggered: page.navigateRequested("dc:gamepad")
+                }
+            }
+            Column {
+                width: parent.width; spacing: 10; visible: page.section==="security"
+                SecurityPage {
+                    width: parent.width
+                    theme: page.theme
+                    preferences: page.preferences
+                    sleepLock: page.sleepLock
+                    onCommandRequested: function(command,value) { page.commandRequested(command,value) }
                 }
             }
             Column {

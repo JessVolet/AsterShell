@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import "../../Services/Viewport.js" as Viewport
 import "../../Services/SurfaceColors.js" as Surfaces
+import "../../Widgets"
 
 // Click-through rounded OS perimeter Frame shown outside the Aster Shell
 // launcher, using the same OddEvenFill cutout silhouette as FrameSurface.
@@ -22,6 +24,8 @@ PanelWindow {
     property bool userEnabled: true
     property real borderThickness: 8
     property real frameOpacity: 1.0
+    property url wallpaperUrl
+    property color wallpaperBaseColor: "transparent"
     property real cornerRadius: 24
     property real islandProgress: 0
     property rect islandRect: Qt.rect(0, 0, 0, 0)
@@ -151,6 +155,48 @@ PanelWindow {
         scale: miniFrame.uiScale
         transformOrigin: Item.TopLeft
         opacity: miniFrame.frameFade
+
+        // Match FrameSurface's wallpaper sampling and blur. Keep the source
+        // in this window's scene graph so it works across Wayland surfaces.
+        Item {
+            id: wallpaperSource
+            anchors.fill: parent
+            visible: false
+            WallpaperLayer {
+                id: miniWallpaper
+                anchors.fill: parent
+                baseColor: miniFrame.wallpaperBaseColor
+                baseUrl: miniFrame.wallpaperUrl
+                reduceMotion: miniFrame.reduceMotion
+            }
+        }
+        Shape {
+            id: wallpaperMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillRule: ShapePath.OddEvenFill
+                strokeColor: "transparent"
+                fillColor: "white"
+                PathSvg {
+                    path: miniFrame.cutoutPath(stage.width, stage.height,
+                        miniFrame.borderThickness, miniFrame.cornerRadius)
+                }
+            }
+        }
+        MultiEffect {
+            anchors.fill: parent
+            visible: GraphicsInfo.api !== GraphicsInfo.Software && miniFrame.effectiveOpacity < 1
+            source: miniWallpaper.rawSource
+            blurEnabled: !!miniFrame.frameSettings && miniFrame.frameSettings.frameBlurRadius > 0
+            blurMax: Math.max(2, miniFrame.frameSettings ? miniFrame.frameSettings.frameBlurRadius || 0 : 0)
+            blur: 1
+            autoPaddingEnabled: false
+            maskEnabled: true
+            maskSource: wallpaperMask
+        }
 
         Shape {
             anchors.fill: parent

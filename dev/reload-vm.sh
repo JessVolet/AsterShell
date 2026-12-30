@@ -58,8 +58,15 @@ for w in json.load(sys.stdin):
 done
 
 if [[ -n "$win_id" ]]; then
-    niri msg action fullscreen-window --id "$win_id"
-    echo "Aster Shell reiniciada en fullscreen (window id $win_id)."
+    sleep 0.6
+    niri msg action focus-window --id "$win_id" 2>/dev/null || true
+    # Request fullscreen idempotently. Window width cannot establish the
+    # fullscreen state on outputs with different sizes or exclusive zones.
+    if ! quickshell ipc --path "$HOME/$remote_path/quickshell" --any-display call vshell ensureFullscreen; then
+        echo "No se pudo solicitar pantalla completa a Aster Shell." >&2
+        exit 1
+    fi
+    echo "Pantalla completa solicitada a Aster Shell (window id $win_id)."
 else
     echo "Shell reiniciada, pero no se detectó la ventana 'Aster Shell' para fullscreen." >&2
     exit 1

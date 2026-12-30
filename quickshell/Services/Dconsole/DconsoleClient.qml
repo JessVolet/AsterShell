@@ -42,11 +42,21 @@ Item {
         if (!isolated || Quickshell.env("ASTER_NIRI_GRAB_GAMEPAD") === "1")
             overlayRequest = request("overlay.active", {active:active})
     }
+    property var pendingLaunchGame: null
+    property bool workspaceRouting: !!Quickshell.env("NIRI_SOCKET")
+    function restoreHomeWorkspace() {
+        if (workspaceRouting && !workspaceReturn.running && Quickshell.env("VSHELL_EXECUTABLE"))
+            workspaceReturn.running = true
+    }
     function launchGame(game) {
         if (!game || !connected) return "Dconsole no está conectado."
         if (isolated && (!game.launch_uri || String(game.launch_uri).includes("://")))
             return "Este lanzamiento por URI puede abrir el juego en la sesión anfitriona."
-        request("library.launch", {game_id:game.id})
+        if (pendingLaunchGame || (session && workspaceRouting)) return "Ya hay un juego activo o iniciándose."
+        if (workspaceRouting) {
+            pendingLaunchGame = game.id
+            workspaceFocus.running = true
+        } else request("library.launch", {game_id:game.id})
         return ""
     }
     onConnectedChanged: {
@@ -125,7 +135,9 @@ Item {
             if (!error) recentSessions = msg.data && msg.data.sessions ? msg.data.sessions : []
         }
         if (action === "session.active" && !error) {
+            const previousSession = session
             session = msg.data && msg.data.active ? msg.data.session : null
+            if (previousSession && !session) restoreHomeWorkspace()
             if (!session) activeGame = null
             else if (!activeGame || activeGame.id !== session.game_id)
                 request("library.detail", {game_id:session.game_id})
@@ -133,6 +145,7 @@ Item {
         if (action === "library.detail" && !error && msg.data && msg.data.game &&
                 session && msg.data.game.id === session.game_id)
             activeGame = msg.data.game
+        if (action === "library.launch" && error) restoreHomeWorkspace()
         if (error) feedback = error
         responseReceived(msg.id, action, msg.data, error)
         completed(action, msg.data, error)
@@ -156,6 +169,25 @@ Item {
         if (socketPath && !connected && !probe.running) probe.running = true
     }
     Component.onCompleted: probeSocket()
+    Process {
+        id: workspaceFocus
+        command: ["niri", "msg", "action", "focus-workspace", "juegos"]
+        onExited: function(code) {
+            const gameId = client.pendingLaunchGame
+            client.pendingLaunchGame = null
+            if (gameId === null) return
+            if (code === 0 && client.connected) client.request("library.launch", {game_id:gameId})
+            else {
+                const error = "No se pudo abrir el espacio Juegos. Revisa la configuración de Niri."
+                client.feedback = error
+                client.responseReceived("", "library.launch", null, error)
+            }
+        }
+    }
+    Process {
+        id: workspaceReturn
+        command: [Quickshell.env("VSHELL_EXECUTABLE") || "", "helper", "workspace", "focus-if", "juegos", "inicio"]
+    }
     Process {
         id: probe
         command: ["test", "-S", client.socketPath]

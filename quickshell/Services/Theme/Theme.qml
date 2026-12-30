@@ -10,6 +10,7 @@ Item {
     property var materialColors: Palette.fallback()
     property string appearance: "dark"
     property string mode: "dark"
+    property bool reduceMotion: false
     readonly property var tokens: Design.tokens
     readonly property var presets: Palette.presets
     readonly property var colors: appearance === "amoled" ? Palette.amoled(materialColors) : materialColors
@@ -54,9 +55,8 @@ Item {
         appearance === "amoled" ? colors.surface :
         Qt.tint(colors.surface,Qt.alpha(colors.secondary_container,0.20)),
         appearance === "amoled" ? 0.96 : appearance === "light" ? 0.88 : 0.82)
-    readonly property color frameColor: appearance === "light"
-        ? Qt.tint(colors.primary_container, Qt.alpha(colors.primary, 0.18))
-        : Qt.tint(colors.primary_container, Qt.alpha(colors.primary, 0.12))
+    readonly property color frameColor: Qt.tint(colors.surface_container,
+        Qt.alpha(colors.primary, appearance === "light" ? 0.10 : 0.16))
     readonly property color canvasColor: appearance === "amoled" ? Palette.black
         : Qt.tint(colors.surface, Qt.alpha(colors.secondary_container, appearance === "light" ? 0.60 : 0.75))
     function apply(text) {

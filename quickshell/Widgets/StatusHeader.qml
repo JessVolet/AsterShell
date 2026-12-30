@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../Services/System/IslandActivities.js" as Activities
 
 // Shared by the resting island and the expanded control center.
 Item {
@@ -10,6 +11,8 @@ Item {
     required property bool hasBattery
     required property real batteryLevel
     required property string batteryState
+    property var activities: Activities.normalize([])
+    readonly property var visibleActivities: activities.filter(function(a) { return a.visible })
     property int notificationCount: 0
     property bool expanded: false
     property bool standalone: false
@@ -119,22 +122,21 @@ Item {
         anchors.fill: parent
         anchors.topMargin: 4; anchors.bottomMargin: 4
         spacing: 6
-        Segment {
-            width: header.segmentWidth*0.36; height: parent.height
-            page: "battery"; symbol: "battery"; battery: true
-            caption: header.hasBattery ? Math.round(header.batteryLevel*100)+"%" : "—"
-            detail: header.hasBattery ? header.batteryState : "Sin batería"
-        }
-        Segment {
-            width: header.segmentWidth*0.37; height: parent.height
-            page: "calendar"; symbol: "clock"
-            caption: header.timeText; detail: header.dateText
-        }
-        Segment {
-            width: header.segmentWidth*0.27; height: parent.height
-            page: "notifications"; symbol: "notifications"
-            caption: String(header.notificationCount); detail: "Avisos"
-            alert: header.notificationCount > 0
+        Repeater {
+            model: header.visibleActivities
+            delegate: Segment {
+                required property var modelData
+                width: Math.max(0, (header.width - 50 - 6 * header.visibleActivities.length) / Math.max(1, header.visibleActivities.length))
+                height: parent.height
+                page: modelData.id
+                battery: modelData.id === "battery"
+                symbol: modelData.id === "calendar" ? "clock" : "notifications"
+                caption: modelData.id === "battery" ? (header.hasBattery ? Math.round(header.batteryLevel*100)+"%" : "—")
+                    : modelData.id === "calendar" ? header.timeText : String(header.notificationCount)
+                detail: modelData.id === "battery" ? (header.hasBattery ? header.batteryState : "Sin batería")
+                    : modelData.id === "calendar" ? header.dateText : "Avisos"
+                alert: modelData.id === "notifications" && header.notificationCount > 0
+            }
         }
         Rectangle {
             id: controlButton
@@ -149,7 +151,7 @@ Item {
             Behavior on color { ColorAnimation { duration: 120 } }
             Glyph {
                 anchors.centerIn: parent
-                name: "settings"
+                name: "tune"
                 tint: controlPointer.containsMouse || controlPointer.pressed
                     ? header.theme.colors.on_primary : header.theme.colors.on_primary_container
                 width: 24; height: 24

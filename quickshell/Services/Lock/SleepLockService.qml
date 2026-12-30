@@ -17,9 +17,13 @@ Item {
     property bool sleepAvailable: false
     property bool inhibited: false
     property bool locked: false
+    property bool sleeping: false
     property string error: ""
     signal notice(string message)
     readonly property string configJson: JSON.stringify({
+        reduceMotion: preferences.reduceMotion,
+        clockTwelveHour: preferences.clockTwelveHour,
+        clockSeconds: preferences.clockSeconds,
         wallpaper: preferences.backgroundUrl || Qt.resolvedUrl("../../assets/lock-landscape.png").toString(),
         text: String(theme.lockColors.text),
         wallpaperText: String(theme.wallpaperColors.text),
@@ -57,7 +61,8 @@ Item {
             if (event.event==="availability") {
                 sleepAvailable=event.available === true
                 inhibited=event.inhibited === true
-            } else if (event.event==="locked") locked=true
+            } else if (event.event==="sleeping") sleeping=event.sleeping === true
+            else if (event.event==="locked") locked=true
             else if (event.event==="unlocked") locked=false
             else if (event.event==="error") { error=event.message; notice(error) }
         } catch (ignored) {}
@@ -70,8 +75,7 @@ Item {
     }
     Process {
         id: helper
-        command: ["python3",decodeURIComponent(Qt.resolvedUrl("../sleep_lock.py").toString().replace(/^file:\/\//,"")),
-                  "--socket",service.socketPath]
+        command: [(Quickshell.env("VSHELL_EXECUTABLE") || ""),"helper","sleep-lock","--config",decodeURIComponent(Qt.resolvedUrl("../secure-lock/shell.qml").toString().replace("file://","")),"--socket",service.socketPath]
         running: false
         stderr: SplitParser { onRead: data => console.warn("V-Shell bloqueo:",data) }
         onRunningChanged: if (!running) { service.sleepAvailable=false; service.inhibited=false }
@@ -82,7 +86,7 @@ Item {
         parser: SplitParser { onRead: data => service.receive(data) }
         onConnectedChanged: {
             if (connected) service.configure()
-            else { service.sleepAvailable=false; service.inhibited=false }
+            else { service.sleepAvailable=false; service.inhibited=false; service.sleeping=false }
         }
     }
     Timer {

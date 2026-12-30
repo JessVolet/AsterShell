@@ -10,4 +10,10 @@ function screenScale(progress,reduced) {
 function pageShift(direction,extent,reduced) {
     return reduced ? 0 : Math.sign(direction)*Math.min(100,Math.max(0,extent)*0.12)
 }
-if (typeof module !== "undefined") module.exports = {duration,screenScale,pageShift}
+function spatialDuration(base,reduced) {
+    return reduced ? 1 : Math.max(1,Number(base) || 230)
+}
+function effectDuration(base,reduced) {
+    return reduced ? 1 : Math.max(1,Number(base) || 150)
+}
+if (typeof module !== "undefined") module.exports = {duration,screenScale,pageShift,spatialDuration,effectDuration}

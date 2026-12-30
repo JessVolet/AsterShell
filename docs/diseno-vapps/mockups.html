@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aster Shell · Laboratorio de VApps</title>
+<style>
+:root{color-scheme:dark;--frame:#243344;--ink:#edf4fc;--muted:#b8c8d8;--accent:#91c8ff;--on:#073451;--panel:rgba(19,31,44,.76);--surface:rgba(20,32,44,.9);--line:rgba(183,215,244,.25);--radius:22px;--focus:#a6d6ff}
+*{box-sizing:border-box}body{margin:0;background:#101820;color:var(--ink);font:16px/1.45 system-ui,sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit;border:1px solid var(--line);background:#293a4a;border-radius:13px;padding:10px 16px}button:hover{background:#344c60}button:focus-visible,input:focus-visible,select:focus-visible,.pad-focus{outline:3px solid var(--focus);outline-offset:3px}button:disabled{opacity:.45;cursor:default}.primary,.selected{background:var(--accent);color:var(--on);border-color:transparent;font-weight:650}.primary:hover,.selected:hover{background:#b0d9ff}.quiet{background:transparent}.lab{max-width:1600px;margin:auto;padding:20px clamp(12px,2.5vw,40px) 30px}.labhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:750}.lab h1{font-size:clamp(22px,2.6vw,34px);margin:2px 0}.labhead p,.hint{margin:0;color:var(--muted);font-size:14px}.tools,.row,.tabs,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.tools button{font-size:14px;padding:8px 13px}.shell{position:relative;isolation:isolate;overflow:hidden;border-radius:23px;border:1px solid #60758b;min-height:620px;background:var(--frame);box-shadow:0 20px 65px #0005}.wall{position:absolute;inset:0;z-index:-2;background:#486a86 url('paisaje.svg') center/cover no-repeat;opacity:var(--wall, .75)}.shell:before{content:"";position:absolute;inset:0;background:rgba(22,35,49,.38);z-index:-1;pointer-events:none}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3vw,42px);gap:12px;background:rgba(25,39,54,.58)}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.13em;line-height:1}.brandmark{width:38px;height:38px;display:grid;place-items:center;background:var(--accent);color:var(--on);border-radius:12px}.brand small{display:block;font-size:9px;letter-spacing:.25em;margin-top:4px}.navicons{display:flex;align-items:center;gap:7px}.iconbtn{width:39px;height:39px;padding:0;display:grid;place-items:center;border-radius:50%}.navicons .iconbtn{width:auto;min-width:39px;border-radius:24px;display:flex;align-items:center;gap:6px;padding:0 11px;font-size:13px}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}.status span{background:#293b4b;padding:8px 12px;border-radius:30px}.ico{width:21px;height:21px;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.stage{padding:14px clamp(12px,2vw,30px) 0}.framebody{position:relative;isolation:isolate}.frameshape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}.frameshape path{fill:#1a2a3ba6;stroke:#70859a;stroke-width:1.2}.framehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 18px;margin-bottom:-1px;position:relative;z-index:1}.titleplate{background:transparent;border:0;padding:11px 18px 10px;display:flex;align-items:baseline;gap:14px}.titleplate h2{margin:0;font-size:clamp(26px,3vw,42px);line-height:1.1}.titleplate small{color:var(--muted)}.framehead .actions{padding-bottom:7px}.panel{background:transparent;border:0;border-radius:20px;padding:clamp(16px,2.4vw,34px);min-height:430px}.tabs{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:22px}.tabs button{border-radius:30px;padding:8px 18px}.layout{display:grid;grid-template-columns:1.13fr .87fr;gap:18px}.surface{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.3vw,32px)}.timecard{display:flex;flex-direction:column;justify-content:center;min-height:278px}.eyebrow.soft{color:var(--muted);letter-spacing:.1em}.time{font-size:clamp(38px,6.6vw,98px);font-weight:650;letter-spacing:-.055em;line-height:1.1;font-variant-numeric:tabular-nums;margin:12px 0}.date{font-size:clamp(16px,2vw,25px);color:var(--muted)}.clockrow{display:flex;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 12px;font-size:13px;color:var(--muted)}.dialcard{display:grid;place-items:center;min-height:278px;padding:14px}.dial{width:min(100%,260px);height:auto;display:block}.bottomline{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:#172636bc}.bottomline strong{display:block}.bottomline small{color:var(--muted)}.footer{padding:15px clamp(16px,3vw,42px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}.key{display:inline-grid;place-items:center;min-width:24px;height:23px;padding:0 5px;border:1px solid #829bb0;border-radius:7px;margin-right:3px;font-weight:700;color:var(--ink)}.sectiontitle{font-size:20px;margin:0 0 5px}.sub{color:var(--muted);margin:0}.list{display:grid;gap:10px;margin-top:14px}.item{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:15px 18px}.item strong{display:block;font-size:21px}.item small{color:var(--muted)}.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sample{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:17px;min-height:120px}.sample h3{font-size:17px;margin:8px 0 2px}.sample p{font-size:13px;color:var(--muted);margin:0}.sample .label{font-size:11px;color:var(--accent);letter-spacing:.08em}.sample .mini{height:42px;display:flex;align-items:center;gap:7px;margin:8px 0}.miniFrame{height:34px;width:90px;border:1px solid var(--accent);border-radius:7px;position:relative}.miniFrame:before{content:"Título";font-size:8px;position:absolute;left:5px;top:-8px;background:#1c2a39;padding:0 3px}.miniBox{width:36px;height:25px;border:1px solid var(--accent);border-radius:7px;background:#30485c}.wizard{min-height:530px;display:flex;flex-direction:column;background:#202f40}.wizard .wtop{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line)}.track{display:flex;gap:5px;flex:1}.track i{height:5px;border-radius:5px;background:#405368;flex:1}.track i.done{background:var(--accent)}.wbody{width:min(740px,100%);margin:auto;padding:24px;flex:1;display:flex;flex-direction:column;justify-content:center}.wbody h2{font-size:clamp(28px,4vw,50px);line-height:1.13;margin:8px 0}.wbody .sub{margin-bottom:20px}.wfoot{display:flex;justify-content:space-between;align-items:center;padding:17px 24px;border-top:1px solid var(--line)}input[type=time],input[type=text],select{background:#142334;color:var(--ink);border:1px solid #61788e;border-radius:12px;padding:12px}.days{display:flex;gap:7px;flex-wrap:wrap}.days button{border-radius:30px;min-width:44px}.timepicker{display:flex;align-items:center;gap:10px}.timeunit{display:flex;flex-direction:column;align-items:center;gap:4px;background:#152536;border:1px solid var(--line);border-radius:20px;padding:12px 18px;min-width:100px}.timeunit strong,.pickColon{font-size:48px;line-height:1.1;font-variant-numeric:tabular-nums}.timeunit small{color:var(--muted)}.timeunit button{padding:3px 15px;border-radius:12px}.radio{display:flex;gap:12px;align-items:center;cursor:pointer}.note{font-size:13px;color:var(--muted);margin-top:12px}.largecounter{font-size:clamp(40px,7vw,90px);font-variant-numeric:tabular-nums;letter-spacing:-.05em}.hidden{display:none!important}[data-view]{animation:none}@keyframes enter{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}@media(max-width:760px){.layout{grid-template-columns:1fr}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.status span:first-child,.navicons .iconbtn span{display:none}.navicons{display:flex}.navicons .iconbtn{padding:0;width:36px;min-width:36px;justify-content:center}.framehead{padding:0 5px}.titleplate small{display:none}.shell{min-height:0}.panel{min-height:0}.timecard,.dialcard{min-height:180px}.dial{width:160px}.top{height:58px}.titleplate{padding:10px}.lab{padding:12px}.footer{font-size:12px}}@media(max-width:420px){.catalog{grid-template-columns:1fr}.status{display:none}.framehead{flex-wrap:wrap}}
+
+/* Distribución de Reloj para consola */
+.shell{min-height:0}
+.panel{min-height:0}
+.tabs{margin-bottom:14px;padding-bottom:10px}
+.clockConsole{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:14px;align-items:stretch}
+.clockStack{display:grid;gap:12px;align-content:start;min-width:0}
+.clockConsole .surface{padding:clamp(14px,1.6vw,24px)}
+.localTime .time{font-size:clamp(34px,5.2vw,76px);margin:5px 0 3px;line-height:1.12;white-space:nowrap}
+.localTime .date{font-size:clamp(16px,1.7vw,24px)}
+.localTime .clockrow{margin-top:10px;gap:6px}
+.stopHeading{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.stopHeading h3{font-size:16px;margin:0;font-weight:600}
+.stopwatchInline .largecounter{font-size:clamp(26px,3.3vw,48px);line-height:1.2;margin:5px 0 10px}
+.stopwatchInline .row{gap:7px}
+.stopwatchInline button{padding:7px 13px}
+.stopwatchInline .list:empty{display:none}
+.stopwatchInline .list{max-height:130px;overflow:auto;margin-top:8px}
+.stopwatchInline .item{padding:6px 10px;font-size:14px}
+.clockConsole .dialcard{min-height:0;display:grid;place-items:center}
+.clockConsole .dial{width:min(100%,300px)}
+@media(max-width:900px){
+ .top{height:56px}.stage{padding-top:8px}.panel{padding:14px 18px}
+ .framehead .titleplate{padding:7px 12px}.titleplate h2{font-size:28px}
+ .clockConsole{gap:10px}.clockStack{gap:8px}.clockConsole .surface{padding:12px 15px}
+ .localTime .time{font-size:clamp(30px,5vw,52px)}
+ .localTime .clockrow{margin-top:6px}.tabs{margin-bottom:10px;padding-bottom:7px}
+ .clockConsole .dial{width:min(100%,210px)}
+ .footer{padding-top:9px;padding-bottom:9px}
+}
+@media(max-width:580px){
+ .clockConsole{grid-template-columns:minmax(0,1fr) minmax(78px,.38fr);gap:8px}
+ .clockStack{display:contents}
+ .localTime{grid-column:1;grid-row:1}
+ .clockConsole .dialcard{grid-column:2;grid-row:1;padding:5px}
+ .stopwatchInline{grid-column:1 / -1;grid-row:2}
+ .localTime .time{font-size:clamp(22px,6vw,40px)}
+ .localTime .clockrow{display:none}
+}
+
+/* Composición del diseño del propietario */
+.ownerClock{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(12px,2.5vw,36px);align-items:stretch}
+.clockLeft{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(15px,2.2vw,32px)}
+.ownerTime{font-size:clamp(28px,5vw,72px);font-weight:700;letter-spacing:-.045em;line-height:1.12;white-space:nowrap;color:var(--accent);font-variant-numeric:tabular-nums}
+.ownerDate{font-size:clamp(16px,2.2vw,32px);font-weight:600;margin-top:7px;line-height:1.25}
+.ownerDate::first-letter{text-transform:uppercase}
+.clockLower{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(0,1fr);gap:clamp(8px,1.5vw,22px);align-items:center;margin-top:clamp(15px,2.6vw,36px)}
+.ownerDial .dial{width:100%;max-width:230px}
+.ownerStopwatch{min-width:0}
+.ownerStopwatch .largecounter{font-size:clamp(22px,3.2vw,48px);line-height:1.2;margin:6px 0 10px}
+.ownerStopwatch .row{gap:5px}.ownerStopwatch button{padding:6px 9px;font-size:clamp(12px,1.1vw,16px)}
+.ownerStopwatch .list:empty{display:none}.ownerStopwatch .list{max-height:110px;overflow:auto}.ownerStopwatch .item{padding:5px 8px}
+.clockAlarms{min-width:0;display:flex;flex-direction:column;gap:10px}
+.alarmHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.alarmHeading h3{margin:0;font-size:clamp(17px,1.8vw,26px)}
+.alarmHeading button,.alarmCardHead button:not(.alarmTimeButton){padding:7px 13px;border-radius:24px}
+.alarmCards{display:grid;gap:10px;overflow:auto;max-height:520px}
+.alarmCard{background:rgba(42,64,84,.88);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,1.8vw,24px)}
+.alarmCard.enabled{background:rgba(48,78,104,.92)}
+.alarmCardHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alarmTimeButton{background:transparent;border:0;padding:0;font-size:clamp(22px,3vw,44px);font-weight:700;letter-spacing:-.04em;text-align:left;white-space:nowrap}
+.alarmTimeButton:hover{background:transparent;color:var(--accent)}
+.alarmTimeButton:before{content:'●';font-size:10px;color:var(--muted);vertical-align:middle;margin-right:7px}
+.enabled .alarmTimeButton:before{color:var(--accent)}
+.alarmDays{display:flex;gap:clamp(4px,.7vw,10px);margin-top:clamp(12px,1.6vw,22px);flex-wrap:nowrap}
+.alarmDays button{border-radius:50%;width:clamp(25px,3vw,42px);height:clamp(25px,3vw,42px);padding:0;background:#263b4d;color:var(--muted);flex:0 1 auto;font-size:clamp(11px,1.1vw,16px)}
+.alarmDays button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:transparent;font-weight:700}
+@media(max-width:800px){
+ .ownerClock{gap:10px;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+ .clockLeft,.alarmCard{padding:12px}.clockLower{gap:7px;margin-top:12px}
+ .ownerTime{font-size:clamp(24px,4.3vw,38px)}.ownerDate{font-size:clamp(14px,2vw,20px)}
+ .alarmDays{gap:4px}.alarmDays button{width:clamp(21px,3.2vw,28px);height:clamp(21px,3.2vw,28px)}
+ .ownerStopwatch button{padding:5px 7px}
+}
+@media(max-width:580px){
+ .ownerClock{grid-template-columns:1fr}.ownerTime{font-size:clamp(30px,8vw,48px)}
+ .clockLower{grid-template-columns:minmax(70px,.55fr) 1fr}.ownerDial .dial{max-width:150px}
+ .alarmDays button{width:32px;height:32px}.alarmCards{max-height:none}
+}
+#ticks,#numbers{display:none}
+
+/* Edición de alarma dentro de su propia columna */
+.clockAlarms{min-height:clamp(330px,32vw,480px)}
+.alarmCards{flex:1;min-height:0;align-content:start;max-height:520px}
+.clockAlarms.editing{gap:0}
+.clockAlarms.editing .alarmHeading{display:none}
+.clockAlarms.editing .alarmCards{display:flex;max-height:none;overflow:visible}
+.inlineEditor{width:100%;min-height:100%;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.inlineActions{display:flex;justify-content:flex-end;gap:8px}
+.inlineActions button{border-radius:24px;padding:8px 15px}
+.inlineBody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.inlineBody h3{font-size:clamp(17px,1.8vw,25px);margin:0;color:var(--muted)}
+.inlineTime{display:flex;align-items:center;gap:clamp(5px,1vw,14px)}
+.inlineUnit{display:flex;align-items:center;flex-direction:column;gap:3px;flex:1;min-width:0;background:rgba(16,32,47,.45);border-radius:14px;padding:5px}
+.inlineUnit strong{font-size:clamp(28px,4vw,60px);line-height:1.05;font-variant-numeric:tabular-nums}
+.inlineUnit small,.inlineDaysLabel{color:var(--muted)}
+.inlineUnit button{padding:2px 14px;border-radius:10px}
+.inlinePeriod{display:flex;flex-direction:column;gap:5px}
+.inlinePeriod button{padding:5px 10px;border-radius:12px}
+.inlinePeriod button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.inlineDays{margin-top:0;justify-content:space-between}
+.alarmGhost{position:fixed;z-index:10;pointer-events:none;margin:0;overflow:hidden}
+@media(max-width:800px){.clockAlarms{min-height:290px}.inlineBody{gap:7px}.inlineUnit button{padding:1px 9px}.inlineActions button{padding:5px 10px}}
+@media(max-width:580px){.clockAlarms{min-height:0}.clockAlarms.editing{min-height:340px}}
+.alarmDays .dayDot{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:clamp(25px,3vw,42px);height:clamp(25px,3vw,42px);background:#263b4d;color:var(--muted);flex:0 1 auto;font-size:clamp(11px,1.1vw,16px)}
+.alarmDays .dayDot[data-active=true]{background:var(--accent);color:var(--on);font-weight:700;border-color:transparent}
+.inlineHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}.inlineHeading button{padding:5px 11px;border-radius:20px;font-size:13px}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 3h6m-3 0v3m0 4v4l3 2m3-10 2-2"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 12h6m-6 4h6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="lab">
+<header class="labhead"><div><div class="eyebrow">Aster Shell · Diseño de interacción</div><h1>Laboratorio de VApps</h1><p>Prototipos locales · navegación con teclado, ratón o controles simulados</p></div>
+<nav class="tools" aria-label="Vistas del prototipo"><button data-screen="clock" class="selected">Reloj</button><button data-screen="components">Componentes</button><button data-screen="wizard">Asistente</button></nav></header>
+<main class="shell" id="shell"><div class="wall"></div>
+<header class="top"><div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 27 16 4l13 23h-7L16 15l-6 12z"/></svg></div><div>ASTER<small>SHELL</small></div></div>
+<div class="navicons" aria-label="Navegación de ejemplo"><button class="iconbtn" title="Inicio de ejemplo" aria-label="Inicio" data-go="home"><svg class="ico"><use href="#i-grid"/></svg><span>Inicio</span></button><button class="iconbtn selected" title="Reloj" aria-label="Reloj" data-go="clock"><svg class="ico"><use href="#i-clock"/></svg><span>Reloj</span></button><button class="iconbtn" title="Notas" aria-label="Notas" data-go="notes"><svg class="ico"><use href="#i-note"/></svg><span>Notas</span></button></div>
+<div class="status"><span>◉ &nbsp; Sesión local</span><span id="statusTime">--:--</span></div></header>
+<div id="normal" class="stage" data-view>
+<div class="framebody" id="framebody"><svg class="frameshape" id="frameshape" aria-hidden="true"><path id="framepath"/></svg><div class="framehead"><div class="titleplate"><h2 id="appTitle">Reloj</h2><small id="appSubtitle">Hora y tiempo</small></div><div class="actions"><button id="headerAction" class="quiet">Nueva alarma</button></div></div>
+<div class="panel">
+<section id="clockView">
+<div class="ownerClock">
+ <article class="clockLeft surface">
+  <div class="ownerTime" id="digital">--:--:--</div>
+  <div class="ownerDate" id="date"></div>
+  <div class="clockLower">
+   <div class="ownerDial"><svg class="dial" viewBox="0 0 240 240" role="img" aria-label="Reloj analógico" id="dial"><path id="dialShape" fill="#304b57" stroke="#91c8ff" stroke-width="7" stroke-linejoin="round"/><circle cx="120" cy="201" r="6" fill="none" stroke="#91c8ff" stroke-width="3"/><g id="ticks" hidden></g><g id="numbers" hidden></g><g id="hourHand"><path d="M120 125V68" stroke="#edf5ff" stroke-width="8" stroke-linecap="round"/></g><g id="minuteHand"><path d="M120 128V42" stroke="#a6d6ff" stroke-width="5" stroke-linecap="round"/></g><g id="secondHand"><path d="M120 137V31" stroke="#ffb6b0" stroke-width="2" stroke-linecap="round"/></g><circle cx="120" cy="120" r="5" fill="#ffb6b0"/></svg></div>
+   <div class="ownerStopwatch" aria-label="Cronómetro">
+    <div class="stopHeading"><svg class="ico"><use href="#i-timer"/></svg><h3>Cronómetro</h3></div>
+    <div id="counter" class="largecounter">00:00.00</div>
+    <div class="row"><button class="primary" id="start">Iniciar</button><button id="lap" disabled>Vuelta</button><button id="reset">Reiniciar</button></div>
+    <div id="laps" class="list"></div>
+   </div>
+  </div>
+  <span id="zone" class="hidden"></span>
+ </article>
+ <section id="alarmsView" class="clockAlarms" aria-label="Alarmas">
+  <div class="alarmHeading"><h3>Alarmas</h3><button id="addAlarm" class="primary">＋ Nueva</button></div>
+  <div class="alarmCards" id="alarmList"></div>
+ </section>
+</div>
+</section>
+<section id="componentView" class="hidden"><div class="eyebrow">Kit de composición</div><h3 class="sectiontitle">Piezas de una VApp</h3><p class="sub" style="margin-bottom:16px">Cada pieza tiene una responsabilidad y hereda los tokens de la shell.</p>
+<div class="catalog">
+<article class="sample"><div class="label">01 · ESTRUCTURA</div><div class="mini"><div class="miniFrame"></div></div><h3>AppFrame</h3><p>Título conectado al Frame y acciones de cabecera.</p></article>
+<article class="sample"><div class="label">02 · NAVEGACIÓN</div><div class="mini"><button class="selected" data-go="clock">Hora</button><button data-demo="tabs">Pestaña</button></div><h3>AppTabs</h3><p>Secciones de una app. El host cambia de app por separado.</p></article>
+<article class="sample"><div class="label">03 · SUPERFICIE</div><div class="mini"><div class="miniBox"></div><div class="miniBox"></div></div><h3>Surface / Shape</h3><p>Paneles con radio, color y material semánticos.</p></article>
+<article class="sample"><div class="label">04 · CONTENIDO</div><div class="mini"><svg class="ico" style="width:34px;height:34px"><use href="#i-clock"/></svg><b>Aa</b></div><h3>Title / Presentation</h3><p>Jerarquía de texto, iconos y espacio adaptable.</p></article>
+<article class="sample"><div class="label">05 · ENTRADA</div><div class="mini"><button data-demo="focus" class="primary">Probar foco</button></div><h3>Action / Focus</h3><p>Foco visible, activación A y retorno B.</p></article>
+<article class="sample"><div class="label">06 · FORMULARIO</div><div class="mini"><div class="miniFrame"></div><button data-go="wizard">Abrir</button></div><h3>FormStep</h3><p>Pasos completos con validación y revisión.</p></article>
+</div><p class="note" id="demoNote">Las muestras son interactivas. Los nombres son propuestas de API.</p></section>
+<section id="notesView" class="hidden"><div class="eyebrow">VApp alojada</div><h3 class="sectiontitle">Notas rápidas</h3><p class="sub">Otra app comparte el mismo Frame. El borrador se conserva durante esta demostración.</p><label for="noteText" style="display:block;margin:18px 0 8px">Borrador</label><textarea id="noteText" rows="7" style="width:100%;background:#142334;color:var(--ink);border:1px solid #61788e;border-radius:14px;padding:14px;font:inherit" placeholder="Escribe una nota…"></textarea></section>
+<section id="homeView" class="hidden"><h3 class="sectiontitle">Inicio de demostración</h3><p class="sub">La VApp se cerró y el host devuelve el control al origen.</p><div class="list"><button class="primary" data-go="clock">Abrir Reloj</button><button data-go="notes">Abrir Notas</button><button data-go="components">Explorar componentes</button></div></section>
+</div></div></div>
+<section id="wizard" class="wizard hidden" data-view aria-label="Crear alarma">
+<div class="wtop"><button id="wizardBack" class="iconbtn" aria-label="Volver"><svg class="ico"><use href="#i-back"/></svg></button><strong>Nueva alarma</strong><div class="track" id="track"></div><span class="pill" id="stepCount">1 / 3</span><button class="iconbtn" id="cancelWizard" aria-label="Cancelar"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<div class="wbody"><div class="eyebrow" id="stepLabel">Paso 1 · Hora</div><h2 id="stepTitle">¿A qué hora?</h2><p class="sub" id="stepDesc">Elige la hora local a la que quieres que suene.</p>
+<div id="stepTime"><input id="alarmTime" type="hidden" value="07:30">
+<div class="timepicker" aria-label="Hora de la alarma">
+<div class="timeunit"><button id="plusHour" aria-label="Sumar una hora">＋</button><strong id="pickHour">07</strong><small>Hora</small><button id="minusHour" aria-label="Restar una hora">−</button></div>
+<span class="pickColon">:</span>
+<div class="timeunit"><button id="plusMinute" aria-label="Sumar un minuto">＋</button><strong id="pickMinute">30</strong><small>Minutos</small><button id="minusMinute" aria-label="Restar un minuto">−</button></div></div></div>
+<div id="stepDays" class="hidden"><div class="days" id="days"></div><p class="note">Sin días seleccionados, se guarda como alarma de una sola vez en este prototipo.</p></div>
+<div id="stepReview" class="hidden"><div class="surface"><div class="eyebrow soft">Resumen</div><div id="reviewTime" class="time"></div><div class="date" id="reviewDays"></div></div></div></div>
+<div class="wfoot"><button id="prevStep">Atrás</button><button class="primary" id="nextStep">Continuar →</button></div>
+</section>
+<footer class="footer"><div><span class="key">↑↓←→</span> Navegar &nbsp; <span class="key">A</span> Confirmar &nbsp; <span class="key">B</span> Volver</div><div>Prototipo visual · datos locales de ejemplo</div></footer>
+</main>
+<div class="row" style="margin-top:14px"><span class="hint">Probar mando</span><button data-pad="left" aria-label="Izquierda">←</button><button data-pad="up" aria-label="Arriba">↑</button><button data-pad="down" aria-label="Abajo">↓</button><button data-pad="right" aria-label="Derecha">→</button><button data-pad="a">A</button><button data-pad="b">B</button><button id="wallToggle">Cambiar fondo</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const show=(id,yes)=>$(id).classList.toggle('hidden',!yes);
+const pad=n=>String(n).padStart(2,'0');
+let screen='clock',tab='time',origin='clock',step=0,selectedDays=new Set([0,1,2,3,4]);
+let alarms=[{time:'07:30',days:[0,1,2,3,4],on:true},{time:'09:00',days:[5,6],on:false}];
+let editingIndex=-1;
+let running=false,started=0,elapsed=0,laps=[];
+function clockTick(){let d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+$('digital').textContent=displayTime(h,m,s);$('statusTime').textContent=pad(h)+':'+pad(m);
+$('date').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+$('zone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+[['hourHand',(h%12)*30+m/2],['minuteHand',m*6+s/10],['secondHand',s*6]].forEach(([id,a])=>$(id).setAttribute('transform','rotate('+a+' 120 120)'));
+}
+function displayTime(h,m,s){return pad(h%12||12)+':'+pad(m)+(s===undefined?'':':'+pad(s))+' '+(h<12?'am':'pm')}
+function alarmTimeText(t){let [h,m]=t.split(':').map(Number);return displayTime(h,m)}
+let dialPoints=[];for(let i=0;i<=360;i++){let a=i*Math.PI/180,r=108+5*Math.cos(12*a);dialPoints.push((120+r*Math.cos(a)).toFixed(2)+' '+(120+r*Math.sin(a)).toFixed(2))} $('dialShape').setAttribute('d','M '+dialPoints.join(' L ')+' Z');
+for(let i=0;i<60;i++){let a=i*Math.PI/30,r=i%5===0?91:99; $('ticks').insertAdjacentHTML('beforeend','<line x1="'+(120+Math.sin(a)*r)+'" y1="'+(120-Math.cos(a)*r)+'" x2="'+(120+Math.sin(a)*105)+'" y2="'+(120-Math.cos(a)*105)+'" stroke="#a8bdd0" stroke-width="'+(i%5===0?2.5:1)+'"/>')}
+for(let i=1;i<=12;i++){let a=i*Math.PI/6;$('numbers').insertAdjacentHTML('beforeend','<text x="'+(120+Math.sin(a)*79)+'" y="'+(120-Math.cos(a)*79)+'">'+i+'</text>')}
+function focusFirst(){requestAnimationFrame(()=>{let el=(screen==='wizard'?$('plusHour'):screen==='clock'?$('addAlarm'):screen==='notes'?$('noteText'):screen==='components'?document.querySelector('#componentView button'):document.querySelector('#homeView button'));if(el)el.focus()})}
+function setScreen(s){if(inlineDraft){inlineDraft=null;inlineIndex=-1;renderAlarms()}if(s==='wizard'){origin=screen;step=0;editingIndex=-1;selectedDays=new Set([0,1,2,3,4]);$('alarmTime').value='07:30';document.querySelector('.wtop strong').textContent='Nueva alarma';}
+screen=s;show('normal',s!=='wizard');show('wizard',s==='wizard');
+all('[data-screen]').forEach(b=>b.classList.toggle('selected',b.dataset.screen===s));
+if(s!=='wizard'){show('clockView',s==='clock');show('componentView',s==='components');show('homeView',s==='home');show('notesView',s==='notes');all('.navicons [data-go]').forEach(b=>{b.classList.toggle('selected',b.dataset.go===s);b.setAttribute('aria-pressed',String(b.dataset.go===s))});$('appTitle').textContent=s==='clock'?'Reloj':s==='components'?'Componentes':s==='notes'?'Notas':'Inicio';$('appSubtitle').textContent=s==='clock'?'Hora y tiempo':s==='components'?'Kit de VApps':s==='notes'?'Borrador local':'Host de ejemplo';$('headerAction').textContent=s==='clock'?'Nueva alarma':'Cerrar';$('headerAction').classList.toggle('hidden',s==='clock');if(s==='clock')setTab(tab);focusFirst()}else{renderStep();focusFirst()}}
+function setTab(t){tab='time';$('headerAction').classList.toggle('hidden',screen==='clock');}
+all('[data-screen],[data-go]').forEach(b=>b.onclick=()=>setScreen(b.dataset.screen||b.dataset.go));
+all('[data-tab]').forEach(b=>b.onclick=()=>{if(screen!=='clock')setScreen('clock');setTab(b.dataset.tab)});
+$('headerAction').onclick=()=>screen==='clock'?openAlarm():setScreen('home');
+// La edición ocupa la columna de alarmas y conserva el resto de Reloj.
+let inlineDraft=null, inlineIndex=-1;
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cardRects(){
+ return [...$('alarmList').querySelectorAll('.alarmCard')].map(el=>({index:Number(el.dataset.index),rect:el.getBoundingClientRect(),el}));
+}
+function animateFrom(el,rect){
+ if(reduced()||!rect)return;
+ const to=el.getBoundingClientRect();if(!to.width||!to.height)return;
+ el.animate([{transformOrigin:'top left',transform:'translate('+(rect.x-to.x)+'px,'+(rect.y-to.y)+'px) scale('+(rect.width/to.width)+','+(rect.height/to.height)+')'},
+ {transformOrigin:'top left',transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.75,.2,1)'});
+}
+function leaveCard(item){
+ if(reduced())return;
+ const ghost=item.el.cloneNode(true),r=item.rect;
+ ghost.classList.add('alarmGhost');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+ Object.assign(ghost.style,{left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});
+ document.body.append(ghost);
+ ghost.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(22px)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+}
+function openAlarm(index=-1){
+ if(inlineDraft)return;
+ let before=cardRects(),a=index>=0?alarms[index]:{time:'07:30',days:[0,1,2,3,4],on:true};
+ inlineIndex=index;inlineDraft={time:a.time,days:new Set(a.days),on:a.on};
+ before.filter(c=>c.index!==index).forEach(leaveCard);
+ const from=before.find(c=>c.index===index)?.rect||$('addAlarm').getBoundingClientRect();
+ renderAlarms();
+ const editor=$('alarmList').querySelector('.inlineEditor');animateFrom(editor,from);
+ editor.querySelector('#inlineAccept').focus({preventScroll:true});
+}
+function finishInline(save){
+ if(!inlineDraft)return;
+ const before=$('alarmList').querySelector('.inlineEditor').getBoundingClientRect(),index=inlineIndex;
+ if(save){
+  const value={time:inlineDraft.time,days:[...inlineDraft.days].sort(),on:inlineDraft.on};
+  if(index>=0)alarms[index]=value;else alarms.push(value);
+ }
+ inlineDraft=null;inlineIndex=-1;renderAlarms();
+ const targetIndex=index>=0?index:(save?alarms.length-1:-1);
+ const cards=cardRects(),target=cards.find(c=>c.index===targetIndex);
+ if(target){animateFrom(target.el,before);target.el.querySelector('.alarmEdit').focus({preventScroll:true})}
+ else $('addAlarm').focus({preventScroll:true});
+ if(!reduced())cards.filter(c=>c!==target).forEach(c=>c.el.animate([{transform:'translateY(18px)',opacity:0},{transform:'none',opacity:1}],{duration:230,easing:'ease-out'}));
+}
+function makeButton(label,fn,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b;
+}
+function renderInline(list){
+ const card=document.createElement('article');card.className='alarmCard enabled inlineEditor';
+ card.setAttribute('aria-label','Editor de alarma');
+ const actions=document.createElement('div');actions.className='inlineActions';
+ actions.append(makeButton('Cancelar',()=>finishInline(false),'quiet'));
+ const accept=makeButton('Aceptar',()=>finishInline(true),'primary');accept.id='inlineAccept';actions.append(accept);card.append(actions);
+ const body=document.createElement('div');body.className='inlineBody';
+ const heading=document.createElement('div');heading.className='inlineHeading';
+ const title=document.createElement('h3');title.textContent=inlineIndex>=0?'Editar alarma':'Nueva alarma';
+ const enabled=makeButton(inlineDraft.on?'Activada':'Desactivada',()=>{inlineDraft.on=!inlineDraft.on;enabled.textContent=inlineDraft.on?'Activada':'Desactivada';enabled.setAttribute('aria-checked',String(inlineDraft.on))});
+ enabled.setAttribute('role','switch');enabled.setAttribute('aria-checked',String(inlineDraft.on));heading.append(title,enabled);body.append(heading);
+ const time=document.createElement('div');time.className='inlineTime';
+ function updateTime(){
+  const [h,m]=inlineDraft.time.split(':').map(Number);
+  time.querySelector('.hourValue').textContent=pad(h%12||12);
+  time.querySelector('.minuteValue').textContent=pad(m);
+  time.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String((h<12?'am':'pm')===b.dataset.period)));
+ }
+ function adjust(part,delta){
+  let [h,m]=inlineDraft.time.split(':').map(Number);
+  if(part==='hour')h=(h+delta+24)%24;else m=(m+delta+60)%60;
+  inlineDraft.time=pad(h)+':'+pad(m);updateTime();
+ }
+ [['hour','Hora'],['minute','Minutos']].forEach(([part,label])=>{
+  const unit=document.createElement('div');unit.className='inlineUnit';
+  const up=makeButton('＋',()=>adjust(part,1));up.setAttribute('aria-label','Sumar '+label.toLowerCase());
+  const value=document.createElement('strong');value.className=part+'Value';
+  const down=makeButton('−',()=>adjust(part,-1));down.setAttribute('aria-label','Restar '+label.toLowerCase());
+  const caption=document.createElement('small');caption.textContent=label;
+  unit.append(up,value,caption,down);time.append(unit);
+ });
+ const period=document.createElement('div');period.className='inlinePeriod';
+ ['am','pm'].forEach((p)=>{
+  const b=makeButton(p,()=>{let [h,m]=inlineDraft.time.split(':').map(Number);h=h%12+(p==='pm'?12:0);inlineDraft.time=pad(h)+':'+pad(m);updateTime()});
+  b.dataset.period=p;period.append(b);
+ });
+ time.append(period);body.append(time);updateTime();
+ const caption=document.createElement('div');caption.className='inlineDaysLabel';caption.textContent='Repetir';body.append(caption);
+ const days=document.createElement('div');days.className='alarmDays inlineDays';
+ dayNames.forEach((name,d)=>{
+  let b=makeButton(name,()=>{inlineDraft.days.has(d)?inlineDraft.days.delete(d):inlineDraft.days.add(d);b.setAttribute('aria-pressed',String(inlineDraft.days.has(d)))});
+  b.setAttribute('aria-label',fullDays[d]);b.setAttribute('aria-pressed',String(inlineDraft.days.has(d)));days.append(b);
+ });
+ body.append(days);card.append(body);list.append(card);
+}
+function renderAlarms(){
+ let list=$('alarmList');list.replaceChildren();
+ $('alarmsView').classList.toggle('editing',!!inlineDraft);
+ if(inlineDraft){renderInline(list);return}
+ alarms.forEach((a,i)=>{
+  let card=document.createElement('article');card.className='alarmCard'+(a.on?' enabled':'');card.dataset.index=i;
+  let head=document.createElement('div');head.className='alarmCardHead';
+  let toggle=document.createElement('button');toggle.className='alarmTimeButton';toggle.textContent=alarmTimeText(a.time);
+  toggle.setAttribute('aria-label',alarmTimeText(a.time)+(a.on?' activada, desactivar':' desactivada, activar'));toggle.setAttribute('aria-pressed',a.on);
+  toggle.onclick=()=>{a.on=!a.on;renderAlarms();list.children[i].querySelector('.alarmTimeButton').focus()};
+  let edit=makeButton('Editar',()=>openAlarm(i),'alarmEdit');
+  head.append(toggle,edit);card.append(head);
+  let days=document.createElement('div');days.className='alarmDays';
+  dayNames.forEach((name,d)=>{
+   let button=document.createElement('span');button.className='dayDot';button.textContent=name;
+   button.setAttribute('aria-label',fullDays[d]+(a.days.includes(d)?' seleccionado':''));button.dataset.active=String(a.days.includes(d));days.append(button)
+  });
+  card.append(days);list.append(card);
+ });
+}
+$('addAlarm').onclick=()=>openAlarm();
+const dayNames=['L','M','X','J','V','S','D'],fullDays=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+function renderDays(){let el=$('days');el.replaceChildren();dayNames.forEach((d,i)=>{let b=document.createElement('button');b.textContent=d;b.setAttribute('aria-label',fullDays[i]);b.setAttribute('aria-pressed',selectedDays.has(i));b.className=selectedDays.has(i)?'selected':'';b.onclick=()=>{selectedDays.has(i)?selectedDays.delete(i):selectedDays.add(i);renderDays();$('days').children[i].focus()};el.append(b)})}
+function daysText(){return selectedDays.size===0?'Una vez':selectedDays.size===7?'Todos los días':[...selectedDays].sort().map(i=>fullDays[i]).join(', ')}
+function updatePicker(){let [h,m]=$('alarmTime').value.split(':');$('pickHour').textContent=h;$('pickMinute').textContent=m}
+function renderStep(){updatePicker();let labels=['Hora','Repetición','Revisión'];$('stepLabel').textContent='Paso '+(step+1)+' · '+labels[step];$('stepCount').textContent=(step+1)+' / 3';$('track').innerHTML=labels.map((_,i)=>'<i class="'+(i<=step?'done':'')+'"></i>').join('');
+$('stepTitle').textContent=['¿A qué hora?','¿Cuándo se repite?','Revisa tu alarma'][step];$('stepDesc').textContent=['Elige la hora local a la que quieres que suene.','Selecciona los días. Sin selección sonará una sola vez.','Confirma los datos antes de guardar.'][step];
+['stepTime','stepDays','stepReview'].forEach((id,i)=>show(id,i===step));$('prevStep').textContent=step?'Atrás':'Cancelar';$('nextStep').textContent=step===2?'Guardar alarma':'Continuar →';$('reviewTime').textContent=$('alarmTime').value;$('reviewDays').textContent=daysText();renderDays()}
+function stepFocus(){requestAnimationFrame(()=>{if(step===0)$('plusHour').focus();else if(step===1)$('days').firstElementChild.focus();else $('nextStep').focus()})}
+function back(){if(inlineDraft){finishInline(false);return}if(screen==='wizard'){if(step>0){step--;renderStep();stepFocus()}else setScreen(origin==='wizard'?'clock':origin)}else if(screen!=='home')setScreen('home')}
+$('wizardBack').onclick=back;$('prevStep').onclick=back;$('cancelWizard').onclick=()=>setScreen(origin==='wizard'?'clock':origin);
+$('nextStep').onclick=()=>{if(!$('alarmTime').value){$('alarmTime').reportValidity();return}if(step<2){step++;renderStep();stepFocus()}else{let a={time:$('alarmTime').value,days:[...selectedDays].sort(),on:editingIndex>=0?alarms[editingIndex].on:true};if(editingIndex>=0)alarms[editingIndex]=a;else alarms.push(a);renderAlarms();setScreen('clock')}};
+function shiftHour(n){let [h,m]=($('alarmTime').value||'07:30').split(':').map(Number);$('alarmTime').value=pad((h+n+24)%24)+':'+pad(m);updatePicker()}
+$('minusHour').onclick=()=>shiftHour(-1);$('plusHour').onclick=()=>shiftHour(1);
+function shiftMinute(n){let [h,m]=($('alarmTime').value||'07:30').split(':').map(Number),v=(h*60+m+n+1440)%1440;$('alarmTime').value=pad(Math.floor(v/60))+':'+pad(v%60);updatePicker()}
+$('minusMinute').onclick=()=>shiftMinute(-1);$('plusMinute').onclick=()=>shiftMinute(1);
+function ms(){return elapsed+(running?performance.now()-started:0)}
+function fmt(v){let c=Math.floor(v/10);return pad(Math.floor(c/6000))+':'+pad(Math.floor(c/100)%60)+'.'+pad(c%100)}
+function swTick(){$('counter').textContent=fmt(ms());requestAnimationFrame(swTick)}
+$('start').onclick=()=>{if(running){elapsed=ms();running=false}else{started=performance.now();running=true}$('start').textContent=running?'Pausar':'Iniciar';$('lap').disabled=!running};
+$('reset').onclick=()=>{running=false;elapsed=0;laps=[];$('start').textContent='Iniciar';$('lap').disabled=true;$('laps').replaceChildren()};
+$('lap').onclick=()=>{laps.push(fmt(ms()));let r=document.createElement('div');r.className='item';r.textContent='Vuelta '+laps.length+' · '+laps.at(-1);$('laps').prepend(r)};
+all('[data-demo]').forEach(b=>b.onclick=()=>{b.classList.toggle('selected');$('demoNote').textContent=b.dataset.demo==='focus'?'El foco usa un contorno visible y conserva el contraste.':'Las pestañas cambian el contenido dentro de la misma VApp.'});
+let backgrounds=0;$('wallToggle').onclick=()=>{backgrounds=(backgrounds+1)%3;$('shell').style.setProperty('--wall',[.75,1,0][backgrounds])};
+function targets(){let root=screen==='wizard'?$('wizard'):$('shell');return [...root.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(e=>!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')}
+function move(dx,dy){let els=targets(),cur=document.activeElement;if(!els.includes(cur)){els[0]?.focus();return}let r=cur.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,best=null,score=Infinity;for(let e of els){if(e===cur)continue;let q=e.getBoundingClientRect(),a=q.x+q.width/2-x,b=q.y+q.height/2-y,forward=dx?a*dx:b*dy,side=dx?Math.abs(b):Math.abs(a);if(forward<3)continue;let v=forward+side*2.5;if(v<score){score=v;best=e}}best?.focus()}
+function padAction(k){if(k==='b'){back();return}if(k==='a'){if(targets().includes(document.activeElement))document.activeElement.click();else targets()[0]?.focus();return}let d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k];if(d)move(...d)}
+all('[data-pad]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>padAction(b.dataset.pad)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key.toLowerCase()==='b'&&!['INPUT','TEXTAREA'].includes(e.target.tagName))){e.preventDefault();back();return}if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;let k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(k){e.preventDefault();padAction(k)}else if(e.key.toLowerCase()==='a'){e.preventDefault();padAction('a')}});
+function drawFrame(){let box=$('framebody').getBoundingClientRect(),title=document.querySelector('.titleplate').getBoundingClientRect(),head=document.querySelector('.framehead').getBoundingClientRect();if(!box.width)return;let w=box.width,h=box.height,notch=Math.min(w-45,title.right-box.left+15),y=Math.max(24,head.height-2),r=15;
+$('framepath').setAttribute('d',`M ${r} ${y} H ${notch-r} Q ${notch} ${y} ${notch} ${y-r} V ${r} Q ${notch} 1 ${notch+r} 1 H ${w-r} Q ${w-1} 1 ${w-1} ${r} V ${h-r} Q ${w-1} ${h-1} ${w-r} ${h-1} H ${r} Q 1 ${h-1} 1 ${h-r} V ${y+r} Q 1 ${y} ${r} ${y} Z`)}
+new ResizeObserver(drawFrame).observe($('framebody'));window.addEventListener('resize',drawFrame);drawFrame();
+function readRoute(){let route=location.hash.slice(1);if(['clock','components','wizard','home','notes'].includes(route))setScreen(route);else if(route==='stopwatch'||route==='alarms'){setScreen('clock');if(route==='stopwatch')requestAnimationFrame(()=>$('start').focus());else requestAnimationFrame(()=>$('addAlarm').focus())}}
+clockTick();setInterval(clockTick,1000);renderAlarms();swTick();setTab('time');
+window.addEventListener('hashchange',readRoute);readRoute();
+</script>
+</body>
+</html>

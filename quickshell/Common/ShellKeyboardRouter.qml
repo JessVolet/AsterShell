@@ -9,7 +9,7 @@ QtObject {
     required property var window
     required property var targets
 
-    function handleKey(key) {
+    function handleKey(key, repeat) {
         const s = shell
         const t = targets
         // The overlay owns input while visible, even when a system page is underneath.
@@ -25,6 +25,11 @@ QtObject {
                 s.setGameOverlay(false)
                 return true
             }
+            if (key === Qt.Key_F10 && !s.editing) {
+                if (s.panel === "status" && (s.statusPage === "overview" || s.statusPage === "battery")) s.closeStatus()
+                else s.openStatus("overview")
+                return true
+            }
         }
         if (s.editing && t.homeShelf.searchFocused && key !== Qt.Key_Escape && key !== Qt.Key_Tab)
             return false
@@ -38,6 +43,8 @@ QtObject {
             return true
         }
         if (s.lockPreviewOpen) return false
+        if (s.panel === "status" && (s.statusPage === "overview" || s.statusPage === "battery") && t.quickShade)
+            return t.quickShade.handleKey(key,repeat)
         if (s.frameEditorOpen || s.editorOpen) {
             if (key !== Qt.Key_Escape) return false
             if (s.frameEditorOpen) s.frameEditorOpen = false
@@ -49,10 +56,24 @@ QtObject {
             window.fullscreen = !window.fullscreen
             return true
         }
+        if (s.panel === "clock" && t.internalApp) {
+            const codes={ [Qt.Key_Left]:"BTN_DPAD_LEFT", [Qt.Key_Right]:"BTN_DPAD_RIGHT",
+                [Qt.Key_Up]:"BTN_DPAD_UP", [Qt.Key_Down]:"BTN_DPAD_DOWN",
+                [Qt.Key_Return]:"BTN_SOUTH", [Qt.Key_Enter]:"BTN_SOUTH", [Qt.Key_Space]:"BTN_SOUTH" }
+            if (codes[key]) { t.internalApp.gamepadPress(codes[key]); return true }
+        }
+        if (t.internalApp && key === Qt.Key_Escape) {
+            if (t.internalApp) t.internalApp.gamepadPress("BTN_EAST")
+            else s.closeHostedApp()
+            return true
+        }
+        if (s.panel === "software" && key === Qt.Key_Backspace) return false
         if (key === Qt.Key_Escape || (key === Qt.Key_Backspace && s.panel !== "notes")) {
             if (s.panel === "library" && t.libraryView.selected) {
                 t.libraryView.back()
                 t.libraryView.forceActiveFocus()
+            } else if (s.panel === "library") {
+                s.closeHostedApp()
             } else if (s.panel !== "") {
                 s.panel = ""
                 s.forceActiveFocus()

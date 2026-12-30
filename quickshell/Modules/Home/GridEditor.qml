@@ -11,6 +11,10 @@ Item {
     required property string selectedId
     property string tab: "grid"
     property string draftAction: ""
+    property string draftMaterial: "inherit"
+    property string draftXray: "inherit"
+    property int draftOpacity: 88
+    property int draftBlur: 16
     property string errorText: ""
     readonly property var selected: layout.items.find(function(a) { return a.id === editor.selectedId }) || null
     readonly property var opts: selected ? selected.options || ({}) : ({})
@@ -33,6 +37,10 @@ Item {
         accentField.text = styling.accent || ""
         backgroundField.text = styling.background || ""
         radiusField.text = String(styling.radius || 26)
+        draftMaterial = styling.material || "inherit"
+        draftXray = typeof styling.xray === "boolean" ? (styling.xray ? "on" : "off") : "inherit"
+        draftOpacity = typeof styling.opacity === "number" ? styling.opacity : 88
+        draftBlur = typeof styling.blurRadius === "number" ? styling.blurRadius : 16
     }
     property bool initialized: false
     onSelectedIdChanged: if (initialized) populate()
@@ -66,7 +74,19 @@ Item {
         }
         errorText=""
         const radius = Math.max(8,Math.min(40,parseInt(radiusField.text)||26))
-        optionsRequested(options,Object.assign({},styling,{accent:accent,background:bg,radius:radius}))
+        const style = Object.assign({},styling,{accent:accent,background:bg,radius:radius})
+        if (draftMaterial === "inherit") {
+            delete style.material
+            delete style.opacity
+            delete style.blurRadius
+        } else {
+            style.material = draftMaterial
+            style.opacity = draftOpacity
+            style.blurRadius = draftBlur
+        }
+        if (draftXray === "inherit") delete style.xray
+        else style.xray = draftXray === "on"
+        optionsRequested(options,style)
     }
     Rectangle {
         anchors.fill: parent
@@ -188,6 +208,66 @@ Item {
                     LabeledField { id: accentField; width: parent.width; theme: editor.theme; label: "Color de acento (#rrggbb)" }
                     LabeledField { id: backgroundField; width: parent.width; theme: editor.theme; label: "Fondo (#rrggbb)" }
                     LabeledField { id: radiusField; width: parent.width; theme: editor.theme; label: "Radio de esquina (8–40)"; inputHints: Qt.ImhDigitsOnly }
+                    Text {
+                        text: "Material de este elemento"
+                        color: editor.theme.colors.on_surface
+                        font.pixelSize: 18; font.weight: Font.DemiBold
+                    }
+                    Row {
+                        spacing: 8
+                        Repeater {
+                            model: [{id:"inherit",label:"Predeterminado"},{id:"solid",label:"Sólido"},{id:"glass",label:"Vidrio"}]
+                            delegate: ActionChip {
+                                required property var modelData
+                                theme: editor.theme; label: modelData.label
+                                checked: editor.draftMaterial === modelData.id
+                                onTriggered: editor.draftMaterial = modelData.id
+                            }
+                        }
+                    }
+                    Text {
+                        text: "Xray · fuente del vidrio"
+                        color: editor.theme.colors.on_surface
+                        font.pixelSize: 16
+                        visible: editor.draftMaterial !== "solid"
+                    }
+                    Row {
+                        spacing: 8
+                        visible: editor.draftMaterial !== "solid"
+                        Repeater {
+                            model: [{id:"inherit",label:"Predeterminado"},{id:"on",label:"Wallpaper"},{id:"off",label:"Normal"}]
+                            delegate: ActionChip {
+                                required property var modelData
+                                theme: editor.theme; label: modelData.label
+                                checked: editor.draftXray === modelData.id
+                                onTriggered: editor.draftXray = modelData.id
+                            }
+                        }
+                    }
+                    Column {
+                        width: parent.width; spacing: 4
+                        visible: editor.draftMaterial === "glass"
+                        Text {
+                            text: "Opacidad · " + editor.draftOpacity + " %"
+                            color: editor.theme.colors.on_surface; font.pixelSize: 16
+                        }
+                        TouchSlider {
+                            width: parent.width; theme: editor.theme
+                            value: editor.draftOpacity / 100
+                            Accessible.name: "Opacidad del elemento"
+                            onChanged: function(value) { editor.draftOpacity = Math.round(value * 100) }
+                        }
+                        Text {
+                            text: "Desenfoque · " + editor.draftBlur + " px"
+                            color: editor.theme.colors.on_surface; font.pixelSize: 16
+                        }
+                        TouchSlider {
+                            width: parent.width; theme: editor.theme
+                            value: editor.draftBlur / 64
+                            Accessible.name: "Desenfoque del elemento"
+                            onChanged: function(value) { editor.draftBlur = Math.round(value * 64) }
+                        }
+                    }
                     Text {
                         text: editor.selected && editor.selected.type === "friends" ? "Amigos, uno por línea" : "Fotos, rutas locales una por línea"
                         color: editor.theme.colors.on_surface_variant; font.pixelSize: 14
