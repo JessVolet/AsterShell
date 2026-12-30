@@ -8,7 +8,7 @@ import qs.DCommon.Widgets as Dux
 import "../../Services/Viewport.js" as Viewport
 import "../../Widgets"
 
-// Right-edge V-Action side panel showing the currently focused Niri window
+// Left-edge V-Action side panel showing the currently focused Niri window
 // and quick window-management controls (fullscreen, maximize, resize, float, close).
 // Hidden by default and completely disabled while the Aster Shell launcher is focused.
 PanelWindow {
@@ -92,7 +92,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: Region {
-        item: panel.open ? fullMask : rightHandle
+        item: panel.open ? fullMask : leftHandle
     }
     Item { id: fullMask; anchors.fill: parent }
 
@@ -206,10 +206,10 @@ PanelWindow {
         scale: panel.uiScale
         transformOrigin: Item.TopLeft
 
-        // Right-edge invisible pull handle (middle vertically, away from top-right island).
+        // Left-edge pull handle (middle vertically).
         Item {
-            id: rightHandle
-            x: stage.width - width
+            id: leftHandle
+            x: 0
             y: (stage.height - height) * 0.5
             width: 24
             height: 220
@@ -218,8 +218,8 @@ PanelWindow {
 
             // Subtle pull indicator pill while dragging.
             Rectangle {
-                anchors.right: parent.right
-                anchors.rightMargin: 4
+                anchors.left: parent.left
+                anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 width: 4
                 height: 64 + panel.dragProgress * 36
@@ -247,7 +247,7 @@ PanelWindow {
                     }
                 }
                 onTranslationChanged: {
-                    const distance = Math.max(0, -translation.x)
+                    const distance = Math.max(0, translation.x)
                     panel.dragProgress = Math.max(0, Math.min(1, distance / 80))
                 }
             }
@@ -270,10 +270,10 @@ PanelWindow {
             }
         }
 
-        // Right side panel card.
+        // Left side panel card.
         Item {
             id: sheet
-            x: stage.width - width - 16 + (1 - panel.revealProgress) * (width + 24)
+            x: 16 - (1 - panel.revealProgress) * (width + 24)
             y: Math.max(16, (stage.height - height) * 0.5)
             width: panel.panelWidth
             height: Math.min(stage.height - 32, sheetCol.implicitHeight + 36)
