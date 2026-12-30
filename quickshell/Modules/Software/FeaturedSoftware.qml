@@ -23,6 +23,21 @@ Item {
     readonly property var shapeCycle: ["cookie9", "softBurst", "sunny", "cookie7", "pentagon"]
     property string lastEntryId: ""
 
+    Timer {
+        id: autoRotate
+        interval: 6000
+        repeat: true
+        running: hero.visible && hero.pageCount > 1 && !hero.reduceMotion && !hero.interactiveHot
+        onTriggered: hero.pageSelected((hero.currentIndex + 1) % hero.pageCount)
+    }
+
+    function selectPage(index) {
+        if (hero.pageCount > 0) {
+            autoRotate.restart()
+            hero.pageSelected((index + hero.pageCount) % hero.pageCount)
+        }
+    }
+
     function gamepadActivate() {
         if (!reduceMotion) stateLayer.pressRipple(hero.width * 0.5, hero.height * 0.5)
         triggered()
@@ -236,9 +251,9 @@ Item {
     Row {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 8
+        anchors.bottomMargin: 6
         spacing: 4
-        z: 2
+        z: 5
         Repeater {
             model: hero.pageCount
             delegate: Item {
@@ -246,21 +261,21 @@ Item {
                 required property int index
                 readonly property bool current: dot.index === hero.currentIndex
                 readonly property bool gamepadFocusable: true
-                width: current ? 34 : 20
-                height: 22
-                function gamepadActivate() { hero.pageSelected(index) }
+                width: current ? 38 : 24
+                height: 28
+                function gamepadActivate() { hero.selectPage(index) }
                 Behavior on width {
                     enabled: !hero.reduceMotion
                     NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
                 }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: dot.current ? 26 : (dotPointer.containsMouse ? 12 : 8)
-                    height: 8
-                    radius: 4
+                    width: dot.current ? 28 : (dotPointer.containsMouse ? 14 : 9)
+                    height: 9
+                    radius: 4.5
                     color: dot.current
                         ? hero.theme.colors.primary
-                        : Qt.alpha(hero.theme.colors.on_primary_container, dotPointer.containsMouse ? 0.75 : 0.42)
+                        : Qt.alpha(hero.theme.colors.on_primary_container, dotPointer.containsMouse ? 0.85 : 0.45)
                     border.width: dot.activeFocus ? 2 : 0
                     border.color: hero.theme.colors.on_primary_container
                     Behavior on width {
@@ -276,11 +291,9 @@ Item {
                     id: dotPointer
                     anchors.fill: parent
                     hoverEnabled: true
+                    preventStealing: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        dot.forceActiveFocus()
-                        dot.gamepadActivate()
-                    }
+                    onClicked: hero.selectPage(dot.index)
                 }
             }
         }

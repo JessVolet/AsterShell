@@ -268,12 +268,16 @@ Item {
         {id:"net.lutris.Lutris",query:"Lutris",summary:"Lanzador de juegos para Linux."}
     ]
     readonly property var categories: [
+        {label:"Emuladores",query:"emulator",icon:"sports_esports"},
+        {label:"Navegadores",query:"browser",icon:"public"},
         {label:"Juegos",query:"games",icon:"sports_esports"},
         {label:"Multimedia",query:"multimedia",icon:"music_note"},
         {label:"Herramientas",query:"tools",icon:"construction"},
-        {label:"Desarrollo",query:"development",icon:"code"},
-        {label:"Sistema",query:"system",icon:"settings"}
+        {label:"Desarrollo",query:"development",icon:"code"}
     ]
+    property var categoryItems: ({})
+    property var categoryLoading: ({})
+    property int categoryGeneration: 0
     property string sortMode: "Nombre"
     property string originFilter: "Todos"
     readonly property var feature: curated.length ? curated[featureIndex % curated.length] : null
@@ -330,12 +334,32 @@ Item {
             })
         })
     }
+    function loadCategoryShelves() {
+        if (!software.connected) return
+        const ticket=++categoryGeneration
+        const nextItems=Object.assign({}, categoryItems)
+        const nextLoading=Object.assign({}, categoryLoading)
+        categories.forEach(function(cat) {
+            if (nextItems[cat.query] && nextItems[cat.query].length) return
+            nextLoading[cat.query]=true
+            software.backend.call("software.catalog",{mode:"search",query:cat.query},function(result) {
+                if (ticket !== app.categoryGeneration) return
+                const items=Object.assign({}, app.categoryItems)
+                const loading=Object.assign({}, app.categoryLoading)
+                items[cat.query]=(result.items || []).slice(0,10)
+                loading[cat.query]=false
+                app.categoryItems=items
+                app.categoryLoading=loading
+            })
+        })
+        categoryLoading=nextLoading
+    }
     function chooseSection(index) {
         const old=section
         section=(index+tabs.length)%tabs.length
         selected=null; confirmKind=""; category=""; query=""
         page.contentY=0
-        if (section === 0) { if (!curated.length) loadEditorial(); refreshInstalled() }
+        if (section === 0) { if (!curated.length) loadEditorial(); loadCategoryShelves(); refreshInstalled() }
         else if (section === 1) refreshInstalled()
         else if (section === 2) software.refreshCatalog("updates","")
         else software.refreshStatus()
@@ -464,7 +488,7 @@ Item {
     Connections {
         target: app.software
         function onConnectedChanged() {
-            if (app.visible && app.software.connected) { app.refreshInstalled(); app.loadEditorial() }
+            if (app.visible && app.software.connected) { app.refreshInstalled(); app.loadEditorial(); app.loadCategoryShelves() }
         }
         function onShowActivityRequestedChanged() {
             if (app.visible && app.software.showActivityRequested) {
@@ -487,8 +511,32 @@ Item {
         contentWidth: width
         contentHeight: selected ? detailLayout.height : rootLayout.height
         boundsBehavior: Flickable.StopAtBounds; clip: true
-        onContentYChanged: if (app.selected && contentY > 48) app.detailReading=true
+        function revealFocusItem(item) {
+            let ancestor=item
+            while (ancestor && ancestor !== identity && ancestor !== page) ancestor=ancestor.parent
+            if (app.selected && ancestor === identity) {
+                app.detailReading=false
+                if (contentY > 1 && !headerScroll.running) {
+                    headerScroll.from=contentY
+                    if (app.reduceMotion) contentY=0
+                    else headerScroll.start()
+                }
+                return
+            }
+            headerScroll.stop()
+            const point=item.mapToItem(contentItem,0,0)
+            if (point.y < contentY) contentY=Math.max(0,point.y-8)
+            else if (point.y+item.height > contentY+height)
+                contentY=Math.max(0,Math.min(contentHeight-height,point.y+item.height-height+8))
+        }
+        onContentYChanged: if (app.selected && !headerScroll.running && contentY > 48) app.detailReading=true
+        onMovementStarted: headerScroll.stop()
         onMovementEnded: if (app.selected && contentY < 8) app.detailReading=false
+        NumberAnimation {
+            id: headerScroll
+            target: page; property: "contentY"; to: 0
+            duration: 240; easing.type: Easing.OutCubic
+        }
         transform: Translate { id: offset }
         Column {
             id: rootLayout
@@ -552,15 +600,109 @@ Item {
                         }
                     }
                 }
-                Text { text: "Categorías"; color: app.theme.colors.on_surface; font.pixelSize: 22; font.weight: Font.Bold }
-                Flow {
-                    width: parent.width; spacing: 8
-                    Repeater {
-                        model: app.categories
-                        delegate: ActionChip {
-                            required property var modelData
-                            theme: app.theme; label: modelData.label; icon: modelData.icon
-                            onTriggered: app.searchCategory(modelData.label,modelData.query)
+                Repeater {
+                    model: app.categories
+                    delegate: Panel {
+                        id: shelf
+                        required property var modelData
+                        readonly property var shelfItems: app.categoryItems[modelData.query] || []
+                        readonly property bool isLoading: !!app.categoryLoading[modelData.query]
+                        property string focusedName: ""
+                        width: parent.width
+                        height: shelfCol.implicitHeight + 28
+                        element: ({type:"software-category",parentType:"software",defaultTone:"surface_container_low"})
+                        Column {
+                            id: shelfCol
+                            x: 16; y: 14; width: parent.width - 32; spacing: 12
+                            Item {
+                                width: parent.width
+                                height: Math.max(36, seeAllChip.implicitHeight)
+                                Row {
+                                    anchors.left: parent.left
+                                    anchors.right: seeAllChip.left
+                                    anchors.rightMargin: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 10
+                                    Glyph {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 22; height: 22
+                                        name: shelf.modelData.icon
+                                        tint: app.theme.colors.primary
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: shelf.modelData.label
+                                        color: app.theme.colors.on_surface
+                                        font.pixelSize: 21; font.weight: Font.Bold
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: shelf.focusedName.length > 0
+                                        text: "– " + shelf.focusedName
+                                        color: app.theme.colors.primary
+                                        font.pixelSize: 18; font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                                ActionChip {
+                                    id: seeAllChip
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    theme: app.theme; label: "Ver todo"; icon: "chevron_right"
+                                    onTriggered: app.searchCategory(shelf.modelData.label, shelf.modelData.query)
+                                }
+                            }
+                            Row {
+                                spacing: 10
+                                visible: shelf.isLoading && !shelf.shelfItems.length
+                                Dux.DLoadingIndicator {
+                                    size: 26
+                                    running: visible && !app.reduceMotion
+                                    color: app.theme.colors.primary
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Cargando " + shelf.modelData.label.toLowerCase() + "…"
+                                    color: app.theme.colors.on_surface_variant
+                                    font.pixelSize: 15
+                                }
+                            }
+                            Text {
+                                visible: !shelf.isLoading && !shelf.shelfItems.length
+                                text: !app.software.connected ? "Supervisor desconectado." : "Sin aplicaciones disponibles en esta categoría."
+                                color: app.theme.colors.on_surface_variant
+                                font.pixelSize: 15
+                            }
+                            Flickable {
+                                id: shelfScroll
+                                width: parent.width; height: 132
+                                visible: shelf.shelfItems.length > 0
+                                contentWidth: shelfRow.implicitWidth; contentHeight: height
+                                clip: true; boundsBehavior: Flickable.StopAtBounds
+                                function revealFocusItem(item) {
+                                    const p = item.mapToItem(shelfRow, 0, 0)
+                                    if (p.x < contentX) contentX = Math.max(0, p.x - 10)
+                                    else if (p.x + item.width > contentX + width)
+                                        contentX = Math.min(Math.max(0, contentWidth - width), p.x + item.width - width + 10)
+                                }
+                                Row {
+                                    id: shelfRow
+                                    spacing: 12
+                                    Repeater {
+                                        model: shelf.shelfItems
+                                        delegate: Local.SoftwareTile {
+                                            required property var modelData
+                                            width: 152; height: 130
+                                            theme: app.theme; entry: modelData
+                                            frameSettings: app.frameSettings; xrayBackdrop: app.xrayBackdrop; surfaceBackdrop: app.surfaceBackdrop
+                                            reduceMotion: app.reduceMotion
+                                            onActiveFocusChanged: if (activeFocus) shelf.focusedName = modelData.name || modelData.id || ""
+                                            onTriggered: app.openEntry(modelData)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -769,8 +911,9 @@ Item {
                             horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         }
                         ActionChip {
+                            id: primaryAction
                             width: parent.width
-                            onActiveFocusChanged: if (activeFocus && page.contentY < 8) app.detailReading=false
+                            onActiveFocusChanged: if (activeFocus && app.selected) page.revealFocusItem(primaryAction)
                             theme: app.theme; checked: true
                             label: app.section === 2 ? "Actualizar" : app.installedEntry(app.selected) ? "Abrir" : "Instalar"
                             enabled: !!app.installedEntry(app.selected) ? !app.backend.isolated : !app.readOnly
@@ -784,6 +927,8 @@ Item {
                         Row {
                             width: parent.width; spacing: 8
                             ActionChip {
+                                id: secondaryAction
+                                onActiveFocusChanged: if (activeFocus && app.selected) page.revealFocusItem(secondaryAction)
                                 width: (parent.width-8)/2
                                 theme: app.theme
                                 label: app.installedEntry(app.selected) ? "Desinstalar" : "Volver"
@@ -792,6 +937,8 @@ Item {
                                     ? app.ask("uninstall",app.installedEntry(app.selected)) : app.back()
                             }
                             ActionChip {
+                                id: infoAction
+                                onActiveFocusChanged: if (activeFocus && app.selected) page.revealFocusItem(infoAction)
                                 width: (parent.width-8)/2
                                 theme: app.theme; label: "Información"
                                 onTriggered: app.ask("information",app.selected)
