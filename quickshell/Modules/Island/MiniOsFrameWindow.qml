@@ -1,26 +1,51 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import "../../Services/Viewport.js" as Viewport
+import "../../Services/SurfaceColors.js" as Surfaces
 
-// Subtle, click-through OS mini-frame shown around the screen edges while
-// outside the Aster Shell launcher so users always know they are inside AsterOS.
+// Click-through rounded OS perimeter Frame shown outside the Aster Shell
+// launcher, using the same OddEvenFill cutout silhouette as FrameSurface.
 PanelWindow {
     id: miniFrame
 
     required property var theme
     required property var preferences
+    property var frameSettings: ({})
     property bool launcherFocused: false
     property bool locked: false
     property bool userEnabled: true
-    property real borderThickness: 3
-    property real frameOpacity: 0.42
-    property real cornerRadius: 14
+    property real borderThickness: 8
+    property real frameOpacity: 1.0
+    property real cornerRadius: 24
 
     readonly property bool active: userEnabled && !locked && !launcherFocused
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
+
+    function cutoutPath(w, h, inset, radius) {
+        if (w <= 0 || h <= 0) return ""
+        const l = Math.max(0, inset)
+        const t = Math.max(0, inset)
+        const r = Math.max(l, w - inset)
+        const b = Math.max(t, h - inset)
+        const q = Math.max(0, Math.min(radius, (r - l) * 0.5, (b - t) * 0.5))
+        const k = 0.55228475
+        const outer = "M 0 0 H " + w + " V " + h + " H 0 Z"
+        const inner = " M " + (l + q) + " " + t
+            + " L " + (r - q) + " " + t
+            + " C " + (r - q + q * k) + " " + t + " " + r + " " + (t + q - q * k) + " " + r + " " + (t + q)
+            + " L " + r + " " + (b - q)
+            + " C " + r + " " + (b - q + q * k) + " " + (r - q + q * k) + " " + b + " " + (r - q) + " " + b
+            + " L " + (l + q) + " " + b
+            + " C " + (l + q - q * k) + " " + b + " " + l + " " + (b - q + q * k) + " " + l + " " + (b - q)
+            + " L " + l + " " + (t + q)
+            + " C " + l + " " + (t + q - q * k) + " " + (l + q - q * k) + " " + t + " " + (l + q) + " " + t
+            + " Z"
+        return outer + inner
+    }
 
     anchors {
         top: true
@@ -54,23 +79,26 @@ PanelWindow {
         scale: miniFrame.uiScale
         transformOrigin: Item.TopLeft
 
-        // Thin OS perimeter frame hugging the viewport.
-        Rectangle {
+        Shape {
             anchors.fill: parent
-            color: "transparent"
-            radius: miniFrame.cornerRadius
-            border.width: miniFrame.borderThickness
-            border.color: Qt.alpha(miniFrame.theme.colors.primary, miniFrame.frameOpacity)
-        }
-
-        // Minimal bottom-left OS corner mark.
-        Rectangle {
-            x: 10
-            y: stage.height - height - 10
-            width: 34
-            height: 6
-            radius: 3
-            color: Qt.alpha(miniFrame.theme.colors.primary, Math.min(1, miniFrame.frameOpacity + 0.25))
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillRule: ShapePath.OddEvenFill
+                strokeColor: "transparent"
+                strokeWidth: 0
+                fillColor: Qt.alpha(
+                    Surfaces.frame(miniFrame.theme, miniFrame.frameSettings),
+                    Math.max(0, Math.min(1, miniFrame.frameOpacity))
+                )
+                PathSvg {
+                    path: miniFrame.cutoutPath(
+                        stage.width,
+                        stage.height,
+                        miniFrame.borderThickness,
+                        miniFrame.cornerRadius
+                    )
+                }
+            }
         }
     }
 }

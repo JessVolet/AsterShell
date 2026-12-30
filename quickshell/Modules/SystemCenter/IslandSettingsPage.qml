@@ -442,6 +442,42 @@ Item {
                 }
             }
 
+            Column {
+                width: parent.width
+                spacing: 8
+                visible: !!page.preferences && page.preferences.miniFrameEnabled
+                Repeater {
+                    model: [
+                        {key: "miniFrameThickness", label: "Grosor del Mini-Frame", unit: "px", low: 0, high: 28},
+                        {key: "miniFrameRadius", label: "Radio de esquinas del Mini-Frame", unit: "px", low: 0, high: 48},
+                        {key: "miniFrameOpacity", label: "Opacidad del Mini-Frame", unit: "%", low: 20, high: 100}
+                    ]
+                    delegate: Column {
+                        id: mfItem
+                        required property var modelData
+                        width: parent.width
+                        spacing: 2
+                        readonly property int curVal: page.preferences ? page.preferences[modelData.key] : 0
+                        Text {
+                            width: parent.width
+                            text: mfItem.modelData.label + "  ·  " + mfItem.curVal + " " + mfItem.modelData.unit
+                            color: page.theme.colors.on_surface
+                            font.pixelSize: 15
+                        }
+                        TouchSlider {
+                            width: parent.width
+                            theme: page.theme
+                            available: !!page.preferences
+                            value: (mfItem.curVal - mfItem.modelData.low) / (mfItem.modelData.high - mfItem.modelData.low)
+                            onChanged: function(val) {
+                                if (!page.preferences) return
+                                page.preferences[mfItem.modelData.key] = Math.round(mfItem.modelData.low + val * (mfItem.modelData.high - mfItem.modelData.low))
+                            }
+                        }
+                    }
+                }
+            }
+
             SettingToggle {
                 width: parent.width
                 theme: page.theme
