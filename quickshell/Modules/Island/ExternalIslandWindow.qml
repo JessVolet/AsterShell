@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import "../../Services/System/IslandActivities.js" as Activities
+import "../../Services/Viewport.js" as Viewport
 import "../../Widgets"
 import "../ControlCenter" as Control
 
@@ -32,6 +33,7 @@ PanelWindow {
     property bool dragging: false
     readonly property bool active: !locked && (!launcherFocused || forcedVisible || islandRevealed || controlOpen)
     readonly property bool reduceMotion: !!preferences && !!preferences.reduceMotion
+    readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
 
     property real revealProgress: (islandRevealed || controlOpen) ? 1 : dragProgress
     Behavior on revealProgress {
@@ -116,10 +118,18 @@ PanelWindow {
         notificationService: overlay.notificationService
     }
 
+    Item {
+        id: stage
+        x: 0; y: 0
+        width: overlay.width / Math.max(0.1, overlay.uiScale)
+        height: overlay.height / Math.max(0.1, overlay.uiScale)
+        scale: overlay.uiScale
+        transformOrigin: Item.TopLeft
+
     // Top-right edge/corner drag handle (invisible while idle so games stay clean).
     Item {
         id: cornerHandle
-        x: overlay.width - width
+        x: stage.width - width
         y: 0
         width: 140
         height: 28
@@ -183,9 +193,9 @@ PanelWindow {
     // External Dynamic Island pill (top-right corner), reusing StatusHeader.
     Item {
         id: islandPill
-        x: overlay.width - width - 16
+        x: stage.width - width - 16
         y: 12 - (1 - overlay.revealProgress) * 76
-        width: Math.min(overlay.width - 32, 420)
+        width: Math.min(stage.width - 32, 420)
         height: 56
         z: 20
         opacity: overlay.revealProgress
@@ -218,10 +228,10 @@ PanelWindow {
     // Same ControlCenterPanel as the launcher, anchored under the top-right island.
     Item {
         id: panelFrame
-        x: overlay.width - width - 16
+        x: stage.width - width - 16
         y: 78
-        width: Math.min(overlay.width - 32, 720)
-        height: Math.min(overlay.height - 96, 620)
+        width: Math.min(stage.width - 32, 720)
+        height: Math.min(stage.height - 96, 620)
         z: 21
         visible: overlay.controlOpen || overlay.controlProgress > 0.01
         opacity: overlay.controlProgress
@@ -256,5 +266,6 @@ PanelWindow {
         anchors.fill: parent
         focus: overlay.controlOpen
         Keys.onEscapePressed: overlay.hideAll()
+    }
     }
 }
