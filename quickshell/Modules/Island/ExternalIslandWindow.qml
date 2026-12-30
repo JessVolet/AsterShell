@@ -82,7 +82,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "aster-external-island"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusiveZone: 0
+    WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: controlOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // Only intercept input on the slim top-right gesture zone when hidden,

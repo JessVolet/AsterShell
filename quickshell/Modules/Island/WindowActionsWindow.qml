@@ -88,7 +88,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "aster-window-actions"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusiveZone: 0
+    WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     mask: Region {
