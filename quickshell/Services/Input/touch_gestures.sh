@@ -19,9 +19,17 @@ exec python3 -u - "$shell_dir" "$ipc_target" "$ipc_fn" <<'PY'
 import math, os, re, shutil, subprocess, sys
 
 shell_dir, ipc_target, ipc_fn = sys.argv[1], sys.argv[2], sys.argv[3]
-SWIPE_THRESHOLD = 14.0  # mm-ish units from libinput normalized coordinates
+SWIPE_THRESHOLD = 10.0  # percentage units from libinput normalized coordinates (0..100)
 TAP_MAX_MOVE = 6.0
-TAP_MAX_S = 0.35
+TAP_MAX_S = 0.40
+
+points = {}
+starts = {}
+max_move = 0.0
+peak = 0
+start_center = None
+start_time = 0.0
+fired = False
 
 def build_ipc_cmd():
     vshell_bin = os.environ.get("VSHELL_EXECUTABLE") or shutil.which("vshell")
@@ -33,12 +41,6 @@ def build_ipc_cmd():
             return [found, "ipc", "-p", shell_dir, "call", ipc_target, ipc_fn]
     return ["vshell", "ipc", "call", ipc_target, ipc_fn]
 
-points = {}
-peak = 0
-start_center = None
-start_time = 0.0
-fired = False
-
 def centroid():
     n = len(points)
     if not n:
@@ -46,24 +48,28 @@ def centroid():
     return (sum(p[0] for p in points.values()) / n, sum(p[1] for p in points.values()) / n)
 
 def reset():
-    global points, peak, start_center, start_time, fired
+    global points, starts, max_move, peak, start_center, start_time, fired
     points = {}
+    starts = {}
+    max_move = 0.0
     peak = 0
     start_center = None
     start_time = 0.0
     fired = False
 
-def run(cmd):
+def run(cmd, label):
+    print(f"[gesture] {label} -> {' '.join(cmd)}", flush=True)
     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-# Example lines:
-#  event4   TOUCH_DOWN  +0.123s  0 (0) 45.12/32.87 (...)
-#  event4   TOUCH_MOTION +0.150s 0 (0) 48.10/32.87 (...)
-#  event4   TOUCH_UP    +0.200s  0 (0)
-re_down_move = re.compile(r'TOUCH_(DOWN|MOTION)\s+\+([0-9.]+)s\s+(\d+)\s+\(\d+\)\s+([0-9.]+)/([0-9.]+)')
-re_up = re.compile(r'TOUCH_UP\s+\+([0-9.]+)s\s+(\d+)')
+# libinput prints an optional repeat count column before the timestamp, e.g.:
+#  event4   TOUCH_DOWN              +3.297s  0 (0) 80.00/51.56 (864.00/990.00mm)
+#  event4   TOUCH_MOTION         2  +2.089s  0 (0) 39.54/47.08 (427.00/904.00mm)
+#  event4   TOUCH_UP                +2.424s  0 (0)
+re_down_move = re.compile(r'TOUCH_(DOWN|MOTION)\s+(?:\d+\s+)?\+([0-9.]+)s\s+(\d+)\s+\(\d+\)\s+([0-9.]+)/([0-9.]+)')
+re_up = re.compile(r'TOUCH_UP\s+(?:\d+\s+)?\+([0-9.]+)s\s+(\d+)')
 
-proc = subprocess.Popen(["libinput", "debug-events"], stdout=subprocess.PIPE, text=True)
+print("[gesture] Escuchando libinput debug-events...", flush=True)
+proc = subprocess.Popen(["libinput", "debug-events"], stdout=subprocess.PIPE, text=True, bufsize=1)
 try:
     for line in proc.stdout:
         if "TOUCH_CANCEL" in line:
@@ -74,31 +80,36 @@ try:
             kind, t_s, slot, x_s, y_s = m.group(1), float(m.group(2)), int(m.group(3)), float(m.group(4)), float(m.group(5))
             points[slot] = (x_s, y_s)
             if kind == "DOWN":
+                starts[slot] = (x_s, y_s)
                 if len(points) > peak:
                     peak = len(points)
                 if len(points) >= 2 and start_center is None:
                     start_center = centroid()
                     start_time = t_s
-            elif not fired and len(points) == 2 and peak == 2 and start_center is not None:
-                cx, cy = centroid()
-                dx, dy = cx - start_center[0], cy - start_center[1]
-                if math.hypot(dx, dy) >= SWIPE_THRESHOLD:
-                    fired = True
-                    if abs(dx) >= abs(dy):
-                        run(["niri", "msg", "action", "focus-column-right" if dx < 0 else "focus-column-left"])
-                    else:
-                        run(["niri", "msg", "action", "focus-workspace-down" if dy < 0 else "focus-workspace-up"])
+            else:
+                st = starts.get(slot)
+                if st is not None:
+                    d = math.hypot(x_s - st[0], y_s - st[1])
+                    if d > max_move:
+                        max_move = d
+                if not fired and len(points) == 2 and peak == 2 and start_center is not None:
+                    cx, cy = centroid()
+                    dx, dy = cx - start_center[0], cy - start_center[1]
+                    if math.hypot(dx, dy) >= SWIPE_THRESHOLD:
+                        fired = True
+                        if abs(dx) >= abs(dy):
+                            act = "focus-column-right" if dx < 0 else "focus-column-left"
+                        else:
+                            act = "focus-workspace-down" if dy < 0 else "focus-workspace-up"
+                        run(["niri", "msg", "action", act], f"2f {act}")
             continue
         m = re_up.search(line)
         if m:
             t_s, slot = float(m.group(1)), int(m.group(2))
-            cur = centroid()
             points.pop(slot, None)
             if not points:
-                if not fired and peak == 3 and cur is not None and start_center is not None:
-                    moved = math.hypot(cur[0] - start_center[0], cur[1] - start_center[1])
-                    if moved <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
-                        run(build_ipc_cmd())
+                if not fired and peak == 3 and max_move <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
+                    run(build_ipc_cmd(), "3f tap")
                 reset()
 finally:
     proc.terminate()
