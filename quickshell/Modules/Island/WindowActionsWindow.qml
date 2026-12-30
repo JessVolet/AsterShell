@@ -68,6 +68,8 @@ PanelWindow {
         else showPanel()
     }
 
+    property var onKeyboardRequested: null
+
     function runNiriAction(args, closeAfter) {
         if (!focusedWin || panel.isLauncherWindow) return
         actionProc.command = ["niri", "msg", "action"].concat(args)
@@ -126,6 +128,10 @@ PanelWindow {
             if (code !== 0) panel.statusNote = "Niri rechazó la acción (" + code + ")"
             else panel.statusNote = ""
         }
+    }
+    Process {
+        id: kbTrigger
+        command: ["quickshell", "ipc", "-p", Quickshell.shellDir, "call", "virtualKeyboard", "toggle"]
     }
 
     Timer {
@@ -429,6 +435,14 @@ PanelWindow {
                     iconName: "filter_center_focus"
                     label: "Centrar columna"
                     onTriggered: panel.runNiriAction(["center-column"], false)
+                }
+                ActionRow {
+                    iconName: "keyboard"
+                    label: "Teclado virtual"
+                    onTriggered: {
+                        panel.hidePanel()
+                        kbTrigger.running = true
+                    }
                 }
 
                 Rectangle {
