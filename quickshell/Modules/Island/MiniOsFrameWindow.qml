@@ -28,7 +28,7 @@ PanelWindow {
     property real actionsProgress: 0
     property rect actionsRect: Qt.rect(0, 0, 0, 0)
 
-    readonly property bool active: userEnabled && !locked && !launcherFocused
+    readonly property bool active: userEnabled && !locked
     readonly property bool reduceMotion: !!preferences && !!preferences.reduceMotion
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
     readonly property int edgeZone: active ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
