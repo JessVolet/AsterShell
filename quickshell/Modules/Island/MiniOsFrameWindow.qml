@@ -32,7 +32,7 @@ PanelWindow {
     readonly property bool drawSurface: active && !launcherFocused
     readonly property bool reduceMotion: !!preferences && !!preferences.reduceMotion
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
-    readonly property int edgeZone: active ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
+    readonly property int edgeZone: drawSurface ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
     readonly property real effectiveOpacity: {
         const settingOpacity = miniFrame.frameSettings && typeof miniFrame.frameSettings.frameOpacity === "number"
             ? (miniFrame.frameSettings.frameOpacity / 100)
