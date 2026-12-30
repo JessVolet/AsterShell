@@ -9,6 +9,8 @@ import "../../Services/SurfaceColors.js" as Surfaces
 
 // Click-through rounded OS perimeter Frame shown outside the Aster Shell
 // launcher, using the same OddEvenFill cutout silhouette as FrameSurface.
+// Four slim edge PanelWindows reserve Wayland exclusiveZone matching the
+// logical border thickness so tiled apps sit cleanly inside the frame.
 PanelWindow {
     id: miniFrame
 
@@ -24,6 +26,11 @@ PanelWindow {
 
     readonly property bool active: userEnabled && !locked && !launcherFocused
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
+    readonly property int edgeZone: active ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
+    readonly property color frameColor: Qt.alpha(
+        Surfaces.frame(miniFrame.theme, miniFrame.frameSettings),
+        Math.max(0, Math.min(1, miniFrame.frameOpacity))
+    )
 
     function cutoutPath(w, h, inset, radius) {
         if (w <= 0 || h <= 0) return ""
@@ -64,6 +71,52 @@ PanelWindow {
     // Completely click-through: never blocks games, apps, or V-Action gestures.
     mask: Region {}
 
+    // Reserve space on all 4 edges so apps tile cleanly inside the frame.
+    PanelWindow {
+        visible: miniFrame.edgeZone > 0
+        anchors { top: true; left: true; right: true }
+        implicitHeight: Math.max(1, miniFrame.edgeZone)
+        color: "transparent"
+        WlrLayershell.namespace: "aster-mini-frame-top"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.exclusiveZone: miniFrame.edgeZone
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+    }
+    PanelWindow {
+        visible: miniFrame.edgeZone > 0
+        anchors { bottom: true; left: true; right: true }
+        implicitHeight: Math.max(1, miniFrame.edgeZone)
+        color: "transparent"
+        WlrLayershell.namespace: "aster-mini-frame-bottom"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.exclusiveZone: miniFrame.edgeZone
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+    }
+    PanelWindow {
+        visible: miniFrame.edgeZone > 0
+        anchors { left: true; top: true; bottom: true }
+        implicitWidth: Math.max(1, miniFrame.edgeZone)
+        color: "transparent"
+        WlrLayershell.namespace: "aster-mini-frame-left"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.exclusiveZone: miniFrame.edgeZone
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+    }
+    PanelWindow {
+        visible: miniFrame.edgeZone > 0
+        anchors { right: true; top: true; bottom: true }
+        implicitWidth: Math.max(1, miniFrame.edgeZone)
+        color: "transparent"
+        WlrLayershell.namespace: "aster-mini-frame-right"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.exclusiveZone: miniFrame.edgeZone
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+    }
+
     IpcHandler {
         target: "miniFrame"
         function toggle(): void { miniFrame.userEnabled = !miniFrame.userEnabled }
@@ -86,10 +139,7 @@ PanelWindow {
                 fillRule: ShapePath.OddEvenFill
                 strokeColor: "transparent"
                 strokeWidth: 0
-                fillColor: Qt.alpha(
-                    Surfaces.frame(miniFrame.theme, miniFrame.frameSettings),
-                    Math.max(0, Math.min(1, miniFrame.frameOpacity))
-                )
+                fillColor: miniFrame.frameColor
                 PathSvg {
                     path: miniFrame.cutoutPath(
                         stage.width,
