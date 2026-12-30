@@ -8,7 +8,7 @@ import "../../Widgets"
 import "../ControlCenter" as Control
 
 // External Dynamic Island + Control Center overlay for apps and games.
-// Hidden by default; drag inward/down from the top-left corner (or trigger
+// Hidden by default; drag inward/down from the top-right corner (or trigger
 // via IPC "externalIsland") to reveal the exact same StatusHeader and
 // ControlCenterPanel used inside the launcher.
 PanelWindow {
@@ -83,7 +83,7 @@ PanelWindow {
     WlrLayershell.exclusiveZone: 0
     WlrLayershell.keyboardFocus: controlOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    // Only intercept input on the slim top-left gesture zone when hidden,
+    // Only intercept input on the slim top-right gesture zone when hidden,
     // on the island pill when revealed, or full-screen while the Control Center is open.
     mask: Region {
         item: overlay.controlOpen ? fullMask : (overlay.islandRevealed ? islandPill : cornerHandle)
@@ -116,10 +116,10 @@ PanelWindow {
         notificationService: overlay.notificationService
     }
 
-    // Top-left edge/corner drag handle (invisible while idle so games stay clean).
+    // Top-right edge/corner drag handle (invisible while idle so games stay clean).
     Item {
         id: cornerHandle
-        x: 0
+        x: overlay.width - width
         y: 0
         width: 140
         height: 28
@@ -127,7 +127,8 @@ PanelWindow {
 
         // Subtle pull indicator pill that appears while dragging from the corner.
         Rectangle {
-            x: 16
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: 4
             width: 56 + overlay.dragProgress * 28
             height: 4
@@ -156,7 +157,7 @@ PanelWindow {
                 }
             }
             onTranslationChanged: {
-                const distance = Math.max(0, translation.y * 0.9 + translation.x * 0.35)
+                const distance = Math.max(0, translation.y * 0.9 - translation.x * 0.35)
                 overlay.dragProgress = Math.max(0, Math.min(1, distance / 90))
             }
         }
@@ -179,10 +180,10 @@ PanelWindow {
         }
     }
 
-    // External Dynamic Island pill (top-left corner), reusing StatusHeader.
+    // External Dynamic Island pill (top-right corner), reusing StatusHeader.
     Item {
         id: islandPill
-        x: 16
+        x: overlay.width - width - 16
         y: 12 - (1 - overlay.revealProgress) * 76
         width: Math.min(overlay.width - 32, 420)
         height: 56
@@ -214,10 +215,10 @@ PanelWindow {
         }
     }
 
-    // Same ControlCenterPanel as the launcher, anchored under the top-left island.
+    // Same ControlCenterPanel as the launcher, anchored under the top-right island.
     Item {
         id: panelFrame
-        x: 16
+        x: overlay.width - width - 16
         y: 78
         width: Math.min(overlay.width - 32, 720)
         height: Math.min(overlay.height - 96, 620)
@@ -236,7 +237,7 @@ PanelWindow {
             open: overlay.controlOpen
             progress: overlay.controlProgress
             inputMode: overlay.shellRoot.inputMode
-            originPoint: Qt.point(80, 0)
+            originPoint: Qt.point(width - 80, 0)
             onClosed: overlay.hideAll()
             onSettingsRequested: {
                 overlay.hideAll()
