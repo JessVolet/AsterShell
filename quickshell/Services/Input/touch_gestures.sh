@@ -1,28 +1,103 @@
 #!/usr/bin/env bash
 # Global multi-touch gesture listener using libinput debug-events.
-# Intended for real touchscreen devices (e.g., RP5). Requires membership in
-# the "input" group (or running with permission to read /dev/input/event*).
+# Reads action mappings live from ~/.config/aster-shell/touch-gestures.json
+# (auto-reloaded whenever the file's mtime changes).
 #
-# Gestures:
-#   - 3-finger horizontal swipe -> Niri focus-column-left / right
-#   - 3-finger vertical swipe   -> Niri focus-workspace-up / down
-#   - 3-finger quick tap        -> toggle Aster Shell virtualKeyboard (IPC)
-#   - 4-finger quick tap        -> Niri toggle-overview
+# Requires membership in the "input" group (or permission on /dev/input/event*).
 set -euo pipefail
 
 shell_dir="${ASTER_SHELL_DIR:-$HOME/Projects/AsterShell/quickshell}"
-ipc_target="${ASTER_THREE_FINGER_IPC:-virtualKeyboard}"
-ipc_fn="${ASTER_THREE_FINGER_FN:-toggle}"
+cfg_path="${ASTER_GESTURES_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/aster-shell/touch-gestures.json}"
 
 command -v libinput >/dev/null 2>&1 || { echo "libinput no está instalado" >&2; exit 1; }
 
-exec python3 -u - "$shell_dir" "$ipc_target" "$ipc_fn" <<'PY'
-import math, os, re, shutil, subprocess, sys
+exec python3 -u - "$shell_dir" "$cfg_path" <<'PY'
+import json, math, os, re, shutil, subprocess, sys
 
-shell_dir, ipc_target, ipc_fn = sys.argv[1], sys.argv[2], sys.argv[3]
+shell_dir, cfg_path = sys.argv[1], sys.argv[2]
 SWIPE_THRESHOLD = 10.0  # percentage units from libinput normalized coordinates (0..100)
 TAP_MAX_MOVE = 6.0
 TAP_MAX_S = 0.40
+
+DEFAULTS = {
+    "swipe3_up": "overview",
+    "swipe3_down": "launcher",
+    "swipe3_left": "column-right",
+    "swipe3_right": "column-left",
+    "tap3": "keyboard",
+    "swipe4_up": "workspace-down",
+    "swipe4_down": "workspace-up",
+    "swipe4_left": "none",
+    "swipe4_right": "none",
+    "tap4": "overview",
+}
+
+cached_cfg = dict(DEFAULTS)
+cached_mtime = None
+
+def load_config():
+    global cached_cfg, cached_mtime
+    try:
+        st = os.stat(cfg_path)
+        if st.st_mtime != cached_mtime:
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                merged = dict(DEFAULTS)
+                for k, v in data.items():
+                    if k in DEFAULTS and isinstance(v, str):
+                        merged[k] = v
+                cached_cfg = merged
+                cached_mtime = st.st_mtime
+                print(f"[gesture] Config recargada desde {cfg_path}", flush=True)
+    except FileNotFoundError:
+        cached_cfg = dict(DEFAULTS)
+        cached_mtime = None
+    except Exception as exc:
+        print(f"[gesture] Error leyendo config: {exc}", flush=True)
+    return cached_cfg
+
+def ipc_cmd(target, fn):
+    vshell_bin = os.environ.get("VSHELL_EXECUTABLE") or shutil.which("vshell")
+    if vshell_bin:
+        return [vshell_bin, "ipc", "call", target, fn]
+    for bin_name in ("quickshell", "qs"):
+        found = shutil.which(bin_name)
+        if found:
+            return [found, "ipc", "-p", shell_dir, "call", target, fn]
+    return ["vshell", "ipc", "call", target, fn]
+
+def action_to_cmd(action):
+    niri = {
+        "overview": ["niri", "msg", "action", "toggle-overview"],
+        "column-left": ["niri", "msg", "action", "focus-column-left"],
+        "column-right": ["niri", "msg", "action", "focus-column-right"],
+        "workspace-up": ["niri", "msg", "action", "focus-workspace-up"],
+        "workspace-down": ["niri", "msg", "action", "focus-workspace-down"],
+        "fullscreen": ["niri", "msg", "action", "fullscreen-window"],
+        "close": ["niri", "msg", "action", "close-window"],
+    }
+    if action in niri:
+        return niri[action]
+    ipc = {
+        "keyboard": ("virtualKeyboard", "toggle"),
+        "launcher": ("vshell", "toggle"),
+        "island": ("externalIsland", "toggle"),
+        "control": ("externalIsland", "openControl"),
+        "actions": ("windowActions", "toggle"),
+    }
+    if action in ipc:
+        return ipc_cmd(*ipc[action])
+    return None
+
+def trigger(gesture_key):
+    cfg = load_config()
+    action = cfg.get(gesture_key, "none")
+    cmd = action_to_cmd(action)
+    if not cmd:
+        return
+    print(f"[gesture] {gesture_key} -> {action} ({' '.join(cmd)})", flush=True)
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 points = {}
 starts = {}
@@ -31,16 +106,6 @@ peak = 0
 start_center = None
 start_time = 0.0
 fired = False
-
-def build_ipc_cmd():
-    vshell_bin = os.environ.get("VSHELL_EXECUTABLE") or shutil.which("vshell")
-    if vshell_bin:
-        return [vshell_bin, "ipc", "call", ipc_target, ipc_fn]
-    for bin_name in ("quickshell", "qs"):
-        found = shutil.which(bin_name)
-        if found:
-            return [found, "ipc", "-p", shell_dir, "call", ipc_target, ipc_fn]
-    return ["vshell", "ipc", "call", ipc_target, ipc_fn]
 
 def centroid():
     n = len(points)
@@ -58,18 +123,11 @@ def reset():
     start_time = 0.0
     fired = False
 
-def run(cmd, label):
-    print(f"[gesture] {label} -> {' '.join(cmd)}", flush=True)
-    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-# libinput prints an optional repeat count column before the timestamp, e.g.:
-#  event4   TOUCH_DOWN              +3.297s  0 (0) 80.00/51.56 (864.00/990.00mm)
-#  event4   TOUCH_MOTION         2  +2.089s  0 (0) 39.54/47.08 (427.00/904.00mm)
-#  event4   TOUCH_UP                +2.424s  0 (0)
 re_down_move = re.compile(r'TOUCH_(DOWN|MOTION)\s+(?:\d+\s+)?\+([0-9.]+)s\s+(\d+)\s+\(\d+\)\s+([0-9.]+)/([0-9.]+)')
 re_up = re.compile(r'TOUCH_UP\s+(?:\d+\s+)?\+([0-9.]+)s\s+(\d+)')
 
-print("[gesture] Escuchando libinput debug-events...", flush=True)
+load_config()
+print(f"[gesture] Escuchando libinput debug-events (config: {cfg_path})...", flush=True)
 proc = subprocess.Popen(["libinput", "debug-events"], stdout=subprocess.PIPE, text=True, bufsize=1)
 try:
     for line in proc.stdout:
@@ -93,16 +151,16 @@ try:
                     d = math.hypot(x_s - st[0], y_s - st[1])
                     if d > max_move:
                         max_move = d
-                if not fired and len(points) == 3 and peak == 3 and start_center is not None:
+                if not fired and len(points) in (3, 4) and peak == len(points) and start_center is not None:
                     cx, cy = centroid()
                     dx, dy = cx - start_center[0], cy - start_center[1]
                     if math.hypot(dx, dy) >= SWIPE_THRESHOLD:
                         fired = True
                         if abs(dx) >= abs(dy):
-                            act = "focus-column-right" if dx < 0 else "focus-column-left"
+                            direction = "left" if dx < 0 else "right"
                         else:
-                            act = "focus-workspace-down" if dy < 0 else "focus-workspace-up"
-                        run(["niri", "msg", "action", act], f"3f {act}")
+                            direction = "up" if dy < 0 else "down"
+                        trigger(f"swipe{peak}_{direction}")
             continue
         m = re_up.search(line)
         if m:
@@ -111,9 +169,9 @@ try:
             if not points:
                 if not fired and max_move <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
                     if peak == 3:
-                        run(build_ipc_cmd(), "3f tap")
+                        trigger("tap3")
                     elif peak == 4:
-                        run(["niri", "msg", "action", "toggle-overview"], "4f overview")
+                        trigger("tap4")
                 reset()
 finally:
     proc.terminate()
