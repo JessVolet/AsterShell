@@ -16,12 +16,22 @@ ipc_fn="${ASTER_THREE_FINGER_FN:-toggle}"
 command -v libinput >/dev/null 2>&1 || { echo "libinput no está instalado" >&2; exit 1; }
 
 exec python3 -u - "$shell_dir" "$ipc_target" "$ipc_fn" <<'PY'
-import math, re, subprocess, sys
+import math, os, re, shutil, subprocess, sys
 
 shell_dir, ipc_target, ipc_fn = sys.argv[1], sys.argv[2], sys.argv[3]
 SWIPE_THRESHOLD = 14.0  # mm-ish units from libinput normalized coordinates
 TAP_MAX_MOVE = 6.0
 TAP_MAX_S = 0.35
+
+def build_ipc_cmd():
+    vshell_bin = os.environ.get("VSHELL_EXECUTABLE") or shutil.which("vshell")
+    if vshell_bin:
+        return [vshell_bin, "ipc", "call", ipc_target, ipc_fn]
+    for bin_name in ("quickshell", "qs"):
+        found = shutil.which(bin_name)
+        if found:
+            return [found, "ipc", "-p", shell_dir, "call", ipc_target, ipc_fn]
+    return ["vshell", "ipc", "call", ipc_target, ipc_fn]
 
 points = {}
 peak = 0
@@ -88,7 +98,7 @@ try:
                 if not fired and peak == 3 and cur is not None and start_center is not None:
                     moved = math.hypot(cur[0] - start_center[0], cur[1] - start_center[1])
                     if moved <= TAP_MAX_MOVE and 0.0 <= (t_s - start_time) <= TAP_MAX_S:
-                        run(["quickshell", "ipc", "-p", shell_dir, "call", ipc_target, ipc_fn])
+                        run(build_ipc_cmd())
                 reset()
 finally:
     proc.terminate()

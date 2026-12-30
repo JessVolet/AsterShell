@@ -20,6 +20,7 @@ PanelWindow {
     property bool locked: false
     property bool miniFrameDocked: false
     property real miniFrameThickness: 8
+    signal keyboardRequested()
     readonly property rect actionsRect: Qt.rect(sheet.x, sheet.y, sheet.width, sheet.height)
 
     property bool open: false
@@ -67,8 +68,6 @@ PanelWindow {
         if (open) hidePanel()
         else showPanel()
     }
-
-    property var onKeyboardRequested: null
 
     function runNiriAction(args, closeAfter) {
         if (!focusedWin || panel.isLauncherWindow) return
@@ -128,10 +127,6 @@ PanelWindow {
             if (code !== 0) panel.statusNote = "Niri rechazó la acción (" + code + ")"
             else panel.statusNote = ""
         }
-    }
-    Process {
-        id: kbTrigger
-        command: ["quickshell", "ipc", "-p", Quickshell.shellDir, "call", "virtualKeyboard", "toggle"]
     }
 
     Timer {
@@ -441,7 +436,7 @@ PanelWindow {
                     label: "Teclado virtual"
                     onTriggered: {
                         panel.hidePanel()
-                        kbTrigger.running = true
+                        panel.keyboardRequested()
                     }
                 }
 
