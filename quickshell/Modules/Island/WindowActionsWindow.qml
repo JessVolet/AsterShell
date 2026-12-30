@@ -18,6 +18,9 @@ PanelWindow {
     required property var preferences
     property bool launcherFocused: false
     property bool locked: false
+    property bool miniFrameDocked: false
+    property real miniFrameThickness: 8
+    readonly property rect actionsRect: Qt.rect(sheet.x, sheet.y, sheet.width, sheet.height)
 
     property bool open: false
     property real dragProgress: 0
@@ -273,7 +276,7 @@ PanelWindow {
         // Left side panel card.
         Item {
             id: sheet
-            x: 16 - (1 - panel.revealProgress) * (width + 24)
+            x: (panel.miniFrameDocked ? panel.miniFrameThickness : 16) - (1 - panel.revealProgress) * (width + 24)
             y: Math.max(16, (stage.height - height) * 0.5)
             width: panel.panelWidth
             height: Math.min(stage.height - 32, sheetCol.implicitHeight + 36)
@@ -286,6 +289,7 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 radius: 24
+                visible: !panel.miniFrameDocked
                 color: Qt.alpha(panel.theme.colors.surface, 0.96)
                 border.width: 1
                 border.color: Qt.alpha(panel.theme.colors.outline_variant, 0.6)

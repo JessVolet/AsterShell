@@ -23,6 +23,9 @@ PanelWindow {
     property var notificationService: null
     property bool launcherFocused: false
     property bool locked: false
+    property bool miniFrameDocked: false
+    property real miniFrameThickness: 8
+    readonly property rect islandRect: Qt.rect(islandPill.x, islandPill.y, islandPill.width, islandPill.height)
 
     // State: 0 = hidden (edge handle only), islandRevealed = pill visible,
     // controlOpen = full ControlCenterPanel visible.
@@ -116,6 +119,7 @@ PanelWindow {
         services: overlay.services
         preferences: overlay.preferences
         notificationService: overlay.notificationService
+        onPowerRequested: function(action) { overlay.shellRoot.powerAction(action) }
     }
 
     Item {
@@ -208,8 +212,8 @@ PanelWindow {
     // External Dynamic Island pill (top-right corner), reusing StatusHeader.
     Item {
         id: islandPill
-        x: stage.width - width - 16
-        y: 14 - (1 - overlay.revealProgress) * 76
+        x: stage.width - width - (overlay.miniFrameDocked ? overlay.miniFrameThickness + 4 : 16)
+        y: (overlay.miniFrameDocked ? overlay.miniFrameThickness + 2 : 14) - (1 - overlay.revealProgress) * 76
         width: Math.min(stage.width - 32, 420)
         height: 56
         z: 20
@@ -232,7 +236,7 @@ PanelWindow {
             activities: Activities.normalize(overlay.preferences.islandActivitiesJson)
             notificationCount: overlay.notificationService ? overlay.notificationService.entries.length : 0
             expanded: overlay.controlOpen
-            standalone: !overlay.controlOpen
+            standalone: !overlay.controlOpen && !overlay.miniFrameDocked
             onRequested: function(page) {
                 if (overlay.controlOpen && page === "overview") overlay.hideAll()
                 else overlay.openControl(page)
