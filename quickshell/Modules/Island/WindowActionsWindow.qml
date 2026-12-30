@@ -54,7 +54,10 @@ PanelWindow {
         if (locked || launcherFocused) return
         statusNote = ""
         refreshFocused()
-        open = true
+        // Defer reveal one frame so Niri state & row textures are ready before animating.
+        Qt.callLater(function() {
+            if (!panel.locked && !panel.launcherFocused) panel.open = true
+        })
     }
 
     function hidePanel() {

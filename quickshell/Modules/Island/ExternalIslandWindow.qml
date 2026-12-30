@@ -52,8 +52,9 @@ PanelWindow {
 
     function showIsland() {
         forcedVisible = true
-        islandRevealed = true
         autoHideTimer.restart()
+        // Preload the surface on the current frame before animating open.
+        Qt.callLater(function() { overlay.islandRevealed = true })
     }
     function hideAll() {
         controlOpen = false
@@ -65,9 +66,12 @@ PanelWindow {
     function openControl(page) {
         forcedVisible = true
         islandRevealed = true
-        controlOpen = true
         autoHideTimer.stop()
-        if (page === "battery") controlCenter.openTab("tdp")
+        // Let the island dock render before expanding the Control Center animation.
+        Qt.callLater(function() {
+            overlay.controlOpen = true
+            if (page === "battery") controlCenter.openTab("tdp")
+        })
     }
     function toggle() {
         if (controlOpen || islandRevealed) hideAll()
