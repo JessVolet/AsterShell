@@ -41,20 +41,19 @@ PanelWindow {
     property real revealProgress: (islandRevealed || controlOpen) ? 1 : dragProgress
     Behavior on revealProgress {
         enabled: !overlay.dragging && !overlay.reduceMotion
-        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
     }
 
     property real controlProgress: controlOpen ? 1 : 0
     Behavior on controlProgress {
         enabled: !overlay.reduceMotion
-        NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 320; easing.type: Easing.OutQuint }
     }
 
     function showIsland() {
         forcedVisible = true
         autoHideTimer.restart()
-        // Preload the surface on the current frame before animating open.
-        Qt.callLater(function() { overlay.islandRevealed = true })
+        islandRevealed = true
     }
     function hideAll() {
         controlOpen = false
@@ -67,11 +66,8 @@ PanelWindow {
         forcedVisible = true
         islandRevealed = true
         autoHideTimer.stop()
-        // Let the island dock render before expanding the Control Center animation.
-        Qt.callLater(function() {
-            overlay.controlOpen = true
-            if (page === "battery") controlCenter.openTab("tdp")
-        })
+        controlOpen = true
+        if (page === "battery") controlCenter.openTab("tdp")
     }
     function toggle() {
         if (controlOpen || islandRevealed) hideAll()

@@ -36,7 +36,7 @@ PanelWindow {
     property real frameFade: active ? 1 : 0
     Behavior on frameFade {
         enabled: !miniFrame.reduceMotion
-        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
     }
     readonly property color frameColor: Qt.alpha(
         Surfaces.frame(miniFrame.theme, miniFrame.frameSettings),
@@ -170,6 +170,7 @@ PanelWindow {
             preferredRendererType: Shape.CurveRenderer
             visible: miniFrame.islandProgress > 0.01 && miniFrame.islandRect.width > 0
             opacity: Math.max(0, Math.min(1, miniFrame.islandProgress))
+            transform: Translate { y: (1 - miniFrame.islandProgress) * -28 }
             ShapePath {
                 strokeColor: "transparent"
                 strokeWidth: 0
@@ -205,6 +206,7 @@ PanelWindow {
             preferredRendererType: Shape.CurveRenderer
             visible: miniFrame.actionsProgress > 0.01 && miniFrame.actionsRect.width > 0
             opacity: Math.max(0, Math.min(1, miniFrame.actionsProgress))
+            transform: Translate { x: (1 - miniFrame.actionsProgress) * -32 }
             ShapePath {
                 strokeColor: "transparent"
                 strokeWidth: 0

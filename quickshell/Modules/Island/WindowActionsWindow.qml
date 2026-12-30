@@ -43,7 +43,7 @@ PanelWindow {
     property real revealProgress: open ? 1 : dragProgress
     Behavior on revealProgress {
         enabled: !panel.dragging && !panel.reduceMotion
-        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 300; easing.type: Easing.OutQuint }
     }
 
     function refreshFocused() {
@@ -54,10 +54,7 @@ PanelWindow {
         if (locked || launcherFocused) return
         statusNote = ""
         refreshFocused()
-        // Defer reveal one frame so Niri state & row textures are ready before animating.
-        Qt.callLater(function() {
-            if (!panel.locked && !panel.launcherFocused) panel.open = true
-        })
+        open = true
     }
 
     function hidePanel() {
