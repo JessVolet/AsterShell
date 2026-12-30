@@ -18,6 +18,7 @@ Item {
     signal pageSelected(int index)
     signal triggered()
     readonly property bool gamepadFocusable: true
+    readonly property bool gamepadSkipChildren: true
     readonly property bool interactiveHot: stateLayer.hovered || hero.activeFocus
     readonly property var shapeCycle: ["cookie9", "softBurst", "sunny", "cookie7", "pentagon"]
     property string lastEntryId: ""
