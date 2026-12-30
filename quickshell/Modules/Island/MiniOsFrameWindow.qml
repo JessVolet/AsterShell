@@ -154,6 +154,7 @@ PanelWindow {
                 }
             }
         // Connected top-right Dynamic Island silhouette fused into the frame.
+        }
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
