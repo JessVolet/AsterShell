@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../Widgets"
 
 Column {
     id: page
@@ -180,22 +181,28 @@ Column {
         font.pixelSize: 14
         wrapMode: Text.WordWrap
     }
-    Flow {
+    AsterSegmentedControl {
         visible: !!page.output
         width: parent.width
-        spacing: 8
-        Repeater {
-            model: [1.0, 1.25, 1.5, 1.75, 2.0]
-            delegate: SettingAction {
-                required property real modelData
-                width: Math.max(88, Math.floor((parent.width - 32) / 5))
-                theme: page.theme
-                label: Math.round(modelData * 100) + "%"
-                checked: Math.abs(page.currentScale - modelData) < 0.02
-                enabled: !scaleProc.running && !trial.running
-                onTriggered: page.setScale(modelData)
+        theme: page.theme
+        enabled: !scaleProc.running && !trial.running
+        options: [
+            {id: "1", label: "100%"},
+            {id: "1.25", label: "125%"},
+            {id: "1.5", label: "150%"},
+            {id: "1.75", label: "175%"},
+            {id: "2", label: "200%"}
+        ]
+        value: {
+            const opts = [1, 1.25, 1.5, 1.75, 2]
+            let best = 1
+            for (let i = 0; i < opts.length; i++) {
+                if (Math.abs(page.currentScale - opts[i]) < Math.abs(page.currentScale - best))
+                    best = opts[i]
             }
+            return String(best)
         }
+        onSelected: function(val) { page.setScale(Number(val)) }
     }
     Text {
         visible: page.scaleNote.length > 0
