@@ -289,9 +289,8 @@ PanelWindow {
             Rectangle {
                 anchors.fill: parent
                 radius: 24
-                visible: !panel.miniFrameDocked
                 color: Qt.alpha(panel.theme.colors.surface, 0.96)
-                border.width: 1
+                border.width: panel.miniFrameDocked ? 0 : 1
                 border.color: Qt.alpha(panel.theme.colors.outline_variant, 0.6)
             }
 

@@ -28,11 +28,10 @@ PanelWindow {
     property real actionsProgress: 0
     property rect actionsRect: Qt.rect(0, 0, 0, 0)
 
-    readonly property bool overlayActive: islandProgress > 0.01 || actionsProgress > 0.01
-    readonly property bool active: (userEnabled && !locked && !launcherFocused) || (overlayActive && !locked && !launcherFocused)
+    readonly property bool active: userEnabled && !locked && !launcherFocused
     readonly property bool reduceMotion: !!preferences && !!preferences.reduceMotion
     readonly property real uiScale: Viewport.scale(width, height, preferences ? preferences.uiScalePercent : 100)
-    readonly property int edgeZone: (userEnabled && !locked && !launcherFocused) ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
+    readonly property int edgeZone: active ? Math.max(0, Math.round(borderThickness * uiScale)) : 0
     property real frameFade: active ? 1 : 0
     Behavior on frameFade {
         enabled: !miniFrame.reduceMotion
@@ -75,9 +74,9 @@ PanelWindow {
     visible: active || frameFade > 0.01
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "aster-mini-frame"
-    // Stay on WlrLayer.Top when idle so fullscreen games cover the frame.
-    // Elevate to WlrLayer.Overlay whenever a connected V-Action or Island opens.
-    WlrLayershell.layer: overlayActive ? WlrLayer.Overlay : WlrLayer.Top
+    // Stay permanently on WlrLayer.Top: changing layer mid-animation forces
+    // a Wayland surface remap that swallows the animation frames.
+    WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
